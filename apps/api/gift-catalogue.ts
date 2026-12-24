@@ -11,7 +11,7 @@ export function giftAmount(plan:Pick<Plan,"currency"|"monthly_minor"|"annual_min
  if(!giftMonths.some(n=>n===months)||plan.currency!=="USD"||!Number.isSafeInteger(amount)||amount<=0||amount>100000000)return null;
  return amount;
 }
-function billingReady(){return Boolean(stripeConfig()&&/^whsec_[A-Za-z0-9]+$/.test(process.env.STRIPE_CENTRAL_WEBHOOK_SECRET??""));}
+function billingReady(){return Boolean(stripeConfig()&&/^whsec_[A-Za-z0-9+\/=]+$/.test(process.env.STRIPE_CENTRAL_WEBHOOK_SECRET??""));}
 export function giftStorageLabel(key:string){return ({plus:"100 GB",premium500:"500 GB",premium:"1 TB",ultimate:"2 TB",ultimate3:"3 TB",ultimate5:"5 TB"} as Record<string,string>)[key]??"Premium";}
 async function plans(db:DB){
  const {rows}=await db.query<Plan>("SELECT plan_key,name,storage_bytes,currency,monthly_minor,annual_minor FROM central_subscription_plans WHERE service='bundle' AND enabled AND NOT draft AND plan_key=ANY($1::text[]) ORDER BY storage_bytes",[giftPlanKeys]);return rows;

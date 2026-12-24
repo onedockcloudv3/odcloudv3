@@ -4,7 +4,7 @@ import {stripeConfig} from "./stripe-config.ts";
 export function photosPlans(){
  return ["monthly","annual"].map(period=>({period,price:process.env["STRIPE_PRICE_PHOTOS_PREMIUM_"+period.toUpperCase()]??"",amount:Number(process.env["PHOTOS_PRICE_"+period.toUpperCase()+"_PENCE"]??(period==="monthly"?299:2999))}));
 }
-export function photosReady(){const secret=process.env.STRIPE_PHOTOS_WEBHOOK_SECRET??"";return process.env.PHOTOS_BILLING_READY==="true"&&!!stripeConfig()&&/^whsec_[A-Za-z0-9]+$/.test(secret)&&secret!==(process.env.STRIPE_OFFICE_WEBHOOK_SECRET||stripeConfig()?.webhook)&&secret!==process.env.STRIPE_DRIVE_WEBHOOK_SECRET;}
+export function photosReady(){const secret=process.env.STRIPE_PHOTOS_WEBHOOK_SECRET??"";return process.env.PHOTOS_BILLING_READY==="true"&&!!stripeConfig()&&/^whsec_[A-Za-z0-9+\/=]+$/.test(secret)&&secret!==(process.env.STRIPE_OFFICE_WEBHOOK_SECRET||stripeConfig()?.webhook)&&secret!==process.env.STRIPE_DRIVE_WEBHOOK_SECRET;}
 export async function photosBilling(pool:Pool,owner:string,origin:string,action:string,body:Record<string,unknown>){
  const {rows:[account]}=await pool.query("SELECT stripe_customer FROM photos_billing_customers WHERE owner_id=$1",[owner]);
  if(action==="history"){if(!account)return {invoices:[]};const result=await stripeRequest("invoices?"+new URLSearchParams({customer:account.stripe_customer,limit:"50"}));return {invoices:result.data.map((i:any)=>({id:i.id,created:i.created,status:i.status,amountPaid:i.amount_paid,currency:i.currency,pdf:i.invoice_pdf}))};}

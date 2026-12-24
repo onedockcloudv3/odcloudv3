@@ -12,7 +12,7 @@ export const businessMaxSeats=100;
 export function validBusinessSeats(seats:unknown):seats is number{return typeof seats==="number"&&Number.isSafeInteger(seats)&&seats>=businessMinSeats&&seats<=businessMaxSeats;}
 async function activity(db:DB,id:string,owner:string,action:string){await db.query("INSERT INTO central_business_activity(group_id,actor_id,action) VALUES($1,$2,$3)",[id,owner,action]);}
 export function businessPriceConfigured(){
- return /^price_[A-Za-z0-9]+$/.test(process.env.STRIPE_PRICE_BUSINESS_SEAT_MONTHLY??"")&&/^whsec_[A-Za-z0-9]+$/.test(process.env.STRIPE_CENTRAL_WEBHOOK_SECRET??"")&&!!stripeConfig();
+ return /^price_[A-Za-z0-9]+$/.test(process.env.STRIPE_PRICE_BUSINESS_SEAT_MONTHLY??"")&&/^whsec_[A-Za-z0-9+\/=]+$/.test(process.env.STRIPE_CENTRAL_WEBHOOK_SECRET??"")&&!!stripeConfig();
 }
 export function validateBusinessSeatPrice(p:any){
  return p?.active===true&&p.currency==="usd"&&p.unit_amount===businessSeatAmount&&p.recurring?.interval==="month"&&p.recurring?.interval_count===1;

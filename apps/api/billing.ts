@@ -14,9 +14,9 @@ export const drivePlans = [
 
 function driveWebhookSecret(officeSecret: string) {
   const dedicated = process.env.STRIPE_DRIVE_WEBHOOK_SECRET ?? "";
-  if (dedicated && dedicated !== officeSecret && /^whsec_[A-Za-z0-9]+$/.test(dedicated)) return dedicated;
+  if (dedicated && dedicated !== officeSecret && /^whsec_[A-Za-z0-9+\/=]+$/.test(dedicated)) return dedicated;
   const shared = process.env.STRIPE_WEBHOOK_SECRET ?? "";
-  return /^whsec_[A-Za-z0-9]+$/.test(shared) ? shared : "";
+  return /^whsec_[A-Za-z0-9+\/=]+$/.test(shared) ? shared : "";
 }
 
 function billingConfigured() {
@@ -185,7 +185,7 @@ export async function processSubscriptionWebhook(pool:Pool,raw:Buffer,signature:
   if (!config) return 503;
   const officeSecret = process.env.STRIPE_OFFICE_WEBHOOK_SECRET || config.webhook;
   const secret = service === "office" ? officeSecret : service==="photos"?((process.env.STRIPE_PHOTOS_WEBHOOK_SECRET!==officeSecret&&process.env.STRIPE_PHOTOS_WEBHOOK_SECRET!==process.env.STRIPE_DRIVE_WEBHOOK_SECRET)?process.env.STRIPE_PHOTOS_WEBHOOK_SECRET??"":""):driveWebhookSecret(officeSecret);
-  if (!/^whsec_[A-Za-z0-9]+$/.test(secret)) return 503;
+  if (!/^whsec_[A-Za-z0-9+\/=]+$/.test(secret)) return 503;
   let event:ReturnType<typeof verifyStripeWebhook>;
   try { event = verifyStripeWebhook(raw,signature,secret,config.mode); } catch { return 400; }
   if (!["customer.subscription.created","customer.subscription.updated","customer.subscription.deleted","checkout.session.completed","checkout.session.async_payment_succeeded","invoice.paid","invoice.payment_failed"].includes(event.type)) return 200;

@@ -2,12 +2,12 @@ export function stripeConfig(env: NodeJS.ProcessEnv = process.env) {
   if (env.STRIPE_ENABLED !== "true") return null;
   const mode = env.STRIPE_MODE;
   if (mode !== "test" && mode !== "live") throw new Error("Stripe mode must be test or live");
-  const secret = env.STRIPE_SECRET_KEY ?? "";
+  const secret = (env.STRIPE_SECRET_KEY ?? "").trim();
   if (!new RegExp("^(sk|rk)_" + mode + "_[A-Za-z0-9]+$").test(secret)) throw new Error("Invalid Stripe server credential or mode");
   if (mode === "live" && /staging|preview|sandbox/.test((env.RENDER_SERVICE_NAME ?? "").toLowerCase())) throw new Error("Live Stripe forbidden in non-production");
-  const webhook = env.STRIPE_WEBHOOK_SECRET ?? "";
-  if (!/^whsec_[A-Za-z0-9]+$/.test(webhook)) throw new Error("Missing or invalid Stripe webhook credential");
-  const account = env.STRIPE_ACCOUNT_ID ?? "";
+  const webhook = (env.STRIPE_WEBHOOK_SECRET ?? "").trim();
+  if (!/^whsec_[A-Za-z0-9+/=]+$/.test(webhook.trim())) throw new Error("Missing or invalid Stripe webhook credential");
+  const account = (env.STRIPE_ACCOUNT_ID ?? "").trim();
   if (!/^acct_[A-Za-z0-9]+$/.test(account)) throw new Error("Missing Stripe account ID");
   const publishable = env.STRIPE_PUBLISHABLE_KEY;
   if (publishable && !publishable.startsWith("pk_" + mode + "_")) throw new Error("Stripe public credential mode mismatch");
