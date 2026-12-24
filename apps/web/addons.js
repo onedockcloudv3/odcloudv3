@@ -37,7 +37,19 @@ detail.append(bundle);
 }
 }
 if(slug){const p=products.find(x=>x.id===slug);if(p)renderDetail(p);else{catalogue.append(el("p","","This add-on could not be found."));}}
-else{for(const p of products)grid.append(card(p));}
+else{
+const bundle=el("article","addon-life-complete-card");
+bundle.append(el("p","addons-eyebrow","BEST VALUE · ONEDOCK LIFE COMPLETE"),el("h3","","Get all 8 Life add-ons"),el("p","addon-card-description","One subscription includes Home, Estate, Motor, Pets, Finance, Travel, Heritage and Kitchen."));
+const bottom=el("div","addon-card-bottom");
+bottom.append(el("strong","addon-card-price","$9.99 / month · $99.99 / year"));
+const actions=el("div","addon-card-actions");
+for(const [period,label] of [["monthly","Choose $9.99 / month"],["annual","Choose $99.99 / year"]]){const b=el("button","addon-buy-button",label);b.type="button";b.dataset.lifeComplete=period;actions.append(b);}
+bottom.append(actions);bundle.append(bottom);
+bundle.append(el("p","addon-status","Checking Life Complete availability…"));
+const manage=el("button","addon-buy-secondary","Manage Life Complete");manage.type="button";manage.id="life-complete-manage";manage.hidden=true;bundle.append(manage);
+grid.append(bundle);
+for(const p of products)grid.append(card(p));
+}
 const statusEl=document.querySelector(".addon-status");
 function setStatus(message,error=false){if(statusEl){statusEl.textContent=message;statusEl.dataset.error=String(error);}}
 async function api(action,body){const opts=body===undefined?{credentials:"same-origin",cache:"no-store"}:{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)};const r=await fetch("/api/account/"+action,opts);const d=await r.json().catch(()=>({error:"Unreadable server response."}));if(r.status===401){location.replace("/account?next=%2Faddons%2F"+slug);throw new Error("Please sign in.");}if(!r.ok)throw new Error(d.error||"Unable to contact OneDock.");return d;}
