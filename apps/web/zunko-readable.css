@@ -1,0 +1,86 @@
+/* Final shared chrome palette. Keep media playback, document pages and artwork independent. */
+:root:not([data-theme=dark]):not([data-theme=contrast]){color-scheme:light;--z-bg:#fff;--z-surface:#fff;--z-text:#172033;--z-muted:#526174;--z-border:#dce3ec;--z-accent:#125bc2;--z-on-accent:#fff;--z-soft:#e8f0ff;--z-hover:#08469f;--z-row:#f5f7fb;--z-blue:#125bc2;--paper:#fff;--blue:#125bc2}
+:root[data-theme=dark]{--z-hover:#93c5fd;--z-row:#17202d}
+:root[data-theme=contrast]{--z-hover:#fff;--z-row:#080808}
+:root body{background:var(--z-bg);color:var(--z-text)}
+:root :is(.zunko-site-header,.zunko-global-rail,.zunko-bottom-nav,.zunko-app-panel,.zunko-mobile-panel,.app-header,.photos-sidebar,.photo-filter-panel,.photo-gallery-panel,.office-tools-header,.office-format-panel,.office-ribbon-panel,.backup-panel,.transfer-panel,.vault-panel,.admin-card,.admin-grid>div,.music-library-toolbar,.video-browse-tools,.music-folder-card,.music-discovery-card,.photo-layout-toolbar,.photo-controls,.album-card,.z-card){background:var(--z-surface)!important;color:var(--z-text)!important;border-color:var(--z-border)!important}
+:root :is(.app-header,.photos-sidebar,.photo-gallery-panel,.office-tools-header,.backup-panel,.transfer-panel,.vault-panel,.admin-card,.music-discovery-card,.music-folder-card,.album-card,.z-card) :is(h1,h2,h3,h4,strong){color:var(--z-text)}
+:root :is(.app-header,.photo-gallery-panel,.backup-panel,.transfer-panel,.vault-panel,.admin-card,.music-discovery-card,.music-folder-card,.album-card,.z-card) :is(small,.muted,.description,.subtitle){color:var(--z-muted)}
+:root :is(.z-button--primary,.primary,.primary-link,.backup-primary,.transfer-primary,.vault-primary,.music-home-action,.transfer-upload-cta,.photo-heading-actions .upload-button:first-child,.dashboard-actions a){background:var(--z-accent)!important;color:var(--z-on-accent)!important;border-color:var(--z-accent)!important}
+:root :is(.z-button--primary,.primary,.primary-link,.backup-primary,.transfer-primary,.vault-primary,.music-home-action,.transfer-upload-cta,.photo-heading-actions .upload-button:first-child,.dashboard-actions a):is(:hover,:focus-visible):not(:disabled){background:var(--z-hover)!important;color:var(--z-on-accent)!important;border-color:var(--z-hover)!important}
+:root :is(.z-button--primary,.primary,.primary-link,.backup-primary,.transfer-primary,.vault-primary,.music-home-action,.transfer-upload-cta,.photo-heading-actions .upload-button:first-child,.dashboard-actions a) svg{color:inherit;stroke:currentColor}
+:root :is(.music-folder-card,.music-discovery-card,.album-card,.z-card):hover{background:var(--z-surface)!important;color:var(--z-text)!important;border-color:var(--z-accent)!important}
+:root #files[data-layout=list] .file-row:nth-child(even),:root .dashboard-row:nth-child(even){background:var(--z-row);color:var(--z-text)}
+:root #files[data-layout=list] .file-row:hover{background:var(--z-soft);color:var(--z-text)}
+:root :is(.zunko-site-header,.zunko-global-rail,.zunko-app-panel,.zunko-mobile-panel,.photos-sidebar) :is(a,button,summary):not([aria-current]):hover{background:var(--z-soft)!important;color:var(--z-text)!important}
+:root :is(.zunko-site-header,.zunko-global-rail,.zunko-app-panel,.zunko-mobile-panel) [aria-current=page]{background:var(--z-accent)!important;color:var(--z-on-accent)!important}
+:root :is(.zunko-site-header,.zunko-global-rail,.zunko-app-panel,.zunko-mobile-panel) .zunko-nav-label{color:inherit}
+
+/* Explicit workspace palette, independent of navigation theme. */
+:root:not([data-theme=dark]):not([data-theme=contrast]) body :is(.workspace-body,.dashboard,.app-shell,.page-heading,.video-dashboard,.video-dashboard-hero,.video-resume,.video-dashboard-summary,.music-library-dashboard,.music-home,.photos-workspace,.office-workspace){--z-bg:#fff;--z-surface:#fff;--z-text:#172033;--z-muted:#526174;--z-border:#dce3ec;--z-soft:#e8f0ff;--z-accent:#125bc2;--z-on-accent:#fff;--z-hover:#08469f;--z-row:#f5f7fb;--ink:#172033;--muted:#526174;--line:#dce3ec;--surface:#fff;--canvas:#fff;--accent:#125bc2;--accent-soft:#e8f0ff;color-scheme:light;background:#fff!important;color:#172033!important}
+:root:not([data-theme=dark]):not([data-theme=contrast]) body :is(.page-heading,.video-dashboard-hero,.video-dashboard-summary,.video-resume,.dashboard-apps a) :is(h1,h2,h3,strong,p,small,span:not([class])){color:#172033!important}
+:root:not([data-theme=dark]):not([data-theme=contrast]) body :is(.dashboard-apps a,.file-row,.folder-card,.video-resume-card) :is(small,.file-size,.video-file-meta,.music-track-artist){color:#526174!important}
+:root:not([data-theme=dark]):not([data-theme=contrast]) body :is(.page-heading,.video-dashboard,.dashboard-actions) :is(button:not(:disabled),a.primary-link,.dashboard-actions a){background:#125bc2!important;color:#fff!important;border-color:#125bc2!important}
+:root:not([data-theme=dark]):not([data-theme=contrast]) body :is(.page-heading,.video-dashboard,.dashboard-actions) :is(button:not(:disabled),a.primary-link,.dashboard-actions a):hover{background:#08469f!important;color:#fff!important;border-color:#08469f!important}
+:root:not([data-theme=dark]):not([data-theme=contrast]) body :is(.page-heading,.video-dashboard) button :is(span,svg){color:inherit!important}
+:root:not([data-theme=dark]):not([data-theme=contrast]) body .dashboard-apps a[data-app] :is(strong,small){color:#172033!important}
+:root:not([data-theme=dark]):not([data-theme=contrast]) body .dashboard-actions a{background:#125bc2!important;color:#fff!important;border-color:#125bc2!important}
+:root:not([data-theme=dark]):not([data-theme=contrast]) body .dashboard-actions a:hover{background:#08469f!important;color:#fff!important}
+
+/* Match the homepage across all application roots, not just Drive. */
+:root:not([data-theme=dark]):not([data-theme=contrast]){--z-bg:#fff!important;--z-surface:#fff!important;--z-text:#172033!important;--z-muted:#526174!important;--z-border:#dce3ec!important;--z-accent:#125bc2!important;--z-on-accent:#fff!important;--z-soft:#e8f0ff!important;--z-hover:#08469f!important;--z-row:#f5f7fb!important;--ink:#172033!important;--muted:#526174!important;--line:#dce3ec!important;--surface:#fff!important;--canvas:#fff!important;--paper:#fff!important;--accent:#125bc2!important;--accent-soft:#e8f0ff!important;color-scheme:light!important}
+:root:not([data-theme=dark]):not([data-theme=contrast]) body,:root:not([data-theme=dark]):not([data-theme=contrast]) body main{background:#fff!important;color:#172033!important}
+:root:not([data-theme=dark]):not([data-theme=contrast]) body :is(.hero,.vault-heading,.backup-heading,.transfer-heading,.photo-heading,.office-tools-header){background:#fff!important;color:#172033!important;border:1px solid #dce3ec;border-radius:10px}
+:root:not([data-theme=dark]):not([data-theme=contrast]) body :is(.hero,.vault-heading,.backup-heading,.transfer-heading,.photo-heading) :is(h1,h2,p,small){color:#172033!important}
+:root:not([data-theme=dark]):not([data-theme=contrast]) body :is(.vault-icon,.backup-icon,.transfer-icon){background:#125bc2!important;color:white!important;border-color:#125bc2!important}
+:root:not([data-theme=dark]):not([data-theme=contrast]) body .apps :is(button,.pdf-app,.forms-app,.notes-app){background:#f5f7fb!important;color:#172033!important;border:1px solid #dce3ec!important}
+:root:not([data-theme=dark]):not([data-theme=contrast]) body .apps :is(button,.pdf-app,.forms-app,.notes-app):hover{background:#fff!important;color:#172033!important;border-color:#125bc2!important}
+:root:not([data-theme=dark]):not([data-theme=contrast]) body .apps strong{color:#172033!important}:root:not([data-theme=dark]):not([data-theme=contrast]) body .apps span:not(.app-icon):not(.app-action){color:#526174!important}
+:root:not([data-theme=dark]):not([data-theme=contrast]) body .apps .app-action,:root:not([data-theme=dark]):not([data-theme=contrast]) body .vault-add-menu summary{background:#125bc2!important;color:#fff!important;border-radius:7px;padding:6px 10px}
+:root:not([data-theme=dark]):not([data-theme=contrast]) body .apps :hover>.app-action,:root:not([data-theme=dark]):not([data-theme=contrast]) body .vault-add-menu summary:hover{background:#08469f!important;color:#fff!important}
+:root:not([data-theme=dark]):not([data-theme=contrast]) body :is(.vault,.office-tools-header) :is(input,select,textarea){background:#fff;color:#172033;border-color:#dce3ec}
+
+.zunko-legal{max-width:850px;margin:32px auto;padding:24px;line-height:1.7;color:var(--z-text);background:var(--z-surface)}.zunko-legal h2{margin-top:24px}.zunko-legal-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px 22px;min-height:48px;padding:14px 16px 88px;border-top:1px solid var(--z-border);text-align:center;color:var(--z-muted)!important;background:var(--z-surface)!important;font-size:.82rem;line-height:1.5}.zunko-footer-brand{font-weight:600;color:var(--z-muted)}.zunko-legal-footer nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px 18px}.zunko-legal-footer a,.zunko-legal a{color:var(--z-muted)!important;text-decoration:none;text-underline-offset:3px}.zunko-legal-footer a:hover{color:var(--z-accent)!important;text-decoration:underline}.zunko-legal-footer a:focus-visible{outline:2px solid var(--z-accent);outline-offset:3px}
+
+/* Mobile workspace: shared navigation and touch-first dashboard. */
+.zunko-mobile-search{display:none}
+@media(max-width:1040px){
+ body:has(.zunko-bottom-nav){padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+ body:has(.zunko-bottom-nav) .dashboard-mobile{display:none}
+ .zunko-mobile-search{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin-left:auto;border:0;border-radius:10px;background:var(--z-soft);color:var(--z-accent)}
+ .zunko-bottom-nav{padding:5px max(8px,env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));z-index:1100}
+ .zunko-bottom-nav :is(a,button){min-width:0;min-height:54px;font-weight:600}
+ .zunko-bottom-nav .zunko-mobile-upload{background:var(--z-accent);color:var(--z-on-accent);border-radius:12px}
+ .zunko-bottom-nav .zunko-mobile-upload:not(:has(svg))::before{content:"+";font-size:24px;line-height:20px}
+ body:has(.zunko-bottom-nav) :is(.global-upload-launcher,#show-drive-upload){bottom:calc(80px + env(safe-area-inset-bottom,0px))!important}
+ body:has(.zunko-bottom-nav):has(.music-player:not([hidden])) :is(.global-upload-launcher,#show-drive-upload){bottom:calc(152px + env(safe-area-inset-bottom,0px))!important}
+ body:has(.zunko-bottom-nav) #music-player:not([hidden]){bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
+ .zunko-site-header .zunko-mobile-panel{max-height:calc(100dvh - 150px);overflow:auto;overscroll-behavior:contain}
+ .zunko-workspace .zunko-global-rail{max-height:calc(100dvh - 130px)}
+ .dashboard{padding:16px;min-width:0}
+ .dashboard-apps{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .dashboard-apps a[data-app]{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;min-height:88px;padding:10px 4px;border-left-width:1px}
+ .dashboard-apps a[data-app]>strong{font-size:13px;overflow-wrap:anywhere}
+ .dashboard-apps a[data-app]>small,.dashboard-apps a[data-app]>.dashboard-arrow{display:none}
+ .dashboard-apps a[data-app]>svg:first-child{width:36px;height:36px;padding:7px}
+ .dashboard-actions a{min-height:44px;box-sizing:border-box;justify-content:center}
+ .dashboard-heading{flex-wrap:wrap}
+ .dashboard-heading button{min-height:44px}
+ .dashboard-columns{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dashboard-row{min-width:0}
+ .zunko-workspace :is(main,.app-shell,.photos-workspace,.office-workspace){min-width:0;max-width:100%}
+ .zunko-workspace dialog{box-sizing:border-box;max-width:calc(100vw - 20px);max-height:calc(100dvh - 24px);overflow:auto}
+ .zunko-workspace dialog :is(input,select,textarea){max-width:100%;font-size:16px}
+}
+@media(max-width:767px){
+ .dashboard{padding:12px 12px 24px}
+ .dashboard-heading{padding:12px;gap:8px}
+ .dashboard h1{font-size:22px}
+ .dashboard-columns{grid-template-columns:minmax(0,1fr)}
+ .dashboard-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dashboard-actions a{font-size:12px;padding:8px;white-space:normal}
+ .dashboard-panel{padding:12px}
+ .zunko-workspace dialog.zunko-text-dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:16px 16px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+ .zunko-workspace :is(.photo-heading,.backup-heading,.transfer-heading,.office-tools-header){flex-wrap:wrap;min-width:0}
+}
+@media(max-width:350px){.dashboard-apps{grid-template-columns:repeat(2,minmax(0,1fr))}}

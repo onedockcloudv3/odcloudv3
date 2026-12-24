@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PDF Editor · OneDock Office Suite</title>
+  <link rel="stylesheet" href="/docs.css?v=office48">
+  <link rel="stylesheet" href="/pdf-editor.css?v=layoutfix58">
+  <script type="module" src="/pdf-editor.js?v=layoutfix58"></script>
+<link rel="icon" href="/onedock-icon.svg"><link rel="stylesheet" href="/brand.css"></head>
+<body>
+  <!-- zunko-navigation -->
+  <main class="pdf-editor">
+    <h1>PDF editor</h1>
+    <div class="pdf-file-bar">
+      <button id="open" type="button">Open PDF</button>
+      <input id="file" type="file" accept=".pdf,application/pdf" hidden>
+      <button id="save" type="button" disabled>Download edited PDF</button>
+      <strong id="filename"></strong>
+    </div>
+    <p id="status" role="status">Open a PDF from your device to start editing.</p>
+    <section id="workspace" aria-label="PDF editing workspace" hidden>
+      <aside>
+        <fieldset id="tools">
+          <legend>Page tools</legend>
+          <label for="page-number">Page</label>
+          <select id="page-number"></select>
+          <button id="rotate" type="button">Rotate 90° clockwise</button>
+          <button id="earlier" type="button">Move page earlier</button>
+          <button id="later" type="button">Move page later</button>
+          <button id="delete" type="button">Delete page</button>
+          <label for="text">Text to add</label>
+          <input id="text" maxlength="200" placeholder="Text annotation">
+          <label for="size">Text size (pt)</label>
+          <input id="size" type="number" min="6" max="72" value="14">
+          <button id="place" type="button">Place text on page</button>
+          <button id="cancel" type="button" hidden>Cancel placement</button>
+        </fieldset>
+      </aside>
+      <div class="pdf-preview">
+        <canvas id="canvas" role="img" aria-label="PDF page preview"></canvas>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

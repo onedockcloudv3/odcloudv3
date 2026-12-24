@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Install OneDock</title>
+  <link rel="icon" href="/onedock-icon.svg">
+  <link rel="stylesheet" href="/brand.css">
+  <link rel="stylesheet" href="/download.css">
+  <script src="/download.js" defer></script>
+</head>
+<body>
+  <!-- zunko-navigation -->
+  <main class="downloads">
+    <h1>Install OneDock</h1>
+    <p>Get OneDock apps and companion tools for your devices.</p>
+
+    <section class="download-card" aria-labelledby="windows-heading">
+      <h2 id="windows-heading">OneDock for Windows · 64-bit</h2>
+      <p>One installer for OneDock. Choose Drive, Backup and Sync components during setup.</p>
+      <div class="download-actions">
+        <a class="download primary-download" id="windows-drive-download" href="/download/windows-drive" hidden>Download OneDock installer (EXE)</a>
+        <a class="download" id="windows-drive-portable-download" href="/download/windows-drive-portable" hidden>Download OneDock portable (EXE)</a>
+      </div>
+      <p class="download-note" id="windows-drive-portable-status" role="status">Checking portable download availability…</p>
+      <p class="download-note" id="windows-drive-portable-checksum" hidden></p>
+      <p class="download-note" id="windows-drive-status" role="status">Checking installer availability…</p>
+      <p class="download-note" id="windows-drive-checksum" hidden></p>
+      <p class="download-note">Portable version: run directly without installing. Both versions require Windows 10 or 11 (64-bit) and an internet connection for cloud features.</p>
+    </section>
+
+    <section class="download-card companion-card" aria-labelledby="companion-heading">
+      <div class="companion-brand">
+        <img src="/onedock-icon.svg" alt="OneDock Companion for Chrome logo" width="180" height="180">
+        <div><p class="coming-soon">COMING SOON</p><h2 id="companion-heading">OneDock Companion for Chrome</h2>
+        <p>Bring OneDock with you while you browse. Access your cloud files and send content straight to your OneDock account without keeping the full website open.</p></div>
+      </div>
+      <h3>Planned features</h3>
+      <ul class="companion-features">
+        <li><strong>One-time sign-in</strong><span>Securely authorize the extension and stay signed in.</span></li>
+        <li><strong>Quick Drive access</strong><span>Browse OneDock folders and choose where files are saved.</span></li>
+        <li><strong>Upload from any page</strong><span>Save downloads and selected files directly to OneDock Drive.</span></li>
+        <li><strong>Upload progress</strong><span>Track transfers with clear progress and completion status.</span></li>
+        <li><strong>Right-click save</strong><span>Send supported links, images and files to OneDock.</span></li>
+        <li><strong>Privacy controls</strong><span>Choose what the extension can access; no always-open OneDock tab required.</span></li>
+      </ul>
+      <p class="download-note">The Chrome extension is in development. No download is available yet. Chrome Web Store availability will be announced here when it is ready.</p>
+    </section>
+
+    <details class="download-verification">
+      <summary>Verify a signed installer</summary>
+      <p>Check the installer’s Digital Signatures tab. In PowerShell, run <code>Get-FileHash -Algorithm SHA256 "path-to-installer.exe"</code> and compare it with <code>SHA256SUMS.txt</code> from the same release.</p>
+    </details>
+    <p class="download-note">macOS and Linux installers are currently unavailable.</p>
+  </main>
+</body>
+</html>

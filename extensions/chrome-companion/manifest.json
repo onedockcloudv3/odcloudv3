@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "OneDock Companion",
+  "short_name": "OneDock",
+  "description": "OneDock Companion dashboard for workspaces, bookmarks, research, downloads, Drive and Vault.",
+  "version": "0.8.0",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "storage",
+    "tabs",
+    "identity",
+    "contextMenus",
+    "downloads",
+    "notifications"
+  ],
+  "optional_permissions": [
+    "sessions",
+    "history"
+  ],
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "action": {
+    "default_title": "OneDock Companion",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png"
+    },
+    "default_popup": "companion.html"
+  },
+  "options_page": "options.html",
+  "host_permissions": [
+    "https://onedock.cloud/*",
+    "http://localhost/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}

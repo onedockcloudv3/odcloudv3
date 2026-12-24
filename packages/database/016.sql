@@ -1,0 +1,1 @@
+CREATE TABLE photo_metadata(owner_id uuid NOT NULL,file_id uuid NOT NULL,version_id uuid NOT NULL,captured_at timestamp, camera_make text,camera_model text,PRIMARY KEY(owner_id,file_id,version_id),FOREIGN KEY(owner_id,file_id) REFERENCES files(owner_id,id) ON DELETE CASCADE);

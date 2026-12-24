@@ -1,0 +1,1 @@
+ALTER TABLE media_playlists ADD COLUMN IF NOT EXISTS description text NOT NULL DEFAULT '', ADD COLUMN IF NOT EXISTS pinned boolean NOT NULL DEFAULT false, ADD COLUMN IF NOT EXISTS colour text NOT NULL DEFAULT '#1456a0', ADD COLUMN IF NOT EXISTS modified_at timestamptz NOT NULL DEFAULT now();

@@ -1,0 +1,1585 @@
+/* OneDock Page Framework
+ * The final, shared layout contract for authenticated workspaces and tools.
+ * App-specific styles own their content only; navigation, columns, spacing and
+ * responsive behaviour are owned here.
+ */
+:root{
+  --od-shell-header-height:70px;
+  --od-shell-app-dock-height:60px;
+  --od-shell-sidebar-width:var(--od-sidebar-width,248px);
+  --od-shell-rail-width:64px;
+  --od-shell-content-max:var(--od-content-max,1600px);
+  --od-shell-content-gutter:clamp(16px,2.4vw,32px);
+  --od-shell-sidebar-gutter:14px;
+  --od-shell-nav-row:42px;
+  --od-shell-nav-radius:10px;
+  --od-shell-border:var(--z-border,var(--od-border,#dce3ec));
+  --od-shell-surface:var(--z-surface,var(--od-surface,#fff));
+  --od-shell-text:var(--z-text,var(--od-text,#172033));
+  --od-shell-muted:var(--z-muted,var(--od-text-muted,#526174));
+  --od-shell-active:var(--z-soft,var(--od-accent-soft,#e8f0ff));
+  --od-shell-accent:var(--z-accent,var(--od-accent,#125bc2));
+}
+html,body{min-width:320px}
+body{color:var(--od-shell-text);background:var(--z-bg,var(--od-bg,#f7f9fc))}
+
+/* 1. Global navigation: one header and one menu language everywhere. */
+.zunko-site-header{
+  position:relative;
+  z-index:100;
+  width:100%;
+  min-height:var(--od-shell-header-height);
+  background:var(--od-shell-surface)!important;
+  color:var(--od-shell-text)!important;
+  border-bottom:1px solid var(--od-shell-border)!important;
+  box-shadow:0 1px 3px #14203912!important;
+}
+.zunko-site-header-inner{
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  gap:clamp(12px,2vw,28px);
+  width:100%;
+  max-width:1800px;
+  min-height:var(--od-shell-header-height);
+  margin-inline:auto;
+  padding:6px var(--od-shell-content-gutter);
+}
+.zunko-brand{flex:0 0 auto;min-width:0}
+.od-top-nav{
+  display:flex;
+  flex:1 1 auto;
+  align-items:center;
+  justify-content:flex-end;
+  gap:6px;
+  min-width:0;
+}
+.od-top-home,.od-top-menu>summary{
+  box-sizing:border-box;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:42px;
+  padding:0 13px;
+  border:1px solid var(--od-shell-border)!important;
+  border-radius:var(--od-shell-nav-radius)!important;
+  background:var(--od-shell-surface)!important;
+  color:var(--od-shell-muted)!important;
+  box-shadow:none!important;
+  font:600 13px/1.2 var(--od-font,Inter,system-ui,sans-serif)!important;
+  white-space:nowrap;
+  text-decoration:none;
+  list-style:none;
+  cursor:pointer;
+}
+.od-top-menu>summary::-webkit-details-marker{display:none}
+.od-top-home:hover,.od-top-menu>summary:hover,.od-top-menu[open]>summary,.od-top-home.is-active{
+  background:var(--od-shell-active)!important;
+  color:var(--od-shell-accent)!important;
+  border-color:var(--od-shell-border)!important;
+  box-shadow:inset 0 -2px var(--od-shell-accent)!important;
+  transform:none!important;
+}
+.od-top-icon,.od-chevron{color:inherit!important}
+.od-top-home:after,.od-top-menu>summary:after{display:none!important}
+.od-dropdown-panel,.zunko-site-header .zunko-app-panel{
+  min-width:220px;
+  padding:7px!important;
+  border:1px solid var(--od-shell-border)!important;
+  border-radius:12px!important;
+  background:var(--od-shell-surface)!important;
+  color:var(--od-shell-text)!important;
+  box-shadow:0 12px 32px #14203920!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.od-dropdown-link,.zunko-site-header .od-dropdown-link{
+  display:flex!important;
+  align-items:center;
+  gap:10px;
+  min-height:42px;
+  padding:8px 10px!important;
+  border-radius:8px!important;
+  background:transparent!important;
+  color:var(--od-shell-text)!important;
+  font:550 13px/1.35 var(--od-font,Inter,system-ui,sans-serif)!important;
+  text-decoration:none;
+  transform:none!important;
+}
+.od-dropdown-link:hover,.od-dropdown-link:focus-visible{
+  background:var(--od-shell-active)!important;
+  color:var(--od-shell-accent)!important;
+}
+.od-menu-icon{
+  display:grid;
+  place-items:center;
+  width:30px;
+  height:30px;
+  flex:none;
+  border-radius:8px;
+  background:var(--od-shell-active)!important;
+  color:var(--od-shell-accent)!important;
+}
+.od-mobile-panel,.zunko-mobile-panel{
+  background:var(--od-shell-surface)!important;
+  color:var(--od-shell-text)!important;
+  border:1px solid var(--od-shell-border)!important;
+  box-shadow:0 12px 32px #14203924!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.od-mobile-panel .od-dropdown-link,.od-mobile-panel .zunko-nav-link{
+  color:var(--od-shell-text)!important;
+}
+.od-mobile-group{border-top:1px solid var(--od-shell-border)!important}
+.od-mobile-group h2,.od-mobile-panel-heading span{color:var(--od-shell-muted)!important}
+.od-new-badge{flex:none}
+
+/* The shared desktop/mobile header owns the global menu; suppress the legacy duplicate rail trigger. */
+body.zunko-workspace .zunko-main-menu-toggle{display:none!important}
+
+/* App switcher row used by Drive, Photos, Music, Videos and Office. */
+.zunko-app-dock{
+  position:relative;
+  z-index:80;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  box-sizing:border-box;
+  width:100%;
+  min-height:var(--od-shell-app-dock-height);
+  padding:8px var(--od-shell-content-gutter);
+  border-bottom:1px solid var(--od-shell-border)!important;
+  background:var(--od-shell-surface)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+.zunko-app-dock-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  box-sizing:border-box;
+  min-width:104px;
+  min-height:42px;
+  padding:0 14px;
+  border:1px solid transparent!important;
+  border-radius:var(--od-shell-nav-radius)!important;
+  background:transparent!important;
+  color:var(--od-shell-muted)!important;
+  font:650 13px/1.2 var(--od-font,Inter,system-ui,sans-serif)!important;
+  text-decoration:none;
+  white-space:nowrap;
+}
+.zunko-app-dock-link:hover,.zunko-app-dock-link[aria-current=page]{
+  background:var(--od-shell-active)!important;
+  color:var(--od-shell-accent)!important;
+  border-color:var(--od-shell-border)!important;
+}
+.zunko-app-dock-link[aria-current=page]{box-shadow:inset 0 -2px var(--od-shell-accent)!important}
+.zunko-app-dock-link svg{width:20px;height:20px;flex:none}
+
+/* 2. Global application rail and bottom navigation use the same tokens. */
+.zunko-global-rail{
+  box-sizing:border-box;
+  background:var(--od-shell-surface)!important;
+  color:var(--od-shell-text)!important;
+  border-color:var(--od-shell-border)!important;
+}
+.zunko-global-rail a,.zunko-rail-toggle{
+  border-radius:var(--od-shell-nav-radius)!important;
+  color:var(--od-shell-muted)!important;
+}
+.zunko-global-rail a:hover,.zunko-rail-toggle:hover,
+.zunko-global-rail a[aria-current=page]{
+  background:var(--od-shell-active)!important;
+  color:var(--od-shell-accent)!important;
+}
+.zunko-bottom-nav{
+  background:var(--od-shell-surface)!important;
+  color:var(--od-shell-text)!important;
+  border-color:var(--od-shell-border)!important;
+}
+.zunko-bottom-nav a{
+  border-radius:var(--od-shell-nav-radius)!important;
+  color:var(--od-shell-muted)!important;
+}
+.zunko-bottom-nav a[aria-current=page]{
+  background:var(--od-shell-active)!important;
+  color:var(--od-shell-accent)!important;
+}
+
+/* All mobile app menus use the same disclosure contract, including dynamically-created music/video menus. */
+@media(max-width:1040px){
+  body.onedock-media-page :is(.music-dedicated-nav,.photo-dedicated-nav,.video-dedicated-nav,.drive-dedicated-nav)>.workspace-mobile-menu-toggle{display:flex!important;width:100%!important;min-height:44px!important;pointer-events:auto!important;touch-action:manipulation!important}
+  body.onedock-media-page :is(.music-dedicated-nav,.photo-dedicated-nav,.video-dedicated-nav,.drive-dedicated-nav)>.workspace-mobile-menu-options{display:none!important}
+  body.onedock-media-page :is(.music-dedicated-nav,.photo-dedicated-nav,.video-dedicated-nav,.drive-dedicated-nav)>.workspace-mobile-menu-options.is-open{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;max-height:45dvh!important;overflow:auto!important;position:relative!important;z-index:42!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+  body.onedock-media-page :is(.music-dedicated-nav,.photo-dedicated-nav,.video-dedicated-nav,.drive-dedicated-nav)>.workspace-mobile-menu-options.is-open>:is(.secondary-nav-label,.drive-root,.folder-tree){grid-column:1/-1!important}
+}
+
+/* App-dock workspaces already own their contextual sidebar. Cancel the legacy 64px
+   body offset and rail as soon as the shared workspace class is applied. */
+body.zunko-workspace:has(>.zunko-app-dock){padding-left:0!important;transition:none!important}
+
+/* Full-size global sidebar for authenticated pages that do not have an app-specific submenu.
+   App-dock pages use their own 248px contextual sidebar and must not show this rail. */
+@media(min-width:1041px){
+  body.zunko-workspace:has(>.zunko-app-dock)>.zunko-global-rail{display:none!important}
+  /* Global rail is an overlay. It must never reserve body width or
+     resize the Home dashboard after navigation initialises. */
+  body.zunko-workspace:not(:has(>.zunko-app-dock)){
+    padding-left:0!important;
+    margin-left:0!important;
+    width:100%!important;
+    max-width:none!important;
+    transition:none!important;
+  }
+  body.zunko-workspace:not(:has(>.zunko-app-dock)) .zunko-site-header{
+    width:100%!important;
+    margin-left:0!important;
+  }
+  body.zunko-workspace:not(:has(>.zunko-app-dock)) .zunko-global-rail:not([hidden]){
+    position:fixed!important;
+    inset:var(--od-shell-header-height) auto 0 0!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    box-sizing:border-box!important;
+    width:var(--od-shell-sidebar-width)!important;
+    min-width:var(--od-shell-sidebar-width)!important;
+    max-width:var(--od-shell-sidebar-width)!important;
+    padding:18px var(--od-shell-sidebar-gutter)!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    border:0!important;
+    border-inline-end:1px solid var(--od-shell-border)!important;
+    border-radius:0!important;
+    background:var(--od-shell-surface)!important;
+    color:var(--od-shell-text)!important;
+    box-shadow:none!important;
+    gap:8px!important;
+  }
+  body.zunko-workspace:not(:has(>.zunko-app-dock)) .zunko-main-menu-toggle{
+    display:inline-flex!important;
+    visibility:visible!important;
+    opacity:1!important;
+    pointer-events:auto!important;
+  }
+  body.zunko-workspace:not(:has(>.zunko-app-dock)) .zunko-global-rail>.zunko-rail-toggle{
+    display:none!important;
+  }
+  body.zunko-workspace:not(:has(>.zunko-app-dock)) .zunko-global-rail nav{
+    display:grid!important;
+    align-content:start;
+    gap:10px!important;
+    width:100%;
+    min-width:0;
+  }
+  body.zunko-workspace:not(:has(>.zunko-app-dock)) .zunko-global-rail nav>.zunko-rail-group{
+    display:grid!important;
+    gap:4px;
+    min-width:0;
+    margin:0;
+  }
+  body.zunko-workspace:not(:has(>.zunko-app-dock)) .zunko-global-rail nav>.zunko-rail-group>summary{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    min-height:38px;
+    padding:7px 10px;
+    border-radius:8px;
+    color:var(--od-shell-muted);
+    font:750 11px/1.35 var(--od-font,Inter,system-ui,sans-serif);
+    letter-spacing:.07em;
+    text-transform:uppercase;
+    list-style:none;
+    cursor:pointer;
+  }
+  body.zunko-workspace:not(:has(>.zunko-app-dock)) .zunko-global-rail nav>.zunko-rail-group>summary::-webkit-details-marker{display:none}
+  body.zunko-workspace:not(:has(>.zunko-app-dock)) .zunko-global-rail nav>.zunko-rail-group>summary:after{
+    content:"⌄";
+    font-size:14px;
+    letter-spacing:0;
+    transition:transform .15s ease;
+  }
+  body.zunko-workspace:not(:has(>.zunko-app-dock)) .zunko-global-rail nav>.zunko-rail-group[open]>summary:after{transform:rotate(180deg)}
+  body.zunko-workspace:not(:has(>.zunko-app-dock)) .zunko-global-rail nav>.zunko-rail-group>summary:hover,
+  body.zunko-workspace:not(:has(>.zunko-app-dock)) .zunko-global-rail nav>.zunko-rail-group[open]>summary{
+    background:var(--od-shell-active);
+    color:var(--od-shell-accent);
+  }
+  body.zunko-workspace:not(:has(>.zunko-app-dock)) .zunko-global-rail nav>.zunko-rail-group>.zunko-nav-link{
+    display:flex!important;
+    align-items:center;
+    width:100%!important;
+    min-width:0;
+    min-height:var(--od-shell-nav-row)!important;
+    box-sizing:border-box;
+    padding:8px 11px!important;
+    border:1px solid transparent!important;
+    border-radius:var(--od-shell-nav-radius)!important;
+    background:transparent!important;
+    color:var(--od-shell-muted)!important;
+    font:550 13px/1.35 var(--od-font,Inter,system-ui,sans-serif)!important;
+    text-decoration:none;
+    white-space:normal!important;
+  }
+  body.zunko-workspace:not(:has(>.zunko-app-dock)) .zunko-global-rail nav>.zunko-rail-group>.zunko-nav-link:hover{
+    background:var(--od-shell-active)!important;
+    color:var(--od-shell-text)!important;
+  }
+  body.zunko-workspace:not(:has(>.zunko-app-dock)) .zunko-global-rail nav>.zunko-rail-group>.zunko-nav-link[aria-current=page]{
+    background:var(--od-shell-active)!important;
+    color:var(--od-shell-accent)!important;
+    border-color:var(--od-shell-border)!important;
+    box-shadow:inset 3px 0 var(--od-shell-accent)!important;
+    font-weight:700!important;
+  }
+  body.zunko-workspace:not(:has(>.zunko-app-dock)) .zunko-global-rail .zunko-nav-label{display:inline!important}
+}
+/* 3. Canonical application shell. All two-column apps share exact geometry. */
+:is(.app-shell,.photos-workspace){
+  display:grid!important;
+  grid-template-columns:var(--od-shell-sidebar-width) minmax(0,1fr)!important;
+  align-items:stretch;
+  gap:0!important;
+  width:100%;
+  min-width:0;
+  min-height:calc(100dvh - var(--od-shell-header-height) - var(--od-shell-app-dock-height));
+  margin:0;
+  background:var(--z-bg,var(--od-bg,#f7f9fc))!important;
+  color:var(--od-shell-text)!important;
+}
+:is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar){
+  position:sticky!important;
+  top:0!important;
+  align-self:stretch!important;
+  box-sizing:border-box!important;
+  width:var(--od-shell-sidebar-width)!important;
+  min-width:var(--od-shell-sidebar-width)!important;
+  max-width:var(--od-shell-sidebar-width)!important;
+  min-height:calc(100dvh - var(--od-shell-header-height) - var(--od-shell-app-dock-height));
+  max-height:calc(100dvh - var(--od-shell-header-height) - var(--od-shell-app-dock-height));
+  height:auto!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  padding:18px var(--od-shell-sidebar-gutter)!important;
+  border:0!important;
+  border-inline-end:1px solid var(--od-shell-border)!important;
+  border-radius:0!important;
+  background:var(--od-shell-surface)!important;
+  background-image:none!important;
+  color:var(--od-shell-text)!important;
+  box-shadow:none!important;
+  scrollbar-width:thin;
+}
+:is(.app-shell>#workspace,.photos-workspace>.photos){
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  background:transparent!important;
+  color:var(--od-shell-text)!important;
+}
+:is(.app-shell .app-header,.photos-workspace .app-header){
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:12px;
+  box-sizing:border-box;
+  min-height:64px!important;
+  padding:10px var(--od-shell-content-gutter)!important;
+  border:0!important;
+  border-bottom:1px solid var(--od-shell-border)!important;
+  border-radius:0!important;
+  background:var(--od-shell-surface)!important;
+  color:var(--od-shell-text)!important;
+  box-shadow:none!important;
+}
+:is(.app-shell .workspace-body,.photos-workspace .workspace-body){
+  box-sizing:border-box;
+  width:100%;
+  max-width:var(--od-shell-content-max);
+  margin-inline:auto;
+  padding:22px var(--od-shell-content-gutter) 44px!important;
+  color:var(--od-shell-text)!important;
+}
+:is(.app-shell .page-heading,.photos-workspace .page-heading){
+  box-sizing:border-box;
+  min-width:0;
+  margin-block:0 16px;
+  gap:16px;
+}
+:is(.app-shell .page-heading h1,.photos-workspace .page-heading h1){
+  color:var(--od-shell-text)!important;
+  font-size:clamp(1.45rem,2.1vw,1.9rem);
+  line-height:1.2;
+  letter-spacing:-.03em;
+}
+:is(.app-shell .toolbar,.photos-workspace .toolbar){
+  min-width:0;
+  flex-wrap:wrap;
+}
+:is(.app-shell .storage-card,.photos-workspace .storage-card){
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  margin-top:auto;
+  border:1px solid var(--od-shell-border)!important;
+  border-radius:12px!important;
+  background:var(--z-row,var(--od-surface-muted,#f1f4f8))!important;
+  color:var(--od-shell-text)!important;
+}
+
+/* Radio is a workspace app with its own content wrapper. */
+.radio-app-shell{min-height:calc(100dvh - var(--od-shell-header-height) - var(--od-shell-app-dock-height))}
+.radio-app-shell .broadcast-workspace{
+  box-sizing:border-box;
+  width:100%;
+  max-width:var(--od-shell-content-max);
+  min-width:0;
+  margin:0 auto!important;
+  padding:22px var(--od-shell-content-gutter) 48px!important;
+}
+
+/* 4. Shared submenu contract. Native details/summary provides keyboard support. */
+:is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar,.onedock-office-sidebar,.desktop-music-nav) nav{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:4px!important;
+  min-width:0;
+}
+:is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar,.onedock-office-sidebar,.desktop-music-nav) nav :is(a,button,.nav-link){
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  box-sizing:border-box;
+  width:100%!important;
+  min-width:0;
+  min-height:var(--od-shell-nav-row)!important;
+  margin:0!important;
+  padding:8px 11px!important;
+  border:1px solid transparent!important;
+  border-radius:var(--od-shell-nav-radius)!important;
+  background:transparent!important;
+  color:var(--od-shell-muted)!important;
+  font:550 13px/1.35 var(--od-font,Inter,system-ui,sans-serif)!important;
+  text-align:start!important;
+  text-decoration:none!important;
+  white-space:normal;
+  box-shadow:none!important;
+}
+:is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar,.onedock-office-sidebar,.desktop-music-nav) nav :is(a,button,.nav-link):hover{
+  background:var(--od-shell-active)!important;
+  color:var(--od-shell-text)!important;
+}
+:is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar,.onedock-office-sidebar,.desktop-music-nav) nav :is(a,button,.nav-link)[aria-current=page],
+:is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar,.onedock-office-sidebar,.desktop-music-nav) nav :is(a,button,.nav-link).active,
+:is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar,.onedock-office-sidebar,.desktop-music-nav) nav :is(a,button,.nav-link)[aria-pressed=true]{
+  background:var(--od-shell-active)!important;
+  color:var(--od-shell-accent)!important;
+  border-color:var(--od-shell-border)!important;
+  box-shadow:inset 3px 0 var(--od-shell-accent)!important;
+  font-weight:700!important;
+}
+:is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar,.onedock-office-sidebar,.desktop-music-nav) nav :is(.secondary-nav-label,h2,h3){
+  margin:5px 0 7px!important;
+  padding:7px 10px 9px!important;
+  border:0!important;
+  border-bottom:1px solid var(--od-shell-border)!important;
+  background:transparent!important;
+  color:var(--od-shell-muted)!important;
+  font:750 11px/1.35 var(--od-font,Inter,system-ui,sans-serif)!important;
+  letter-spacing:.07em;
+  text-transform:uppercase;
+}
+:is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar,.onedock-office-sidebar,.desktop-music-nav) nav details{
+  position:relative;
+  display:grid;
+  gap:3px;
+  min-width:0;
+  margin:0;
+}
+:is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar,.onedock-office-sidebar,.desktop-music-nav) nav details>summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  box-sizing:border-box;
+  min-height:var(--od-shell-nav-row);
+  padding:8px 11px;
+  border:1px solid transparent;
+  border-radius:var(--od-shell-nav-radius);
+  background:transparent;
+  color:var(--od-shell-muted);
+  font:600 13px/1.35 var(--od-font,Inter,system-ui,sans-serif);
+  list-style:none;
+  cursor:pointer;
+}
+:is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar,.onedock-office-sidebar,.desktop-music-nav) nav details>summary::-webkit-details-marker{display:none}
+:is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar,.onedock-office-sidebar,.desktop-music-nav) nav details>summary:after{
+  content:"⌄";
+  flex:none;
+  color:var(--od-shell-muted);
+  transition:transform .15s ease;
+}
+:is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar,.onedock-office-sidebar,.desktop-music-nav) nav details[open]>summary{
+  background:var(--od-shell-active);
+  color:var(--od-shell-accent);
+}
+:is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar,.onedock-office-sidebar,.desktop-music-nav) nav details[open]>summary:after{transform:rotate(180deg)}
+:is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar,.onedock-office-sidebar,.desktop-music-nav) nav details:not([open])>:is(div,nav,ul,[role=group]){display:none!important}
+:is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar,.onedock-office-sidebar,.desktop-music-nav) nav [hidden]{display:none!important}
+:is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar,.onedock-office-sidebar,.desktop-music-nav) nav details>:is(div,nav,ul,[role=group]){
+  display:grid;
+  gap:3px;
+  min-width:0;
+  margin:3px 0 7px 10px;
+  padding:4px 0 4px 10px;
+  border-inline-start:1px solid var(--od-shell-border);
+}
+:is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar,.onedock-office-sidebar,.desktop-music-nav) nav ul{
+  box-sizing:border-box;
+  display:grid;
+  gap:3px;
+  min-width:0;
+  margin:4px 0 7px 10px!important;
+  padding:4px 0 4px 10px!important;
+  border-inline-start:1px solid var(--od-shell-border);
+  list-style:none;
+}
+:is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar,.onedock-office-sidebar,.desktop-music-nav) nav ul ul{
+  margin-inline-start:8px!important;
+}
+:is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar,.onedock-office-sidebar,.desktop-music-nav) nav :is(.folder-tree,.workspace-mobile-menu-options,[role=group]) :is(a,button){
+  min-height:38px!important;
+  padding-inline:9px!important;
+}
+:is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar,.onedock-office-sidebar,.desktop-music-nav) nav :is(button[aria-expanded=true],.folder-tree-toggle[aria-expanded=true]){
+  color:var(--od-shell-accent)!important;
+}
+:is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar,.onedock-office-sidebar,.desktop-music-nav) nav :focus-visible{
+  outline:2px solid var(--od-shell-accent)!important;
+  outline-offset:2px!important;
+}
+
+/* Office's injected sidebar participates in the same column system. */
+.onedock-office-sidebar{
+  position:fixed!important;
+  z-index:70!important;
+  top:calc(var(--od-shell-header-height) + var(--od-shell-app-dock-height))!important;
+  bottom:0!important;
+  left:0!important;
+  box-sizing:border-box!important;
+  width:var(--od-shell-sidebar-width)!important;
+  max-width:var(--od-shell-sidebar-width)!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  padding:18px var(--od-shell-sidebar-gutter)!important;
+  border:0!important;
+  border-inline-end:1px solid var(--od-shell-border)!important;
+  border-radius:0!important;
+  background:var(--od-shell-surface)!important;
+  color:var(--od-shell-text)!important;
+  box-shadow:none!important;
+}
+.onedock-office-sidebar-title{
+  margin:5px 0 12px!important;
+  padding:7px 10px 12px!important;
+  border-bottom:1px solid var(--od-shell-border)!important;
+  color:var(--od-shell-text)!important;
+  font:750 14px/1.3 var(--od-font,Inter,system-ui,sans-serif)!important;
+}
+body.zunko-workspace:has(>.onedock-office-sidebar){padding-left:0!important}
+body:has(>.onedock-office-sidebar)>:is(.office-tools-header,main,.office-workspace){
+  box-sizing:border-box;
+  width:calc(100% - var(--od-shell-sidebar-width))!important;
+  margin-left:var(--od-shell-sidebar-width)!important;
+}
+body:has(>.onedock-office-sidebar)>.office-tools-header{
+  min-height:58px;
+  padding:9px var(--od-shell-content-gutter)!important;
+  border:0!important;
+  border-bottom:1px solid var(--od-shell-border)!important;
+  border-radius:0!important;
+  background:var(--od-shell-surface)!important;
+  color:var(--od-shell-text)!important;
+}
+
+/* 5. Toolbars, tabs, action rows and dropdowns align to the same rhythm. */
+:is(.app-shell,.photos-workspace,.office-workspace,body:has(.office-tools-header)) :is(.toolbar,.tools,.tabs,.office-template-strip,.photo-controls,.quick-tools){
+  gap:8px;
+}
+:is(.app-shell,.photos-workspace,.office-workspace) :is(.toolbar,.tools,.tabs) :is(button,select,input){
+  min-height:40px;
+  border-radius:9px;
+}
+:is(.app-shell,.photos-workspace,.office-workspace,body:has(.office-tools-header)) :is(details>summary,.tool-menu>summary){
+  min-height:40px;
+  border-radius:9px;
+  cursor:pointer;
+}
+:is(.app-shell,.photos-workspace,.office-workspace) :is(.menu-body,.menu-content,[role=menu]){
+  border:1px solid var(--od-shell-border);
+  border-radius:11px;
+  background:var(--od-shell-surface);
+  color:var(--od-shell-text);
+  box-shadow:0 10px 28px #14203920;
+}
+:is(.app-shell,.photos-workspace,.office-workspace) :is(input,select,textarea){
+  max-width:100%;
+  border-color:var(--od-shell-border);
+  background:var(--od-shell-surface);
+  color:var(--od-shell-text);
+}
+
+/* 6. Tablet: app navigation becomes one consistent horizontal secondary rail. */
+@media(max-width:1040px){
+  :root{--od-shell-header-height:64px;--od-shell-app-dock-height:54px;--od-shell-content-gutter:16px}
+  .zunko-site-header{position:sticky!important;top:0!important;z-index:1000!important}
+  .zunko-site-header-inner{min-height:var(--od-shell-header-height);gap:8px;padding:5px 12px}
+  .od-top-nav{display:none!important}
+  .od-mobile-nav{display:flex!important;align-items:center;justify-content:flex-end;margin-left:auto}
+  .od-mobile-nav .zunko-mobile-menu>summary{
+    display:inline-flex!important;
+    align-items:center;
+    justify-content:center;
+    box-sizing:border-box;
+    width:44px;
+    min-width:44px;
+    min-height:44px;
+    padding:8px;
+    border:1px solid var(--od-shell-border)!important;
+    border-radius:10px!important;
+    background:var(--od-shell-surface)!important;
+    color:var(--od-shell-text)!important;
+    box-shadow:none!important;
+  }
+  .od-mobile-nav .zunko-mobile-menu>summary:hover,
+  .od-mobile-nav .zunko-mobile-menu[open]>summary{
+    background:var(--od-shell-active)!important;
+    color:var(--od-shell-accent)!important;
+  }
+  .od-mobile-search,.od-top-search{
+    display:inline-flex!important;
+    align-items:center;
+    justify-content:center;
+    width:42px;
+    min-width:42px;
+    min-height:42px;
+    border:1px solid var(--od-shell-border)!important;
+    border-radius:10px!important;
+    background:var(--od-shell-surface)!important;
+    color:var(--od-shell-text)!important;
+  }
+  .od-mobile-search svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+  .zunko-app-dock{
+    position:sticky!important;
+    top:var(--od-shell-header-height)!important;
+    justify-content:flex-start!important;
+    min-height:var(--od-shell-app-dock-height);
+    padding:6px 10px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    overscroll-behavior-inline:contain;
+    scrollbar-width:none;
+  }
+  .zunko-app-dock::-webkit-scrollbar{display:none}
+  .zunko-app-dock-link{flex:0 0 auto;min-width:84px;min-height:40px;padding:0 10px;font-size:12px!important}
+  .app-shell .workspace-body,.photos-workspace .workspace-body{padding:18px 16px 36px!important}
+  .app-shell .app-header,.photos-workspace .app-header{min-height:56px!important;padding:8px 16px!important}
+  .onedock-office-sidebar{
+    top:calc(var(--od-shell-header-height) + var(--od-shell-app-dock-height))!important;
+  }
+}
+@media(min-width:651px) and (max-width:1040px){
+  /* Keep the same two-column sidebar/workspace proportions on tablets. */
+  .app-shell{
+    display:grid!important;
+    grid-template-columns:var(--od-shell-sidebar-width) minmax(0,1fr)!important;
+    min-height:calc(100dvh - var(--od-shell-header-height) - var(--od-shell-app-dock-height));
+  }
+  .app-shell>.sidebar{
+    position:sticky!important;
+    top:0!important;
+    width:var(--od-shell-sidebar-width)!important;
+    min-width:var(--od-shell-sidebar-width)!important;
+    max-width:var(--od-shell-sidebar-width)!important;
+    min-height:calc(100dvh - var(--od-shell-header-height) - var(--od-shell-app-dock-height))!important;
+    max-height:calc(100dvh - var(--od-shell-header-height) - var(--od-shell-app-dock-height))!important;
+    height:auto!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    border:0!important;
+    border-inline-end:1px solid var(--od-shell-border)!important;
+    padding:18px var(--od-shell-sidebar-gutter)!important;
+  }
+  .app-shell>.sidebar .sidebar-nav{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:4px!important;
+    overflow:visible!important;
+  }
+  .photos-workspace{
+    display:grid!important;
+    grid-template-columns:var(--od-shell-sidebar-width) minmax(0,1fr)!important;
+    min-height:calc(100dvh - var(--od-shell-header-height) - var(--od-shell-app-dock-height));
+  }
+  .photos-workspace>.photos-sidebar{
+    position:sticky!important;
+    top:0!important;
+    grid-column:1!important;
+    grid-row:1!important;
+    width:var(--od-shell-sidebar-width)!important;
+    min-width:var(--od-shell-sidebar-width)!important;
+    max-width:var(--od-shell-sidebar-width)!important;
+    min-height:calc(100dvh - var(--od-shell-header-height) - var(--od-shell-app-dock-height))!important;
+    max-height:calc(100dvh - var(--od-shell-header-height) - var(--od-shell-app-dock-height))!important;
+    height:auto!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    border:0!important;
+    border-inline-end:1px solid var(--od-shell-border)!important;
+    padding:18px var(--od-shell-sidebar-gutter)!important;
+  }
+  .photos-workspace>.photos{grid-column:2!important;grid-row:1!important}
+  .onedock-office-sidebar{
+    position:fixed!important;
+    top:calc(var(--od-shell-header-height) + var(--od-shell-app-dock-height))!important;
+    bottom:0!important;
+    left:0!important;
+    width:var(--od-shell-sidebar-width)!important;
+    max-width:var(--od-shell-sidebar-width)!important;
+    overflow-y:auto!important;
+    border:0!important;
+    border-inline-end:1px solid var(--od-shell-border)!important;
+  }
+  body:has(>.onedock-office-sidebar)>:is(.office-tools-header,main,.office-workspace){
+    width:calc(100% - var(--od-shell-sidebar-width))!important;
+    margin-left:var(--od-shell-sidebar-width)!important;
+  }
+}
+@media(max-width:650px){
+  :root{--od-shell-content-gutter:14px}
+  .zunko-brand{max-width:calc(100vw - 90px)}
+  .zunko-app-dock{gap:4px;padding-inline:7px}
+  .zunko-app-dock-link{min-width:76px;gap:6px;padding-inline:8px}
+  :is(.app-shell,.photos-workspace){
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    min-height:0!important;
+  }
+  :is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar){
+    position:relative!important;
+    top:auto!important;
+    align-self:stretch!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    min-height:0!important;
+    max-height:none!important;
+    height:auto!important;
+    overflow:visible!important;
+    padding:8px 10px!important;
+    border:0!important;
+    border-bottom:1px solid var(--od-shell-border)!important;
+  }
+  :is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar) nav{
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    gap:5px!important;
+    min-width:0;
+    max-width:100%;
+    overflow-x:auto;
+    overflow-y:visible;
+    padding:2px 0 5px;
+    scrollbar-width:thin;
+    overscroll-behavior-inline:contain;
+  }
+  :is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar) nav:has(>button[aria-expanded]){
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    overflow:visible!important;
+  }
+  :is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar) nav :is(a,button,.nav-link,details>summary){
+    flex:0 0 auto!important;
+    width:auto!important;
+    min-width:max-content;
+    min-height:40px!important;
+    white-space:nowrap!important;
+  }
+  :is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar) nav:has(>button[aria-expanded])>button[aria-expanded]{
+    width:100%!important;
+    min-width:0!important;
+    justify-content:space-between!important;
+    background:var(--od-shell-active)!important;
+    color:var(--od-shell-text)!important;
+  }
+  :is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar) nav :is(.secondary-nav-label,h2,h3){display:none!important}
+  :is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar) nav:has(>button[aria-expanded])>h2{display:none!important}
+  :is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar) nav .workspace-mobile-menu-toggle{
+    display:flex!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:42px!important;
+    justify-content:space-between!important;
+  }
+  :is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar) nav .workspace-mobile-menu-options{
+    display:none!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:5px!important;
+    max-height:45dvh!important;
+    overflow:auto!important;
+    margin:0!important;
+    padding:7px 0!important;
+    border:0!important;
+  }
+  :is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar) nav .workspace-mobile-menu-options.is-open{
+    display:grid!important;
+  }
+  :is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar) nav .workspace-mobile-menu-options :is(a,button){
+    width:100%!important;
+    min-width:0!important;
+    min-height:40px!important;
+    white-space:normal!important;
+  }
+  :is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar) nav details{position:relative;display:block}
+  :is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar) nav details>:is(div,nav,ul,[role=group]){
+    position:absolute;
+    top:calc(100% + 4px);
+    left:0;
+    z-index:120;
+    display:grid!important;
+    min-width:210px;
+    max-width:min(86vw,320px);
+    max-height:55dvh;
+    overflow:auto;
+    margin:0!important;
+    padding:7px!important;
+    border:1px solid var(--od-shell-border);
+    border-radius:11px;
+    background:var(--od-shell-surface);
+    box-shadow:0 12px 30px #14203924;
+  }
+  .radio-app-shell>.sidebar nav:not(:has(>button[aria-expanded])){flex-wrap:nowrap}
+  .app-shell .page-heading,.photos-workspace .page-heading{
+    display:flex;
+    align-items:flex-start;
+    flex-direction:column;
+    gap:12px;
+  }
+  .app-shell .heading-actions,.photos-workspace .photo-heading-actions{
+    display:flex;
+    flex-wrap:wrap;
+    width:100%;
+    gap:8px;
+  }
+  .app-shell .heading-actions>* ,.photos-workspace .photo-heading-actions>*{max-width:100%}
+  .app-shell .workspace-body,.photos-workspace .workspace-body{padding:16px 14px 32px!important}
+  .onedock-office-sidebar{
+    position:relative!important;
+    top:auto!important;
+    bottom:auto!important;
+    left:auto!important;
+    width:100%!important;
+    max-width:none!important;
+    max-height:none!important;
+    overflow:visible!important;
+    padding:8px 10px!important;
+    border:0!important;
+    border-bottom:1px solid var(--od-shell-border)!important;
+  }
+  .onedock-office-sidebar nav{
+    display:flex!important;
+    flex-direction:row!important;
+    gap:5px!important;
+    overflow-x:auto;
+    padding:2px 0 5px;
+    scrollbar-width:thin;
+  }
+  .onedock-office-sidebar nav :is(a,button){flex:0 0 auto!important;width:auto!important;min-width:max-content}
+  .onedock-office-sidebar-title{display:none}
+  body:has(>.onedock-office-sidebar)>:is(.office-tools-header,main,.office-workspace){
+    width:100%!important;
+    margin-left:0!important;
+  }
+  body:has(>.onedock-office-sidebar)>main{padding-inline:14px}
+  :is(.app-shell,.photos-workspace) :is(.toolbar,.tools,.tabs,.quick-tools){flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){
+  .od-top-home,.od-top-menu>summary,.od-dropdown-link,.zunko-app-dock-link{transition:none!important}
+}
+
+/* Keep Drive's optional details rail symmetrical with the application sidebar.
+   At tablet and mobile widths it moves below the workspace instead of squeezing it. */
+@media(min-width:1101px){
+  .app-shell.details-open{
+    grid-template-columns:var(--od-shell-sidebar-width) minmax(0,1fr) var(--od-shell-sidebar-width)!important;
+  }
+  .app-shell.details-open>#drive-details{
+    grid-column:3!important;
+    grid-row:1!important;
+    position:sticky!important;
+    top:calc(var(--od-shell-header-height) + var(--od-shell-app-dock-height))!important;
+    align-self:stretch!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:var(--od-shell-sidebar-width)!important;
+    min-height:calc(100dvh - var(--od-shell-header-height) - var(--od-shell-app-dock-height))!important;
+    max-height:calc(100dvh - var(--od-shell-header-height) - var(--od-shell-app-dock-height))!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    border:0!important;
+    border-inline-start:1px solid var(--od-shell-border)!important;
+    padding:18px var(--od-shell-sidebar-gutter)!important;
+  }
+}
+@media(min-width:701px) and (max-width:1100px){
+  .app-shell.details-open{
+    grid-template-columns:var(--od-shell-sidebar-width) minmax(0,1fr)!important;
+  }
+  .app-shell.details-open>#drive-details{
+    grid-column:2!important;
+    grid-row:2!important;
+    position:relative!important;
+    top:auto!important;
+    width:auto!important;
+    min-width:0!important;
+    max-width:none!important;
+    min-height:0!important;
+    max-height:50dvh!important;
+    overflow:auto!important;
+    border:0!important;
+    border-top:1px solid var(--od-shell-border)!important;
+  }
+}
+@media(max-width:700px){
+  .app-shell.details-open>#drive-details{
+    grid-column:1!important;
+    grid-row:auto!important;
+    width:100%!important;
+    max-width:none!important;
+    max-height:55dvh!important;
+    min-height:0!important;
+    overflow:auto!important;
+  }
+}
+
+
+/* Shared sitewide footer — matches the public landing page footer. */
+.landing-footer{box-sizing:border-box;display:grid;grid-template-columns:1.5fr repeat(3,minmax(0,1fr)) 1.4fr;gap:24px;width:100%;margin:28px 0 0;padding:30px max(28px,calc((100% - 1384px)/2));background:#08152d;color:#d5e2f8;border-top:1px solid #29466f}
+.landing-footer>div{display:flex;flex-direction:column;gap:7px;align-items:flex-start;min-width:0}
+.landing-footer strong{color:#fff;font-size:13px;font-weight:750}
+.landing-footer a:not(.wordmark){color:#b7c8e5;font-size:12px;line-height:1.5;text-decoration:none}
+.landing-footer a:not(.wordmark):hover{color:#fff;text-decoration:underline}
+.landing-footer .wordmark{display:inline-flex;align-items:center;gap:9px;color:#fff;font-size:26px;font-weight:850;text-decoration:none;letter-spacing:-.04em}
+.landing-footer .mark{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#176ed0;color:#fff}
+.landing-footer small,.landing-footer-note p{margin:5px 0;color:#a9bbd8;font-size:12px;line-height:1.5}
+.landing-footer-note p a{font-size:12px!important}
+@media(max-width:1050px){.landing-footer{grid-template-columns:repeat(3,minmax(0,1fr))}.landing-footer-brand{grid-column:1/-1}}
+@media(max-width:760px){.landing-footer{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;padding:24px 18px;margin-top:20px}}
+@media(max-width:440px){.landing-footer{grid-template-columns:1fr;gap:18px}.landing-footer-brand{grid-column:auto}}
+
+
+/* Shared OneDock mobile workspace layout for Drive, Music, Photos, Videos and Radio.
+   Keep the app-specific submenu, but give every workspace the same full-width canvas. */
+@media(max-width:760px){
+  :is(body.media-workspace .app-shell,.photos-workspace.app-shell,.radio-app-shell){
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:0!important;
+    overflow-x:clip!important;
+  }
+  :is(body.media-workspace .app-shell>.sidebar,.photos-workspace.app-shell>.photos-sidebar,.radio-app-shell>.sidebar){
+    position:relative!important;
+    inset:auto!important;
+    grid-column:1!important;
+    grid-row:1!important;
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    min-height:0!important;
+    max-height:none!important;
+    height:auto!important;
+    overflow:visible!important;
+    padding:9px 12px!important;
+    border:0!important;
+    border-bottom:1px solid var(--od-shell-border)!important;
+  }
+  :is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar) nav{
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    flex-wrap:nowrap!important;
+    gap:8px!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    overflow-x:auto!important;
+    overflow-y:visible!important;
+    padding:0 0 2px!important;
+    scrollbar-width:none;
+    overscroll-behavior-inline:contain;
+  }
+  :is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar) nav::-webkit-scrollbar{display:none}
+  :is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar) nav :is(a,button,.nav-link){
+    flex:0 0 auto!important;
+    width:auto!important;
+    min-width:max-content!important;
+    min-height:40px!important;
+    padding:8px 12px!important;
+    white-space:nowrap!important;
+  }
+  :is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar) nav:has(>button[aria-expanded]){
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    align-items:stretch!important;
+    gap:7px!important;
+    overflow:visible!important;
+  }
+  :is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar) nav :is(.secondary-nav-label,h2,h3){display:none!important}
+  :is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar) nav :is(.workspace-mobile-menu-toggle,.music-mobile-menu-toggle){
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:44px!important;
+    padding:10px 14px!important;
+    border:1px solid var(--od-shell-border)!important;
+    border-radius:11px!important;
+    background:var(--od-shell-active)!important;
+    color:var(--od-shell-text)!important;
+    font-weight:700!important;
+  }
+  :is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar) nav :is(.workspace-mobile-menu-options,.music-mobile-menu-options){
+    display:none!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    align-items:stretch!important;
+    gap:6px!important;
+    width:100%!important;
+    max-height:42dvh!important;
+    overflow:auto!important;
+    margin:0!important;
+    padding:8px!important;
+    border:1px solid var(--od-shell-border)!important;
+    border-radius:12px!important;
+    background:var(--od-shell-surface)!important;
+  }
+  :is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar) nav :is(.workspace-mobile-menu-options,.music-mobile-menu-options).is-open{display:grid!important}
+  :is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar) nav :is(.workspace-mobile-menu-options,.music-mobile-menu-options) :is(a,button){
+    display:flex!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:42px!important;
+    padding:9px 10px!important;
+    white-space:normal!important;
+    text-align:left!important;
+    border:1px solid var(--od-shell-border)!important;
+    border-radius:9px!important;
+    background:var(--od-shell-surface)!important;
+    color:var(--od-shell-text)!important;
+  }
+  :is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar) nav :is(.workspace-mobile-menu-options,.music-mobile-menu-options) [aria-current],
+  :is(.app-shell>.sidebar,.photos-workspace>.photos-sidebar) nav :is(.workspace-mobile-menu-options,.music-mobile-menu-options) [aria-pressed=true]{
+    background:var(--od-shell-active)!important;
+    border-color:var(--od-shell-accent)!important;
+    color:var(--od-shell-text)!important;
+  }
+  :is(body.media-workspace .app-shell>#workspace,.photos-workspace.app-shell>.photos,.radio-app-shell>.broadcast-workspace){
+    grid-column:1!important;
+    grid-row:2!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    margin:0!important;
+    overflow-x:clip!important;
+  }
+  body.media-workspace .app-shell .workspace-body,.photos-workspace .workspace-body{width:100%!important;max-width:none!important;padding:14px 12px 32px!important}
+  body.media-workspace .app-shell .app-header,.photos-workspace .app-header{min-height:52px!important;padding:7px 12px!important}
+  .radio-app-shell{grid-template-columns:minmax(0,1fr)!important;min-height:0!important}
+  .radio-app-shell>.sidebar{grid-column:1!important;grid-row:1!important}
+  .radio-app-shell>.sidebar nav.music-dedicated-nav{display:grid!important;grid-template-columns:minmax(0,1fr)!important;overflow:visible!important}
+  body.media-workspace.music-workspace .app-shell>.sidebar>.sidebar-nav{display:none!important}
+  .radio-app-shell .broadcast-workspace{grid-column:1!important;grid-row:2!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;padding:14px 12px 100px!important}
+  .radio-app-shell .broadcast-workspace>header{align-items:flex-start!important;flex-direction:column!important;gap:8px!important;margin-bottom:12px}
+  .radio-app-shell .broadcast-workspace>header h1{font-size:clamp(1.55rem,6vw,2rem)!important;line-height:1.15!important;letter-spacing:-.04em!important}
+  .radio-app-shell .radio-hero{padding:17px!important;border-radius:12px!important}
+  .radio-app-shell .radio-hero h2{font-size:22px!important}
+  .radio-app-shell .radio-redesign form{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important}
+  .radio-app-shell .radio-redesign form :is(input,select,button){width:100%!important;min-width:0!important;max-width:100%!important}
+  .radio-app-shell .radio-redesign .radio-compact-list{grid-template-columns:minmax(0,1fr)!important}
+  .radio-app-shell .radio-redesign .radio-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .radio-app-shell .radio-redesign .radio-tabs button{min-width:0!important;white-space:normal!important}
+  body.media-workspace .app-shell .page-heading,.photos-workspace .page-heading{align-items:flex-start!important;flex-direction:column!important}
+}
+
+
+/* OneDock media apps: enforce a single-column mobile shell using a server-rendered page marker. */
+@media screen and (max-width:760px){
+  body.onedock-media-page .app-shell,
+  body.onedock-media-page .photos-workspace,
+  body.onedock-media-page .radio-app-shell{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto minmax(0,1fr)!important;
+    align-items:start!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    min-height:0!important;
+    height:auto!important;
+    margin:0!important;
+    overflow:visible!important;
+  }
+  body.onedock-media-page .app-shell > .sidebar,
+  body.onedock-media-page .photos-workspace > .photos-sidebar,
+  body.onedock-media-page .radio-app-shell > .sidebar{
+    position:relative!important;
+    inset:auto!important;
+    top:auto!important;
+    left:auto!important;
+    grid-column:1!important;
+    grid-row:1!important;
+    align-self:stretch!important;
+    box-sizing:border-box!important;
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    min-height:0!important;
+    max-height:none!important;
+    height:auto!important;
+    margin:0!important;
+    padding:9px 12px!important;
+    overflow:visible!important;
+    border:0!important;
+    border-bottom:1px solid var(--od-shell-border)!important;
+    background:var(--od-shell-surface)!important;
+  }
+  body.onedock-media-page .app-shell > .sidebar > nav,
+  body.onedock-media-page .photos-workspace > .photos-sidebar > nav{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    align-items:stretch!important;
+    gap:7px!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    max-height:none!important;
+    height:auto!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:visible!important;
+  }
+  body.onedock-media-page .app-shell > .sidebar > nav > .secondary-nav-label,
+  body.onedock-media-page .photos-workspace > .photos-sidebar > nav > h2,
+  body.onedock-media-page .photos-workspace > .photos-sidebar > nav > .secondary-nav-label{display:none!important}
+  body.onedock-media-page .app-shell > .sidebar .workspace-mobile-menu-toggle,
+  body.onedock-media-page .app-shell > .sidebar .music-mobile-menu-toggle,
+  body.onedock-media-page .photos-workspace > .photos-sidebar .workspace-mobile-menu-toggle{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:44px!important;
+    margin:0!important;
+    padding:10px 14px!important;
+    border:1px solid var(--od-shell-border)!important;
+    border-radius:11px!important;
+    background:var(--od-shell-active)!important;
+    color:var(--od-shell-text)!important;
+    font:inherit!important;
+    font-weight:700!important;
+    text-align:left!important;
+  }
+  body.onedock-media-page .app-shell > .sidebar .workspace-mobile-menu-options,
+  body.onedock-media-page .app-shell > .sidebar .music-mobile-menu-options,
+  body.onedock-media-page .photos-workspace > .photos-sidebar .workspace-mobile-menu-options{
+    display:none!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    align-items:stretch!important;
+    gap:7px!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    max-width:100%!important;
+    max-height:45dvh!important;
+    margin:0!important;
+    padding:8px!important;
+    overflow:auto!important;
+    border:1px solid var(--od-shell-border)!important;
+    border-radius:12px!important;
+    background:var(--od-shell-surface)!important;
+  }
+  body.onedock-media-page .app-shell > .sidebar .workspace-mobile-menu-options.is-open,
+  body.onedock-media-page .app-shell > .sidebar .music-mobile-menu-options.is-open,
+  body.onedock-media-page .photos-workspace > .photos-sidebar .workspace-mobile-menu-options.is-open{display:grid!important}
+  body.onedock-media-page .app-shell > .sidebar .workspace-mobile-menu-options :is(a,button),
+  body.onedock-media-page .app-shell > .sidebar .music-mobile-menu-options :is(a,button),
+  body.onedock-media-page .photos-workspace > .photos-sidebar .workspace-mobile-menu-options :is(a,button){
+    display:flex!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:42px!important;
+    padding:9px 10px!important;
+    white-space:normal!important;
+    overflow-wrap:anywhere!important;
+    border:1px solid var(--od-shell-border)!important;
+    border-radius:9px!important;
+    background:var(--od-shell-surface)!important;
+    color:var(--od-shell-text)!important;
+    text-align:left!important;
+  }
+  body.onedock-media-page .app-shell > #workspace,
+  body.onedock-media-page .photos-workspace > .photos,
+  body.onedock-media-page .radio-app-shell > .broadcast-workspace{
+    grid-column:1!important;
+    grid-row:2!important;
+    box-sizing:border-box!important;
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    min-height:0!important;
+    height:auto!important;
+    margin:0!important;
+    padding:0!important;
+    overflow-x:clip!important;
+  }
+  body.onedock-media-page .app-shell .workspace-body,
+  body.onedock-media-page .photos-workspace .workspace-body{
+    box-sizing:border-box!important;
+    width:100%!important;
+    max-width:none!important;
+    margin:0!important;
+    padding:14px 12px 96px!important;
+  }
+  body.onedock-media-page .app-shell .app-header,
+  body.onedock-media-page .photos-workspace .app-header{min-height:48px!important;padding:7px 12px!important}
+  body.onedock-media-page .radio-app-shell > .broadcast-workspace{padding:14px 12px 100px!important}
+  body.onedock-media-page .radio-app-shell .broadcast-workspace > header{display:flex!important;align-items:flex-start!important;flex-direction:column!important;gap:8px!important;margin:0 0 14px!important}
+  body.onedock-media-page .radio-app-shell .broadcast-workspace > header h1{font-size:clamp(1.55rem,6vw,2rem)!important;line-height:1.15!important}
+  body.onedock-media-page .radio-app-shell .radio-redesign form{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important}
+  body.onedock-media-page .radio-app-shell .radio-redesign form :is(input,select,button){box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important}
+  body.onedock-media-page :is(.app-shell,.photos-workspace) :is(input,select,textarea,button){max-width:100%}
+}
+
+
+/* Mobile media workspace hard reset.
+   This final rule intentionally wins over legacy Drive/Photos page styles. */
+@media screen and (max-width:1040px){
+  body.onedock-media-page,
+  body.onedock-media-page:has(.app-shell){
+    min-width:0!important;
+    width:100%!important;
+    overflow-x:hidden!important;
+  }
+  body.onedock-media-page .app-shell,
+  body.onedock-media-page .photos-workspace,
+  body.onedock-media-page .radio-app-shell{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto minmax(0,1fr)!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    min-height:0!important;
+    height:auto!important;
+    margin:0!important;
+    overflow:visible!important;
+  }
+  body.onedock-media-page .app-shell>.sidebar,
+  body.onedock-media-page .photos-workspace>.photos-sidebar,
+  body.onedock-media-page .radio-app-shell>.sidebar{
+    position:relative!important;
+    inset:auto!important;
+    grid-column:1!important;
+    grid-row:1!important;
+    display:block!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    min-height:0!important;
+    max-height:none!important;
+    height:auto!important;
+    margin:0!important;
+    padding:8px 12px!important;
+    overflow:visible!important;
+    border:0!important;
+    border-bottom:1px solid var(--od-shell-border)!important;
+  }
+  body.onedock-media-page .app-shell>.sidebar>nav,
+  body.onedock-media-page .photos-workspace>.photos-sidebar>nav{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    height:auto!important;
+    max-height:none!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:visible!important;
+    gap:6px!important;
+  }
+  body.onedock-media-page .app-shell>.sidebar>nav>.secondary-nav-label,
+  body.onedock-media-page .photos-workspace>.photos-sidebar>nav>:is(h2,.secondary-nav-label){
+    display:none!important;
+  }
+  body.onedock-media-page .app-shell>.sidebar .workspace-mobile-menu-toggle,
+  body.onedock-media-page .app-shell>.sidebar .music-mobile-menu-toggle,
+  body.onedock-media-page .photos-workspace>.photos-sidebar .workspace-mobile-menu-toggle{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:44px!important;
+    margin:0!important;
+    padding:10px 14px!important;
+    border:1px solid var(--od-shell-border)!important;
+    border-radius:11px!important;
+    background:var(--od-shell-active)!important;
+    color:var(--od-shell-text)!important;
+    text-align:left!important;
+  }
+  body.onedock-media-page .app-shell>.sidebar .workspace-mobile-menu-toggle~.workspace-mobile-menu-toggle,
+  body.onedock-media-page .app-shell>.sidebar .music-mobile-menu-toggle~.music-mobile-menu-toggle,
+  body.onedock-media-page .photos-workspace>.photos-sidebar .workspace-mobile-menu-toggle~.workspace-mobile-menu-toggle{
+    display:none!important;
+  }
+  body.onedock-media-page .app-shell>.sidebar .workspace-mobile-menu-options,
+  body.onedock-media-page .app-shell>.sidebar .music-mobile-menu-options,
+  body.onedock-media-page .photos-workspace>.photos-sidebar .workspace-mobile-menu-options{
+    display:none!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    max-width:100%!important;
+    max-height:45dvh!important;
+    margin:0!important;
+    padding:8px!important;
+    overflow:auto!important;
+  }
+  body.onedock-media-page .app-shell>.sidebar .workspace-mobile-menu-options.is-open,
+  body.onedock-media-page .app-shell>.sidebar .music-mobile-menu-options.is-open,
+  body.onedock-media-page .photos-workspace>.photos-sidebar .workspace-mobile-menu-options.is-open{
+    display:grid!important;
+  }
+  body.onedock-media-page .app-shell>#workspace,
+  body.onedock-media-page .photos-workspace>.photos,
+  body.onedock-media-page .radio-app-shell>.broadcast-workspace{
+    grid-column:1!important;
+    grid-row:2!important;
+    display:block!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    min-height:0!important;
+    height:auto!important;
+    margin:0!important;
+    padding:0!important;
+    overflow-x:clip!important;
+  }
+  body.onedock-media-page .app-shell .workspace-body,
+  body.onedock-media-page .photos-workspace .workspace-body{
+    box-sizing:border-box!important;
+    width:100%!important;
+    max-width:none!important;
+    margin:0!important;
+    padding:14px 12px 112px!important;
+  }
+  body.onedock-media-page .app-shell .app-header,
+  body.onedock-media-page .photos-workspace .app-header{
+    min-height:48px!important;
+    padding:7px 12px!important;
+  }
+  body.onedock-media-page .zunko-app-dock{
+    justify-content:flex-start!important;
+    flex-wrap:nowrap!important;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    overscroll-behavior-inline:contain;
+    scrollbar-width:none;
+    padding-inline:12px!important;
+  }
+  body.onedock-media-page .zunko-app-dock::-webkit-scrollbar{display:none}
+  body.onedock-media-page .zunko-app-dock-link{flex:0 0 auto!important}
+  body.onedock-media-page #onedock-chase-launcher,
+  body.onedock-media-page .chase-launcher{
+    position:fixed!important;
+    right:14px!important;
+    bottom:calc(78px + env(safe-area-inset-bottom))!important;
+    left:auto!important;
+    z-index:900!important;
+    max-width:calc(100vw - 28px)!important;
+  }
+}
+
+
+/* Mobile workspace layout failsafe.
+   Keep app sidebars in a full-width first row on phones and small tablets.
+   Deliberately does not depend on the server-added body class: /drive?view=music
+   and pages rendered through alternate entry points must receive the same layout. */
+@media screen and (max-width:1040px){
+  :is(.app-shell,.photos-workspace,.radio-app-shell){
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto minmax(0,1fr)!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    min-height:0!important;
+    height:auto!important;
+    margin:0!important;
+    overflow:visible!important;
+  }
+  :is(.app-shell,.radio-app-shell)>.sidebar,
+  .photos-workspace>.photos-sidebar{
+    grid-column:1!important;
+    grid-row:1!important;
+    position:relative!important;
+    inset:auto!important;
+    display:block!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    min-height:0!important;
+    max-height:none!important;
+    height:auto!important;
+    margin:0!important;
+    padding:8px 12px!important;
+    overflow:visible!important;
+    border:0!important;
+    border-bottom:1px solid var(--od-shell-border)!important;
+  }
+  :is(.app-shell,.photos-workspace)>.sidebar>nav,
+  .photos-workspace>.photos-sidebar>nav{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    height:auto!important;
+    max-height:none!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:visible!important;
+  }
+  :is(.app-shell,.photos-workspace)>.sidebar>nav>.secondary-nav-label,
+  .photos-workspace>.photos-sidebar>nav>.secondary-nav-label{
+    display:none!important;
+  }
+  :is(.app-shell,.photos-workspace,.radio-app-shell)>.sidebar .workspace-mobile-menu-toggle,
+  .photos-workspace>.photos-sidebar .workspace-mobile-menu-toggle{
+    display:flex!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:44px!important;
+    white-space:normal!important;
+    writing-mode:horizontal-tb!important;
+    overflow-wrap:normal!important;
+  }
+  :is(.app-shell,.photos-workspace,.radio-app-shell)>.sidebar .workspace-mobile-menu-options,
+  .photos-workspace>.photos-sidebar .workspace-mobile-menu-options{
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  :is(.app-shell,.photos-workspace,.radio-app-shell)>.sidebar .workspace-mobile-menu-options.is-open,
+  .photos-workspace>.photos-sidebar .workspace-mobile-menu-options.is-open{
+    display:grid!important;
+  }
+  :is(.app-shell,.photos-workspace,.radio-app-shell)>.sidebar .workspace-mobile-menu-options :is(a,button),
+  .photos-workspace>.photos-sidebar .workspace-mobile-menu-options :is(a,button){
+    box-sizing:border-box!important;
+    min-width:0!important;
+    max-width:100%!important;
+    white-space:normal!important;
+    writing-mode:horizontal-tb!important;
+    word-break:normal!important;
+    overflow-wrap:anywhere!important;
+  }
+  .app-shell>#workspace,
+  .photos-workspace>.photos,
+  .radio-app-shell>.broadcast-workspace{
+    grid-column:1!important;
+    grid-row:2!important;
+    display:block!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    min-height:0!important;
+    height:auto!important;
+    margin:0!important;
+    overflow-x:clip!important;
+  }
+}
+
+
+/* OneDock global page width: use the available viewport and keep only a modest
+   consistent gutter, rather than leaving oversized blank margins on wide screens. */
+:root{
+  --od-content-max:1920px;
+  --od-shell-content-max:1920px;
+  --od-shell-content-gutter:clamp(16px,1.6vw,28px);
+}
+:is(.app-shell .workspace-body,.photos-workspace .workspace-body,.radio-app-shell .broadcast-workspace){
+  max-width:1920px!important;
+  padding-inline:var(--od-shell-content-gutter)!important;
+}
+:is(.page-container,.page-content,.content-container,.main-content,.dashboard-content,.workspace-content,.landing-container,.content-wrap){
+  box-sizing:border-box;
+  width:calc(100% - 2 * var(--od-shell-content-gutter,clamp(16px,1.6vw,28px)));
+  max-width:1920px;
+  margin-inline:auto;
+}
+@media(max-width:760px){
+  :is(.page-container,.page-content,.content-container,.main-content,.dashboard-content,.workspace-content,.landing-container,.content-wrap){
+    width:calc(100% - 24px);
+  }
+}
+
+
+/* Final workspace overrides: prevent legacy framework rules hiding the menu
+   trigger or constraining page content after the dock has initialised. */
+body.zunko-workspace .zunko-main-menu-toggle{display:inline-flex!important}
+body.zunko-workspace .zunko-site-header-inner>.zunko-main-menu-toggle{flex:0 0 auto!important}
+body.zunko-workspace :is(.app-shell>#workspace,.photos-workspace>.photos,.radio-app-shell>.broadcast-workspace){
+  min-width:0!important;
+  max-width:none!important;
+}
+body.zunko-workspace :is(.app-shell .workspace-body,.photos-workspace .workspace-body,.radio-app-shell .broadcast-workspace){
+  width:100%!important;
+  max-width:1920px!important;
+  margin-inline:auto!important;
+  padding-inline:clamp(16px,1.6vw,28px)!important;
+}

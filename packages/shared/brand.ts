@@ -1,0 +1,1 @@
+export const brand = {name:"OneDock",domain:"onedock.cloud",tagline:"Your World. Stored.",parent:"Digital Origin Studios",products:["Drive","Vault","Sync","Transfer","Photos","Music","Backup","Family","Business","AI","Docs","Connect"]} as const;

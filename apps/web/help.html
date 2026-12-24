@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find OneDock help for every app and tool: Drive, Photos, Music, DJ Studio, Office, Life, Vault, Convert, account settings, upgrades and more.">
+  <title>Help Center &amp; FAQs | OneDock</title>
+  <link rel="icon" href="/onedock-icon.svg">
+  <style>
+    .help-center{width:min(1120px,calc(100% - 40px));margin:42px auto 84px;color:var(--z-text,#172334)}
+    .help-hero{position:relative;overflow:hidden;padding:clamp(30px,5vw,58px);border:1px solid rgba(91,165,255,.35);border-radius:25px;background:radial-gradient(ellipse at 85% 0,rgba(63,139,255,.32),transparent 42%),linear-gradient(135deg,#0b1d38,#123d76 62%,#155bb0);color:#fff;box-shadow:0 18px 48px rgba(8,36,76,.2)}
+    .help-eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;color:#a9d5ff;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+    .help-hero h1{margin:0 0 12px;font-size:clamp(34px,5vw,52px);letter-spacing:-.045em;line-height:1.08}
+    .help-hero>p{max-width:690px;margin:0;color:#dceaff;font-size:17px;line-height:1.65}
+    .help-search-wrap{position:relative;max-width:680px;margin:28px 0 0}
+    .help-search-wrap svg{position:absolute;left:17px;top:50%;width:21px;height:21px;transform:translateY(-50%);stroke:#7794b7;fill:none;stroke-width:2;pointer-events:none}
+    #help-search{box-sizing:border-box;width:100%;height:58px;padding:0 18px 0 51px;border:1px solid rgba(255,255,255,.28);border-radius:14px;background:#fff;color:#15243b;font:500 16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 10px 26px rgba(0,0,0,.15);outline:none}
+    #help-search:focus{border-color:#76bdff;box-shadow:0 0 0 4px rgba(96,174,255,.24),0 10px 26px rgba(0,0,0,.15)}
+    .help-search-meta{min-height:20px;margin:9px 2px 0;color:#c5ddfa;font-size:13px}
+    .help-contact-strip{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:24px 0 32px;padding:17px 20px;border:1px solid var(--z-border,#dce5f0);border-radius:16px;background:var(--z-surface,#fff);box-shadow:0 5px 20px rgba(20,45,80,.045)}
+    .help-contact-strip strong{display:block;margin-bottom:3px;font-size:15px}.help-contact-strip p{margin:0;color:var(--z-muted,#607086);font-size:14px;line-height:1.5}
+    .help-contact-link{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:42px;padding:0 17px;border:1px solid #176ed0;border-radius:11px;background:linear-gradient(120deg,#168fff,#155bc2);color:white!important;text-decoration:none;font-size:14px;font-weight:750;box-shadow:0 6px 17px rgba(20,105,205,.2)}
+    .help-contact-link:hover{filter:brightness(1.08);transform:translateY(-1px)}
+    .help-group{margin:34px 0 0;scroll-margin-top:24px}
+    .help-group-heading{display:flex;align-items:center;gap:14px;margin:0 0 15px}
+    .help-group-icon{display:grid;place-items:center;flex:none;width:43px;height:43px;border:1px solid var(--z-border,#dbe5f1);border-radius:13px;background:var(--z-soft,#eef5ff);color:var(--z-accent,#176ed0);font-size:21px}
+    .help-group-heading h2{margin:0;font-size:clamp(22px,3vw,28px);letter-spacing:-.025em}
+    .help-group-heading p{margin:3px 0 0;color:var(--z-muted,#607086);font-size:13px}
+    .help-category{margin:17px 0 0;padding:19px;border:1px solid var(--z-border,#dce5f0);border-radius:17px;background:var(--z-surface,#fff);box-shadow:0 5px 22px rgba(20,45,80,.04)}
+    .help-category-title{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:17px;font-weight:800}
+    .help-category-title span{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--z-bg,#f1f5fa);color:var(--z-accent,#176ed0);font-size:16px}
+    .help-faq-list{display:grid;gap:8px}
+    .help-faq{overflow:hidden;border:1px solid var(--z-border,#e0e7f0);border-radius:12px;background:var(--z-surface,#fff);transition:border-color .16s ease,box-shadow .16s ease}
+    .help-faq[data-open="true"]{border-color:rgba(36,132,226,.55);box-shadow:0 4px 15px rgba(22,104,190,.08)}
+    .help-question{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:54px;padding:13px 15px;border:0;background:transparent;color:var(--z-text,#172334);font:700 14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left;cursor:pointer}
+    .help-question:hover{background:var(--z-bg,#f5f8fc)}
+    .help-question:focus-visible{outline:2px solid var(--z-accent,#176ed0);outline-offset:-3px}
+    .help-question-label{display:flex;align-items:center;gap:11px}
+    .help-question-label:before{content:"";width:6px;height:6px;flex:none;border-radius:50%;background:#398de2;box-shadow:0 0 0 4px rgba(57,141,226,.1)}
+    .help-chevron{display:grid;place-items:center;flex:none;width:27px;height:27px;border-radius:8px;background:var(--z-bg,#f1f5fa);color:var(--z-muted,#65758b);font-size:17px;transition:transform .18s ease,background .18s ease}
+    .help-faq[data-open="true"] .help-chevron{transform:rotate(180deg);background:#e8f3ff;color:#176ed0}
+    .help-answer{padding:0 17px 17px 32px;color:var(--z-muted,#526174);font-size:14px;line-height:1.75}
+    /* Keep FAQ answers visible when opened, even if shared page styles set hidden elements to display:none. */
+    .help-faq .help-answer:not([hidden]){display:block!important;visibility:visible!important;max-height:none!important;opacity:1!important;overflow:visible!important}
+    .help-faq .help-answer[hidden]{display:none!important}
+    .help-answer p{margin:0 0 9px}.help-answer p:last-child{margin-bottom:0}
+    .help-answer ul,.help-answer ol{margin:7px 0;padding-left:20px}.help-answer li{margin:4px 0}
+    .help-answer a{color:var(--z-accent,#176ed0);font-weight:700}
+    .help-answer strong{color:var(--z-text,#172334)}
+    .help-empty{display:none;margin:24px 0;padding:28px;text-align:center;border:1px dashed var(--z-border,#cbd7e6);border-radius:16px;color:var(--z-muted,#607086)}
+    .help-empty strong{display:block;margin-bottom:6px;color:var(--z-text,#172334);font-size:17px}
+    .help-bottom-cta{margin-top:38px;padding:27px;border:1px solid rgba(64,146,236,.3);border-radius:18px;background:linear-gradient(130deg,rgba(20,96,177,.1),rgba(97,73,210,.07));text-align:center}
+    .help-bottom-cta h2{margin:0 0 7px;font-size:22px}.help-bottom-cta p{margin:0 0 16px;color:var(--z-muted,#607086);font-size:14px}
+    .help-bottom-cta .help-contact-link{min-width:160px}.help-registered-address{margin:22px 0 0;padding-top:14px;border-top:1px solid var(--z-border,#dce5f0);color:var(--z-muted,#718096);font-size:11px;line-height:1.55;text-align:center}
+    @media(max-width:640px){.help-center{width:calc(100% - 26px);margin:24px auto 58px}.help-hero{padding:28px 21px;border-radius:18px}.help-hero>p{font-size:15px}.help-search-wrap{margin-top:22px}#help-search{height:54px;font-size:15px}.help-contact-strip{align-items:flex-start;flex-direction:column;padding:17px}.help-contact-link{width:100%;box-sizing:border-box}.help-category{padding:13px;border-radius:14px}.help-question{padding:12px 11px;font-size:13px}.help-answer{padding:0 12px 14px 25px;font-size:13px}.help-group{margin-top:28px}}
+    @media(prefers-reduced-motion:reduce){.help-faq,.help-chevron,.help-contact-link{transition:none}}
+  </style>
+</head>
+<body>
+  <!-- zunko-navigation -->
+  <main class="help-center">
+    <section class="help-hero" aria-labelledby="help-title">
+      <p class="help-eyebrow"><span aria-hidden="true">✦</span> OneDock Support</p>
+      <h1 id="help-title">How can we help?</h1>
+      <p>Search the FAQs or browse by app and tool. Find answers for Drive, Photos, Music, DJ Studio, Office, Life, Vault, Convert, account settings, upgrades and more.</p>
+      <div class="help-search-wrap">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+        <input id="help-search" type="search" placeholder="Search questions and answers…" autocomplete="off" aria-label="Search Help Center FAQs">
+      </div>
+      <p class="help-search-meta" id="help-search-meta" aria-live="polite">Browse all help topics below.</p>
+    </section>
+
+    <aside class="help-contact-strip">
+      <div><strong>Can't find what you're looking for?</strong><p>Tell our support team what you need help with and we'll get back to you.</p></div>
+      <a class="help-contact-link" href="/contact">Contact Support <span aria-hidden="true">→</span></a>
+    </aside>
+
+    <div id="help-faq-content">
+
+      <section class="help-group" data-group="getting-started" aria-labelledby="help-start-title">
+        <div class="help-group-heading"><span class="help-group-icon" aria-hidden="true">★</span><div><h2 id="help-start-title">Getting started</h2><p>General information about OneDock</p></div></div>
+        <section class="help-category" data-category="Getting started">
+          <h3 class="help-category-title"><span aria-hidden="true">★</span> Getting started</h3>
+          <div class="help-faq-list">
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">What is OneDock?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>OneDock is a personal workspace for your files, photos, music, documents and life records. You can store files in Drive, organise photos and music, create documents in Office, keep private records in Vault, and use tools such as Convert and Transfer.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">How do I sign in and open my apps?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Sign in with the email and password for your OneDock account. After you sign in, use the main menu to open Drive, Photos, Music, Office, Life, Vault and the other apps included with your membership.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">Where do I find account settings?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Open <a href="/account">Account</a> from the menu. There you can review your profile, change your password, see storage usage, and manage membership and billing options.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">How do I upgrade my membership?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Open <a href="/memberships">Memberships</a> or <a href="/premium">Premium</a> to compare plans. Choose the membership that fits your needs and follow the checkout steps. After a successful payment, your upgraded features and storage allowance apply to your account. You can review or manage the subscription later from Account > billing.</p></div></article>
+          </div>
+        </section>
+      </section>
+
+      <section class="help-group" data-group="apps" aria-labelledby="help-apps-title">
+        <div class="help-group-heading"><span class="help-group-icon" aria-hidden="true">▦</span><div><h2 id="help-apps-title">Apps</h2><p>Help with your OneDock applications</p></div></div>
+
+        <section class="help-category" data-category="Drive">
+          <h3 class="help-category-title"><span aria-hidden="true">▰</span> Drive</h3>
+          <div class="help-faq-list">
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">How do I upload files to Drive?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Open <strong>Drive</strong>, choose the upload option and select the files or folders from your device. You can also use drag and drop where supported. Keep the page open until the upload has completed.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">How do I create folders and organise files?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>In Drive, choose <strong>New Folder</strong>, give the folder a name and open it to add files. Use the file and folder actions to rename, move, copy or organise your content.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">How do I share a file or folder?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Select the item and choose <strong>Share</strong>. Follow the sharing options shown to create or manage access. Only share with people you intend to give access to, and review or revoke access when it is no longer needed.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">Where do deleted files go?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Deleted items are moved to <strong>Trash</strong>. You can restore them while they remain there. OneDock automatically purges items according to your Trash retention setting; once an item has been purged, it cannot be restored.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">Can I access previous versions of a file?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>If file history is available for your account and file type, open the file's actions and choose <strong>File History</strong> or <strong>Versions</strong>. Select a previous version to review or restore it.</p></div></article>
+          </div>
+        </section>
+
+        <section class="help-category" data-category="Photos">
+          <h3 class="help-category-title"><span aria-hidden="true">▧</span> Photos</h3>
+          <div class="help-faq-list">
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">How do I add photos to OneDock Photos?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Upload image files to your OneDock storage, then open Photos to browse supported images. Photos displays image content; video files belong in the Videos app.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">How do albums work?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Use albums to group related pictures, such as trips, events or family collections. Create an album, give it a name and add the photos you want to organise together.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">Why isn't a photo preview loading?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Check that the original file has finished uploading and that its format is supported. Refresh Photos and try opening the item again. If it still fails, <a href="/contact">contact support</a> and include the file name and what you see.</p></div></article>
+          </div>
+        </section>
+
+        <section class="help-category" data-category="Music">
+          <h3 class="help-category-title"><span aria-hidden="true">♫</span> Music</h3>
+          <div class="help-faq-list">
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">How do I play music stored in Drive?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Open Music to browse supported audio files in your OneDock library. Select a track to play it. If your library is empty, check that your audio files have uploaded successfully and that you are signed into the correct account.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">How do I create and manage playlists?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Use the playlist controls in Music to create a playlist, add tracks and organise the order. Availability of some playlist and discovery features may depend on your membership.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">What is Flow?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Flow is OneDock Music's continuous listening experience. It helps you keep music playing without having to choose each next track manually. Playback controls remain available in the Music player.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">Why can't I hear music or see my tracks?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Check your device volume, player mute setting and browser audio permissions. Confirm that audio files are uploaded and that the Music app has finished loading. If tracks still do not appear, <a href="/contact">send support the details</a>.</p></div></article>
+          </div>
+        </section>
+
+        <section class="help-category" data-category="Videos">
+          <h3 class="help-category-title"><span aria-hidden="true">▶</span> Videos</h3>
+          <div class="help-faq-list">
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">Where should I find my video files?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Use the <strong>Videos</strong> app to browse and play supported video files stored in OneDock. Photos is intended for image files, while videos are kept in the Videos app.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">Why won't a video play?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Playback depends on the video's format and the browser's media support. Make sure the upload is complete, try another supported browser and check that the file plays on your device. If it continues to fail, <a href="/contact">contact support</a> with the file format and any error shown.</p></div></article>
+          </div>
+        </section>
+
+        <section class="help-category" data-category="Office">
+          <h3 class="help-category-title"><span aria-hidden="true">▤</span> Office Suite</h3>
+          <div class="help-faq-list">
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">What is included in OneDock Office?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>OneDock Office brings together productivity tools such as <strong>Writer, Sheets and Slides</strong>, alongside PDF tools, Forms and Notes. The tools available to you may depend on your account and membership.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">Where are my Office documents saved?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Save your work to your OneDock storage when prompted. Check the save status before leaving a document, and reopen it from its saved location in Drive or the relevant Office area.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">Can I export or download my work?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Where export or download options are provided, use the relevant document or file menu and select the format you need. Available formats vary by tool.</p></div></article>
+          </div>
+        </section>
+
+        <section class="help-category" data-category="Vault">
+          <h3 class="help-category-title"><span aria-hidden="true">⬡</span> Vault</h3>
+          <div class="help-faq-list">
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">What is OneDock Vault?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Vault is the secure area for sensitive documents and information. Its available security and organisation features are shown in the Vault interface and depend on your membership.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">How do I keep my Vault access secure?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Use a strong, unique account password, keep your device protected and never share sign-in details. Review the security and recovery options displayed in your Vault before storing important information.</p></div></article>
+          </div>
+        </section>
+
+        <section class="help-category" data-category="Backup & Sync">
+          <h3 class="help-category-title"><span aria-hidden="true">⟳</span> Backup &amp; Sync</h3>
+          <div class="help-faq-list">
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">What is the difference between backup and sync?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p><strong>Sync</strong> keeps selected files consistent between connected locations. <strong>Backup</strong> keeps a separate copy so you can recover data if something happens to the original. Check the settings and status in Backup &amp; Sync to see what is protected.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">How can I tell whether my backup is complete?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Open Backup &amp; Sync and review its latest activity and status. Do not assume a backup has completed until the app reports success. Resolve any warnings or failed items shown.</p></div></article>
+          </div>
+        </section>
+      </section>
+
+
+        <section class="help-category" data-category="DJ Studio">
+          <h3 class="help-category-title"><span aria-hidden="true">🎚</span> DJ Studio</h3>
+          <div class="help-faq-list">
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">What is DJ Studio?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>DJ Studio is a two-deck mixer for music you store in OneDock. Load tracks onto Deck A and Deck B, mix between them, and optionally record the result.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">How do I load a track into a deck?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Open <a href="/dj">DJ Studio</a>. On each deck you can load a file from your computer or from Drive. You can also search your cloud library or load a playlist and send songs to Deck A or Deck B.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">How do I record and save a mix?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Select <strong>Record mix</strong> to start recording. When you finish, use <strong>Save as file</strong> to download the mix or <strong>Save to Drive</strong> to store it in your OneDock Drive.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">Why won't a track load or play in DJ Studio?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Confirm the file is a supported audio format (for example MP3, WAV, M4A, FLAC or OGG) and that it has finished uploading to Drive. If you loaded from Drive, check that you are signed in and the file is not still processing. Try loading the same track in Music first to confirm it plays.</p></div></article>
+          </div>
+        </section>
+
+        <section class="help-category" data-category="Radio">
+          <h3 class="help-category-title"><span aria-hidden="true">◉</span> Radio</h3>
+          <div class="help-faq-list">
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">What is OneDock Radio?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>OneDock Radio lets you listen to internet radio stations from inside OneDock. Open <a href="/radio">Radio</a> from the menu, choose a station and press play. You can return to Music at any time.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">Why won't a radio station play?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Check your internet connection and try another station. Some stations may be temporarily unavailable or blocked by your network. Refresh the page and try again. If the problem continues, <a href="/contact">contact support</a>.</p></div></article>
+          </div>
+        </section>
+
+        <section class="help-category" data-category="Life">
+          <h3 class="help-category-title"><span aria-hidden="true">♥</span> OneDock Life</h3>
+          <div class="help-faq-list">
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">What is OneDock Life?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>OneDock Life is a personal organiser for the practical details of daily life. It includes a calendar, tasks and to-do lists, reminders, personal information, documents, household records, contacts, bills, renewals and important dates. Open <a href="/life">Life</a> from the menu.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">How do I use the calendar, tasks and reminders?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>In Life, open <strong>Calendar</strong> to add events, <strong>Tasks & To-do Lists</strong> to track work, and <strong>Reminders</strong> to set alerts. Items you create stay in your Life workspace and can be searched from the Life search bar.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">What Life add-ons are available?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Life includes focused organisers such as Home, Estate, Motor, Pets, Finance, Travel, Heritage and Kitchen. Open <a href="/life/products">Explore features</a> or the <a href="/addons">Add-ons</a> page to see what is available and how to open each workspace.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">Is my Life information private?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Life records are stored in your OneDock account. Sensitive details are encrypted. Only people you invite to a shared Life workspace can see the records you choose to share. Keep your account password secure and use a strong, unique password.</p></div></article>
+          </div>
+        </section>
+
+        <section class="help-category" data-category="Sign">
+          <h3 class="help-category-title"><span aria-hidden="true">✍</span> Sign</h3>
+          <div class="help-faq-list">
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">What is OneDock Sign?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>OneDock Sign lets you create signature requests, choose who signs and in what order, and follow progress through an audit trail. Open <a href="/sign">Sign</a> to start a request or use a template such as an NDA or service agreement.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">How do I send a document for signature?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Open Sign, create a new signature request or choose a template, add the people who need to sign, set the order if required, and send. You can track waiting and completed requests from the Sign overview.</p></div></article>
+          </div>
+        </section>
+
+      <section class="help-group" data-group="tools" aria-labelledby="help-tools-title">
+        <div class="help-group-heading"><span class="help-group-icon" aria-hidden="true">⚒</span><div><h2 id="help-tools-title">Tools</h2><p>Guidance for OneDock utilities and account tools</p></div></div>
+
+        <section class="help-category" data-category="Convert">
+          <h3 class="help-category-title"><span aria-hidden="true">⇄</span> Convert</h3>
+          <div class="help-faq-list">
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">How do I convert a file?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Open <strong>Convert</strong>, choose the conversion type, add your source file and select the output format. Start the conversion and wait for it to finish before downloading the result.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">Which file formats are supported?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Supported formats depend on the conversion category and the codecs available for that task. Check the format choices shown in Convert. If a format is not listed, it may not be supported for that conversion.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">Why did my conversion fail?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>The file may be damaged, unsupported, too large for your current allowance or unavailable to the browser. Try a supported format and a smaller file. If the problem persists, <a href="/contact">contact support</a> and include the file type and error message.</p></div></article>
+          </div>
+        </section>
+
+        <section class="help-category" data-category="Transfer">
+          <h3 class="help-category-title"><span aria-hidden="true">↗</span> Transfer</h3>
+          <div class="help-faq-list">
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">How do I send files using Transfer?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Open Transfer, add the files you want to send and follow the on-screen steps to create a transfer. Share the resulting link only with the intended recipients.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">Can I control access to a transfer?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Use the access, expiry or download controls presented when creating or managing a transfer. The available controls can vary by account tier and transfer settings.</p></div></article>
+          </div>
+        </section>
+
+        <section class="help-category" data-category="Downloads">
+          <h3 class="help-category-title"><span aria-hidden="true">↓</span> Downloads</h3>
+          <div class="help-faq-list">
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">Where can I find files I download?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Downloaded files are normally saved to your browser's default Downloads folder unless you choose another location. Check your browser's download list if you cannot find a file.</p></div></article>
+          </div>
+        </section>
+
+        <section class="help-category" data-category="Account & Memberships">
+          <h3 class="help-category-title"><span aria-hidden="true">♙</span> Account &amp; Memberships</h3>
+          <div class="help-faq-list">
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">How do I reset my password?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>On the OneDock sign-in page, select <strong>Forgot password?</strong> and enter your registered email address. Follow the secure reset link sent to your inbox. Resetting your password signs out existing sessions. If you cannot access your registered email, <a href="/contact">contact support</a>.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">How do I check my membership and storage allowance?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Open your account or membership area to review your current plan, included features and storage allowance. The membership page shows the details that apply to your account.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">How do I manage or cancel a subscription?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Open <strong>Account</strong> and find the relevant membership under billing. Select <strong>Manage billing</strong> to open the secure Stripe customer portal, where you can review payment details and cancel eligible subscriptions. Check the renewal date and cancellation terms shown by Stripe before confirming.</p></div></article>
+          
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">How do I upgrade to Premium?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Go to <a href="/premium">Premium</a> or <a href="/memberships">Memberships</a>, choose the plan that includes the features and storage you need, and complete checkout. Your upgraded allowance is applied to the account that is signed in. You can confirm the change under Account > billing.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">How do I update my profile or email?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Open <a href="/account">Account</a> and edit the profile fields shown. Save your changes. Some updates, such as email address changes, may require verification. If you cannot update a field, <a href="/contact">contact support</a>.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">What are Add-ons?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Add-ons are optional extras such as Life organisers and security tools. Open the <a href="/addons">Add-ons</a> page to see what is available, open a workspace, or start a trial where one is offered. Some add-ons are included with Premium; others can be purchased separately.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">What is a Family or Business membership?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Family and Business memberships let you share OneDock with other people under one plan. Open <a href="/memberships">Memberships</a> to compare options. After you subscribe, invite members from the Family or Business area of your account. Each member signs in with their own email.</p></div></article>
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">Where can I see system status?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Open <a href="/status">System Status</a> to check whether OneDock apps and services are operating normally. If a service shows a problem, try again later or <a href="/contact">contact support</a> if it continues.</p></div></article>
+</div>
+        </section>
+      </section>
+    </div>
+
+    <div class="help-empty" id="help-empty" role="status"><strong>No matching FAQs found</strong>Try a different search term, or contact our support team for help.</div>
+    <section class="help-bottom-cta">
+      <h2>Still need a hand?</h2>
+      <p>Our support team can help if your question isn't covered here.</p>
+      <a class="help-contact-link" href="/contact">Go to Contact Form <span aria-hidden="true">→</span></a>
+    </section>
+    <p class="help-registered-address"><strong>Company address:</strong> OneDock Cloud, 120 Triple Diamond Blvd, Unit E, Suite AAD5JW, North Venice, FL 34275-3641, USA</p>
+  </main>
+
+  <script src="/help.js?v=answers-csp1" defer></script>
+</body>
+</html>

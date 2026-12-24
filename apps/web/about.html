@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Meet OneDock: a connected cloud workspace for files, photos, music, documents and everyday digital tools, developed by Digital Origin Studios.">
+  <meta name="theme-color" content="#0b1c35">
+  <title>About OneDock | Your World. Stored.</title>
+  <link rel="icon" href="/onedock-icon.svg">
+  <link rel="stylesheet" href="/brand.css">
+  <style>
+    .about-page{--about-ink:#10233f;--about-muted:#60718a;--about-line:#dce6f2;--about-blue:#1685ee;max-width:1240px;width:calc(100% - 44px);margin:0 auto;padding:34px 0 76px;color:var(--z-text,var(--about-ink))}
+    .about-page *{box-sizing:border-box}
+    .about-hero{position:relative;isolation:isolate;overflow:hidden;min-height:390px;display:flex;align-items:center;padding:clamp(32px,6vw,76px);border:1px solid #4775b955;border-radius:26px;background:radial-gradient(ellipse at 82% 48%,#1b5ca6 0%,#123765 35%,#091a32 76%);box-shadow:0 24px 64px #071a3526;color:#fff}
+    .about-hero:before,.about-hero:after{content:"";position:absolute;z-index:-1;pointer-events:none}
+    .about-hero:before{width:520px;height:520px;right:-110px;top:-150px;border:1px solid #a9d3ff30;border-radius:50%;box-shadow:0 0 0 42px #a9d3ff0a,0 0 0 92px #a9d3ff08,0 0 90px #42a5ff26}
+    .about-hero:after{width:340px;height:340px;right:9%;bottom:-245px;border:1px solid #b6dcff55;border-radius:50%;box-shadow:0 0 0 35px #b6dcff0c,0 0 0 72px #b6dcff0a}
+    .about-hero-copy{max-width:720px}
+    .about-eyebrow{margin:0 0 16px;color:#a9d3ff;font-size:12px;font-weight:850;letter-spacing:.18em;text-transform:uppercase}
+    .about-hero h1{margin:0 0 18px;color:#fff;font-size:clamp(42px,7vw,72px);line-height:1.02;letter-spacing:-.055em}
+    .about-hero h1 span{display:block;color:#9dccff}
+    .about-hero .about-lead{max-width:650px;margin:0;color:#e0edff;font-size:clamp(17px,2vw,21px);line-height:1.7}
+    .about-hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+    .about-hero-actions a,.about-cta a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 19px;border:1px solid transparent;border-radius:11px;background:#fff;color:#10325b;text-decoration:none;font-weight:750;transition:transform .18s ease,box-shadow .18s ease}
+    .about-hero-actions a:hover,.about-cta a:hover{transform:translateY(-2px);box-shadow:0 8px 24px #061a3430}
+    .about-hero-actions a.secondary{border-color:#ffffff66;background:#ffffff12;color:#fff}
+    .about-section{margin-top:24px;padding:clamp(24px,4vw,42px);border:1px solid var(--z-border,var(--about-line));border-radius:21px;background:var(--z-surface,#fff)}
+    .about-section-heading{max-width:780px;margin-bottom:24px}
+    .about-kicker{margin:0 0 8px;color:var(--about-blue);font-size:11px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}
+    .about-section h2{margin:0 0 12px;font-size:clamp(25px,3.5vw,36px);line-height:1.15;letter-spacing:-.035em}
+    .about-section-heading>p,.about-copy{max-width:850px;margin:0;color:var(--z-muted,var(--about-muted));font-size:16px;line-height:1.8}
+    .about-app-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+    .about-app-card{min-width:0;padding:21px;border:1px solid var(--z-border,var(--about-line));border-radius:16px;background:var(--z-surface,#fff)}
+    .about-app-icon{display:grid;place-items:center;width:46px;height:46px;margin-bottom:14px;border-radius:14px;background:linear-gradient(135deg,#087de7,#40b5ee);color:#fff;font-size:22px;font-weight:800}
+    .about-app-card:nth-child(2) .about-app-icon{background:linear-gradient(135deg,#087f91,#35c9b0)}
+    .about-app-card:nth-child(3) .about-app-icon{background:linear-gradient(135deg,#6847c8,#a47be9)}
+    .about-app-card:nth-child(4) .about-app-icon{background:linear-gradient(135deg,#ad5c1c,#f0a34a)}
+    .about-app-card:nth-child(5) .about-app-icon{background:linear-gradient(135deg,#0b7568,#35b99d)}
+    .about-app-card:nth-child(6) .about-app-icon{background:linear-gradient(135deg,#3159a7,#7199ec)}
+    .about-app-card:nth-child(7) .about-app-icon{background:linear-gradient(135deg,#b13b85,#e477b8)}
+    .about-app-card h3{margin:0 0 7px;font-size:17px;line-height:1.25}
+    .about-app-card p{margin:0;color:var(--z-muted,var(--about-muted));font-size:14px;line-height:1.65}
+    .about-principles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .about-principle{padding:23px;border:1px solid var(--z-border,var(--about-line));border-radius:16px;background:var(--z-surface,#fff)}
+    .about-principle .number{display:block;margin-bottom:13px;color:var(--about-blue);font-size:12px;font-weight:850;letter-spacing:.12em}
+    .about-principle h3{margin:0 0 8px;font-size:18px}
+    .about-principle p{margin:0;color:var(--z-muted,var(--about-muted));font-size:14px;line-height:1.7}
+    .about-company{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);gap:28px;align-items:center}
+    .about-company-panel{padding:27px;border:1px solid #b8d7f5;border-radius:17px;background:linear-gradient(145deg,#eff7ff,#f8fbff)}
+    .about-company-mark{display:flex;align-items:center;gap:12px;margin-bottom:13px;color:#143b69;font-size:19px;font-weight:850}
+    .about-company-mark span{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#155bb0;color:#fff;font-size:22px}
+    .about-company-panel p{margin:0;color:#536b87;font-size:14px;line-height:1.75}
+    .about-closing{position:relative;overflow:hidden;margin-top:24px;padding:clamp(30px,5vw,52px);border-radius:21px;background:linear-gradient(120deg,#0c2443,#124b88 68%,#1767b4);color:#fff}
+    .about-closing h2{max-width:720px;margin:0 0 12px;color:#fff;font-size:clamp(28px,4.5vw,44px);line-height:1.1;letter-spacing:-.04em}
+    .about-closing p{max-width:720px;margin:0;color:#d7e8ff;font-size:16px;line-height:1.75}
+    .about-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:23px}
+    .about-cta a.secondary{border-color:#ffffff70;background:#ffffff12;color:#fff}
+    @media(max-width:900px){.about-app-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.about-principles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:650px){.about-page{width:calc(100% - 26px);padding:18px 0 48px}.about-hero{min-height:0;padding:31px 23px;border-radius:18px}.about-hero h1{font-size:clamp(40px,12vw,56px)}.about-section{margin-top:15px;padding:22px 18px;border-radius:16px}.about-app-grid,.about-principles{grid-template-columns:1fr}.about-app-card,.about-principle{padding:19px}.about-company{grid-template-columns:1fr;gap:18px}.about-closing{margin-top:15px;padding:29px 22px;border-radius:17px}.about-hero-actions a,.about-cta a{width:100%}}
+    :root[data-theme="dark"] .about-app-card,:root[data-theme="dark"] .about-principle{background:var(--z-surface,#17243a);border-color:var(--z-border,#354661)}
+    :root[data-theme="dark"] .about-company-panel{background:linear-gradient(145deg,#172d49,#1a3454);border-color:#355578}
+    :root[data-theme="dark"] .about-company-mark{color:#e4efff}
+    :root[data-theme="dark"] .about-company-panel p{color:#c0d0e4}
+    @media(prefers-reduced-motion:reduce){.about-hero-actions a,.about-cta a{transition:none}}
+  </style>
+</head>
+<body>
+  <!-- zunko-navigation -->
+  <main class="about-page">
+    <section class="about-hero" aria-labelledby="about-title">
+      <div class="about-hero-copy">
+        <p class="about-eyebrow">About OneDock · Digital Origin Studios</p>
+        <h1 id="about-title">Your World.<span>Stored.</span></h1>
+        <p class="about-lead">One world. One workspace. Everything connected. OneDock brings your files, photos, videos, music and everyday digital tools together in one familiar cloud experience.</p>
+        <div class="about-hero-actions">
+          <a href="/features">Explore OneDock</a>
+          <a class="secondary" href="/account?mode=register">Create your free account</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="about-section" aria-labelledby="about-vision">
+      <div class="about-section-heading">
+        <p class="about-kicker">A connected digital life</p>
+        <h2 id="about-vision">More than cloud storage</h2>
+        <p>We see cloud storage as the foundation, not the destination. Your digital life is made up of files, photographs, videos, music, documents and memories. OneDock is being built to bring those essentials together, so you can spend less time switching between disconnected services and more time doing what matters.</p>
+      </div>
+      <div class="about-app-grid" aria-label="The OneDock ecosystem">
+        <article class="about-app-card"><span class="about-app-icon" aria-hidden="true">▰</span><h3>Drive</h3><p>A central home for your files, folders and documents, with tools to organise and access your content.</p></article>
+        <article class="about-app-card"><span class="about-app-icon" aria-hidden="true">▧</span><h3>Photos</h3><p>A dedicated space to organise your photographs, albums and visual memories.</p></article>
+        <article class="about-app-card"><span class="about-app-icon" aria-hidden="true">▶</span><h3>Videos</h3><p>Keep your video collection together and enjoy your content within the OneDock experience.</p></article>
+        <article class="about-app-card"><span class="about-app-icon" aria-hidden="true">♫</span><h3>Music</h3><p>Bring your music collection together with an integrated listening experience and playlists.</p></article>
+        <article class="about-app-card"><span class="about-app-icon" aria-hidden="true">⬡</span><h3>Vault</h3><p>Additional tools designed to help protect important information and give you greater control.</p></article>
+        <article class="about-app-card"><span class="about-app-icon" aria-hidden="true">⇄</span><h3>Backup &amp; Sync</h3><p>Tools being developed to help protect important files and keep content consistent across supported devices.</p></article>
+        <article class="about-app-card"><span class="about-app-icon" aria-hidden="true">▤</span><h3>Office &amp; Tools</h3><p>Useful productivity tools that help you work with documents and everyday digital tasks.</p></article>
+      </div>
+    </section>
+
+    <section class="about-section" aria-labelledby="about-principles-title">
+      <div class="about-section-heading">
+        <p class="about-kicker">What guides us</p>
+        <h2 id="about-principles-title">Built around a better digital experience</h2>
+        <p>Technology should make life simpler, not more complicated. These principles shape how we design, develop and improve OneDock.</p>
+      </div>
+      <div class="about-principles">
+        <article class="about-principle"><span class="number">01 / CONNECTED</span><h3>Connected by design</h3><p>Your digital services should work together. We want OneDock to feel like one platform rather than a collection of unrelated applications.</p></article>
+        <article class="about-principle"><span class="number">02 / SIMPLE</span><h3>Simplicity without compromise</h3><p>Powerful features should be easy to understand and use, with clear navigation and practical functionality.</p></article>
+        <article class="about-principle"><span class="number">03 / PRIVATE</span><h3>Privacy matters</h3><p>Your digital content is personal. Security and privacy are important considerations throughout the design and development of OneDock.</p></article>
+        <article class="about-principle"><span class="number">04 / ACCESSIBLE</span><h3>Access on your terms</h3><p>Your digital world should be available where you need it, across supported devices and experiences.</p></article>
+        <article class="about-principle"><span class="number">05 / EVOLVING</span><h3>Always improving</h3><p>OneDock is an ongoing project. We work to improve existing features and introduce useful new capabilities over time.</p></article>
+        <article class="about-principle"><span class="number">06 / USER-FOCUSED</span><h3>Made for everyday life</h3><p>We focus on real tasks and useful tools, bringing the things people use every day into one familiar workspace.</p></article>
+      </div>
+    </section>
+
+    <section class="about-section" aria-labelledby="about-privacy-title">
+      <div class="about-section-heading">
+        <p class="about-kicker">Trust and responsibility</p>
+        <h2 id="about-privacy-title">Your content deserves care</h2>
+        <p class="about-copy">Your files, photographs, documents and personal content deserve to be treated with care. We believe privacy should be considered from the beginning, not added as an afterthought. OneDock is developed with security-conscious design principles, with an emphasis on protecting stored information, safeguarding accounts and giving users greater control over their content.</p>
+      </div>
+    </section>
+
+    <section class="about-section about-company" aria-labelledby="about-company-title">
+      <div>
+        <p class="about-kicker">The people behind the platform</p>
+        <h2 id="about-company-title">Created by Digital Origin Studios</h2>
+        <p class="about-copy">OneDock is developed by Digital Origin Studios, an independent digital product and software development company focused on creating useful, accessible and connected digital experiences.</p>
+        <p class="about-copy" style="margin-top:13px">We believe good technology should solve everyday problems, bring services together and give people more flexibility in how they manage their digital lives. OneDock is one part of that vision, built step by step through listening, learning and continuous improvement.</p>
+      </div>
+      <aside class="about-company-panel">
+        <div class="about-company-mark"><span aria-hidden="true">✦</span> Digital Origin Studios</div>
+        <p>Building and improving digital products with a focus on useful technology, thoughtful experiences and a more connected digital future.</p>
+      </aside>
+    </section>
+
+    <section class="about-closing" aria-labelledby="about-future-title">
+      <p class="about-eyebrow">Looking ahead</p>
+      <h2 id="about-future-title">Your digital world, brought together.</h2>
+      <p>We don't believe your digital life should be limited by disconnected applications and fragmented services. Our vision is to keep bringing more of it together, making the things that matter easier to manage, access and enjoy. There's more to come, and we're only getting started.</p>
+      <div class="about-cta">
+        <a href="/features">Discover OneDock features</a>
+        <a class="secondary" href="/help">Get in touch</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

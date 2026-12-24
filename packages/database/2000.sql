@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS companion_auth_codes (code_hash text PRIMARY KEY,owner_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,client_id text NOT NULL,redirect_uri text NOT NULL,code_challenge text NOT NULL,expires_at timestamptz NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS companion_auth_codes_expiry ON companion_auth_codes(expires_at);
+CREATE TABLE IF NOT EXISTS companion_tokens (token_hash text PRIMARY KEY,owner_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,client_id text NOT NULL,scopes text[] NOT NULL DEFAULT ARRAY['drive.read','drive.upload'],expires_at timestamptz NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),last_used_at timestamptz,revoked_at timestamptz);
+CREATE INDEX IF NOT EXISTS companion_tokens_owner ON companion_tokens(owner_id,created_at DESC);

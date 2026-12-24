@@ -1,0 +1,1 @@
+CREATE TABLE photo_thumbnails(owner_id uuid NOT NULL,file_id uuid NOT NULL,version_id uuid NOT NULL,thumbnail bytea NOT NULL CHECK(octet_length(thumbnail)<=65536),PRIMARY KEY(owner_id,file_id),FOREIGN KEY(owner_id,file_id) REFERENCES files(owner_id,id) ON DELETE CASCADE);

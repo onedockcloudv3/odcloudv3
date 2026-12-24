@@ -1,0 +1,19 @@
+/* OneDock app identity artwork */
+.onedock-life-logo,.onedock-office-logo,.onedock-drive-logo,.onedock-music-logo{display:block;object-fit:contain;max-width:100%;height:auto}
+.life-app-brand{min-width:0}
+.onedock-life-logo{width:clamp(130px,15vw,190px);height:76px}
+.onedock-office-logo{width:min(250px,48vw);height:auto;margin:0 0 12px}
+.onedock-drive-logo{display:none;width:46px;height:46px;object-fit:contain}
+body.media-workspace .onedock-drive-logo{display:block}
+body.media-workspace .life-brand>span{display:none}
+body.media-workspace .life-brand{gap:0}
+body.media-workspace .life-topbar{min-height:82px}
+@media(max-width:760px){.onedock-life-logo{width:128px;height:58px}.onedock-office-logo{width:min(190px,55vw)}body.media-workspace .life-topbar{min-height:62px}}
+
+.onedock-music-logo{display:none;width:170px;height:76px;object-fit:contain}
+body.music-brand-workspace .onedock-drive-logo{display:none}
+body.music-brand-workspace .onedock-music-logo{display:block}
+@media(max-width:760px){.onedock-music-logo{width:130px;height:58px}}
+
+.onedock-main-logo{display:block;width:min(440px,100%);height:auto;max-height:230px;object-fit:contain;object-position:left center;margin:0 0 14px}
+@media(max-width:760px){.onedock-main-logo{width:min(320px,100%);max-height:170px;margin-inline:auto}}

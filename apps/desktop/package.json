@@ -1,0 +1,79 @@
+{
+  "name": "onedock",
+  "version": "0.2.15",
+  "description": "OneDock desktop workspace for Windows",
+  "author": "Digital Origin Studios",
+  "type": "module",
+  "main": "main.mjs",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis",
+    "dist:win:dir": "electron-builder --win --dir",
+    "dist:windows": "npm run dist:win",
+    "dist:win:portable": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.digitaloriginstudios.zunko",
+    "productName": "OneDock",
+    "files": [
+      "*.mjs",
+      "*.cjs",
+      "*.html",
+      "onedock-light.svg",
+      "build/icon.ico",
+      "native/README.md"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "publisherName": [
+        "Digital Origin Studios"
+      ],
+      "legalTrademarks": "OneDock",
+      "artifactName": "OneDock-${version}-${arch}-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "perMachine": false,
+      "shortcutName": "OneDock",
+      "deleteAppDataOnUninstall": false,
+      "createStartMenuShortcut": true,
+      "include": "build/installer.nsh",
+      "artifactName": "OneDock-${version}-${arch}-Setup.${ext}",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico"
+    },
+    "toolsets": {
+      "winCodeSign": "1.1.0"
+    },
+    "extraResources": [
+      {
+        "from": "native/bin/onedock-cloud-provider.exe",
+        "to": "onedock-cloud-provider.exe"
+      }
+    ],
+    "portable": {
+      "artifactName": "OneDock-${version}-${arch}-Portable.${ext}"
+    }
+  }
+}

@@ -1,0 +1,64 @@
+services:
+  - type: web
+    name: onedock
+    runtime: node
+    buildCommand: npm ci && npm audit --omit=dev --audit-level=high && npm run typecheck
+    startCommand: npm start
+    healthCheckPath: /ready
+    autoDeployTrigger: checksPass
+    envVars:
+      # Enter these in the Render dashboard. Do not commit the secret.
+      # Coturn: TURN_URLS plus TURN_SHARED_SECRET (static-auth-secret).
+      # Fixed-user relay: TURN_URLS plus TURN_USERNAME and TURN_CREDENTIAL, secret left empty.
+      - key: TURN_URLS
+        sync: false
+      - key: TURN_SHARED_SECRET
+        sync: false
+      - key: TURN_USERNAME
+        sync: false
+      - key: TURN_CREDENTIAL
+        sync: false
+      - key: TURN_USERNAME_PREFIX
+        value: onedock
+      - key: TURN_REQUIRE_RELAY
+        value: "false"
+      # Stripe billing. Set these in the Render dashboard. Do not commit secrets.
+      - key: STRIPE_ENABLED
+        sync: false
+      - key: STRIPE_MODE
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_PUBLISHABLE_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_CENTRAL_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_BILLING_READY
+        sync: false
+      - key: STRIPE_ACCOUNT_ID
+        sync: false
+      - key: STRIPE_PRICE_PLUS_MONTHLY
+        sync: false
+      - key: STRIPE_PRICE_PLUS_ANNUAL
+        sync: false
+      - key: STRIPE_PRICE_PREMIUM_MONTHLY
+        sync: false
+      - key: STRIPE_PRICE_PREMIUM_ANNUAL
+        sync: false
+      - key: STRIPE_PRICE_ULTIMATE_MONTHLY
+        sync: false
+      - key: STRIPE_PRICE_ULTIMATE_ANNUAL
+        sync: false
+      - key: STRIPE_PRICE_LIFE_HOME_MONTHLY
+        sync: false
+      - key: STRIPE_PRICE_LIFE_PETS_MONTHLY
+        sync: false
+      - key: STRIPE_PRICE_LIFE_SIGN_MONTHLY
+        sync: false
+      - key: STRIPE_PRICE_LIFE_COMPLETE_MONTHLY
+        sync: false
+      - key: STRIPE_PRICE_LIFE_COMPLETE_ANNUAL
+        sync: false
+

@@ -1,0 +1,228 @@
+/* OneDock slide-in main menu. Loaded last; owns the .od-* classes only, so no legacy
+   stylesheet competes with it. Legacy side menus are hidden at the bottom of this file. */
+
+/* ---------- header toggle ---------- */
+.od-menu-toggle{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;flex:0 0 auto;
+  min-width:104px;height:44px;padding:0 15px;margin-left:auto;
+  border:1px solid rgba(66,163,255,.65);border-radius:13px;
+  background:linear-gradient(135deg,#147fe8,#4b4be2 58%,#733fe0);
+  color:#fff;font:700 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;
+  box-shadow:0 8px 24px rgba(27,105,230,.25),inset 0 1px rgba(255,255,255,.2);
+  cursor:pointer;position:relative;z-index:2205;
+}
+.od-menu-toggle:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px #125bc2}
+.od-menu-toggle svg{width:19px;height:19px;flex:none}
+@media(max-width:520px){.od-menu-toggle{min-width:44px;padding:0 12px}.od-menu-toggle span{display:none}}
+
+/* ---------- scrim ---------- */
+.od-scrim{
+  position:fixed;inset:0;z-index:2290;background:rgba(2,7,18,.55);
+  opacity:0;transition:opacity .26s ease;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
+}
+.od-scrim[hidden]{display:none}
+body.od-drawer-open .od-scrim{opacity:1}
+body.od-drawer-open{overflow:hidden}
+
+/* ---------- drawer ---------- */
+.od-drawer{
+  position:fixed;top:0;bottom:0;left:0;z-index:2300;
+  display:flex;flex-direction:column;box-sizing:border-box;
+  width:min(340px,88vw);height:100dvh;
+  background:var(--od-shell-surface,#fff);color:var(--od-shell-text,#172033);
+  border-right:1px solid var(--od-shell-border,#dce3ec);border-radius:0 18px 18px 0;
+  box-shadow:24px 0 60px rgba(8,15,35,.28);
+  transform:translate3d(-104%,0,0);visibility:hidden;
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s linear .28s;
+  font:500 15px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+body.od-drawer-open .od-drawer{transform:translate3d(0,0,0);visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.od-drawer[inert]{visibility:hidden}
+body.od-drawer-open .od-drawer[inert]{visibility:visible}
+
+.od-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 14px 10px 18px;flex:none}
+.od-drawer-brand{font:800 20px/1 system-ui,sans-serif;letter-spacing:-.02em;color:var(--od-shell-accent,#125bc2);text-decoration:none}
+.od-drawer-close{
+  display:inline-grid;place-items:center;width:40px;height:40px;padding:0;
+  border:1px solid var(--od-shell-border,#dce3ec);border-radius:11px;
+  background:transparent;color:inherit;cursor:pointer;
+}
+.od-drawer-close:hover{background:var(--od-shell-active,#e8f0ff)}
+
+.od-drawer-nav{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 10px 16px}
+.od-section{display:grid;gap:2px;margin:0 0 8px}
+.od-section[hidden]{display:none}
+.od-section-title{padding:10px 10px 4px;color:var(--od-shell-muted,#526174);font:750 11px/1.3 system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase}
+.od-account{margin-top:6px;padding-top:6px;border-top:1px solid var(--od-shell-border,#dce3ec)}
+
+/* rows */
+.od-row{display:flex;align-items:stretch;gap:2px}
+.od-link{
+  display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0;min-height:44px;
+  padding:9px 12px;border:0;border-radius:10px;background:transparent;
+  color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer;
+}
+.od-link svg{flex:none;width:20px;height:20px}
+.od-link:hover{background:var(--od-shell-active,#e8f0ff)}
+.od-link:focus-visible,.od-expand:focus-visible{outline:2px solid var(--od-shell-accent,#125bc2);outline-offset:-2px}
+.od-link[aria-current="page"]{background:var(--od-shell-active,#e8f0ff);color:var(--od-shell-accent,#125bc2);font-weight:700}
+
+/* vertical submenus */
+.od-expand{
+  display:inline-grid;place-items:center;flex:none;width:40px;padding:0;
+  border:0;border-radius:10px;background:transparent;color:var(--od-shell-muted,#526174);cursor:pointer;
+}
+.od-expand:hover{background:var(--od-shell-active,#e8f0ff)}
+.od-expand svg{transition:transform .2s ease}
+.od-expand[aria-expanded="true"] svg{transform:rotate(90deg)}
+.od-sub{
+  list-style:none;margin:2px 0 6px 22px;padding:0 0 0 10px;
+  display:flex;flex-direction:column;gap:1px;
+  border-left:2px solid var(--od-shell-border,#dce3ec);
+}
+.od-sub[hidden]{display:none}
+.od-sub li{margin:0;padding:0;display:block}
+.od-sub .od-link{min-height:38px;padding:7px 10px;font-size:14px;font-weight:500}
+.od-sub-label{padding:8px 10px 2px;color:var(--od-shell-muted,#526174);font:750 10px/1.3 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.od-page-sub-host[hidden]{display:none}
+.od-page-sub-host .od-sub{margin-top:0}
+.od-page-sub-host:not(:first-child) .od-sub{margin-top:4px;border-left-color:var(--od-shell-accent,#125bc2)}
+.od-account-links{display:grid;gap:2px}
+.od-account-links .zunko-nav-link{display:flex;align-items:center;min-height:42px;padding:8px 12px;border-radius:10px;color:inherit;text-decoration:none}
+.od-account-links .zunko-nav-link:hover{background:var(--od-shell-active,#e8f0ff)}
+
+/* storage */
+.od-drawer-foot{flex:none;margin:0 12px 14px;padding:12px 14px;border:1px solid var(--od-shell-border,#dce3ec);border-radius:14px;font-size:13px;color:var(--od-shell-muted,#526174)}
+.od-drawer-foot strong{display:block;color:var(--od-shell-text,#172033);font-size:12px;margin-bottom:6px}
+.od-drawer-foot progress{width:100%;height:8px}
+.od-drawer-foot a{color:inherit}
+
+@media(prefers-reduced-motion:reduce){
+  .od-drawer,.od-scrim,.od-expand svg{transition:none}
+}
+
+/* ---------- page layout: drawer replaces the legacy rail / sidebars ---------- */
+body.od-has-drawer,body.od-has-drawer.zunko-workspace{padding-left:0!important;margin-left:0!important}
+body.od-has-drawer .zunko-site-header-inner{max-width:none}
+body.od-has-drawer :is(.zunko-global-rail,.zunko-main-menu-toggle,.zunko-app-dock,.zunko-bottom-nav,.od-mobile-nav,.od-mobile-workspace-nav,.onedock-office-sidebar){display:none!important}
+
+/* Legacy per-page side menus. Their controls stay in the DOM (page scripts drive them) and are
+   mirrored into the drawer as vertical submenus by menu-controller.js. */
+body.od-has-drawer :is(
+  .app-shell>.sidebar,.photos-workspace>.photos-sidebar,.radio-app-shell>.sidebar,
+  .life-sidebar,
+  .drive-dedicated-nav,.music-dedicated-nav,.photo-dedicated-nav,.video-dedicated-nav,#photos-navigation,
+  .sign-tabs,.office-tools-header details.switcher
+){display:none!important}
+/* Vault: category buttons move into the drawer; the quota card stays on the page. */
+body.od-has-drawer .vault-sidebar>button{display:none!important}
+
+/* ...and the content area reclaims the freed column. */
+body.od-has-drawer :is(.app-shell,.photos-workspace,.radio-app-shell,.life-shell,.life-layout,.vault-layout){grid-template-columns:minmax(0,1fr)!important}
+body.od-has-drawer :is(.app-shell>#workspace,.photos-workspace>.photos,.radio-app-shell>.broadcast-workspace){grid-column:1/-1!important;width:100%!important;max-width:none!important;min-width:0!important}
+
+/* Keep labels aligned when an app has no icon. */
+.od-drawer .od-row>.od-link:not(:has(>svg)){padding-left:42px}
+.od-drawer .od-sub .od-link{padding-left:10px}
+
+/* Floating helpers must not sit on top of the open drawer. */
+body.od-drawer-open :is(.chase-launcher,.onedock-back-to-top,.onedock-activity-trigger){visibility:hidden}
+
+
+/* Organised OneDock drawer: match the approved dark-blue mock-up. */
+.od-drawer{
+  width:min(388px,90vw);
+  background:linear-gradient(160deg,#0b1d37 0%,#07162c 55%,#061326 100%);
+  color:#f4f7fc;
+  border-right:1px solid #284466;
+  box-shadow:24px 0 60px rgba(0,0,0,.48);
+}
+.od-drawer-brand{color:#f5f8ff;font-size:23px;letter-spacing:-.035em}
+.od-drawer-close{border-color:#29466b;background:rgba(31,67,112,.42);color:#eaf3ff}
+.od-drawer-close:hover{background:#164a86}
+.od-drawer-nav{padding:4px 14px 18px}
+.od-section{gap:2px;margin:0 0 8px;padding-bottom:7px;border-bottom:1px solid rgba(117,159,211,.22)}
+.od-section-title{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:42px;padding:9px 12px 7px;color:#a9c8ec;
+  font:750 14px/1.25 system-ui,sans-serif;letter-spacing:.01em;text-transform:none;
+  cursor:pointer;list-style:none;border-radius:10px;
+}
+.od-section-title::-webkit-details-marker{display:none}
+.od-section-title::marker{content:""}
+.od-section-title:hover{background:rgba(40,111,194,.16);color:#fff}
+.od-section-chevron{display:inline-flex;align-items:center;color:#a9c8ec;transition:transform .2s ease}
+.od-section-chevron svg{width:18px;height:18px}
+.od-collapsible:not([open])>.od-section-title .od-section-chevron{transform:rotate(0deg)}
+.od-collapsible[open]>.od-section-title .od-section-chevron{transform:rotate(90deg)}
+.od-collapsible>.od-section-title{user-select:none}
+.od-account{margin-top:2px;padding-top:6px;border-top:0}
+.od-link{min-height:42px;padding:8px 12px;border-radius:10px;color:#f1f6ff}
+.od-link:hover{background:rgba(26,111,210,.2);color:#fff}
+.od-link[aria-current="page"]{background:linear-gradient(110deg,#0869d7,#087be9);color:#fff;box-shadow:0 5px 14px rgba(0,104,220,.22)}
+.od-expand{color:#9fc9f5}
+.od-expand:hover{background:rgba(38,117,203,.2)}
+.od-sub{border-left-color:#315477}
+.od-sub .od-link{color:#d8e6f8}
+.od-account-links{display:grid;gap:1px}
+.od-account-links .od-link{min-height:39px;padding:7px 12px;font-size:14px}
+.od-drawer-foot{border-color:#29466b;background:rgba(20,45,78,.72);color:#b7c9df}
+.od-drawer-foot strong{color:#f4f7fc}
+@media(max-width:520px){.od-drawer{width:min(388px,92vw)}}
+
+
+/* Global Home shortcut beside the menu control, next to the OneDock logo. */
+.od-header-home{
+  display:inline-grid;place-items:center;flex:0 0 auto;
+  width:46px;height:44px;margin:0 8px 0 0;
+  border:1px solid rgba(64,158,255,.72);border-radius:13px;
+  background:linear-gradient(145deg,#147fe8,#0750b8);
+  color:#fff;text-decoration:none;
+  box-shadow:0 7px 20px rgba(0,105,235,.24),inset 0 1px rgba(255,255,255,.2);
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.od-header-home svg{width:23px;height:23px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.2))}
+.od-header-home:hover,.od-header-home:focus-visible{
+  transform:translateY(-1px);border-color:#8bcaff;
+  box-shadow:0 0 0 3px rgba(38,145,255,.18),0 9px 24px rgba(0,105,235,.32);
+}
+.od-header-home:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.od-menu-toggle{margin-left:0}
+@media(max-width:520px){
+  .od-header-home{width:44px;height:44px;margin-right:7px}
+  .od-menu-toggle{margin-left:0}
+}
+
+/* Neon-blue OneDock drawer: match the approved visual reference. */
+.od-drawer{width:min(484px,92vw);background:linear-gradient(155deg,#071a38 0%,#06152f 52%,#041126 100%);border-right:1px solid rgba(59,139,235,.48);border-radius:0 22px 22px 0;box-shadow:22px 0 64px rgba(0,0,0,.52),inset -1px 0 rgba(125,184,255,.08)}
+.od-drawer-head{min-height:84px;padding:12px 16px 12px 20px;justify-content:flex-start;gap:16px;border-bottom:1px solid rgba(94,151,221,.2)}
+.od-drawer-home{display:grid;place-items:center;flex:0 0 56px;width:56px;height:52px;border:1px solid #1599ff;border-radius:15px;background:linear-gradient(145deg,#0a9dff,#0752dc);color:#fff;box-shadow:0 0 20px rgba(0,139,255,.35),inset 0 1px rgba(255,255,255,.24)}
+.od-drawer-home svg{width:27px;height:27px;fill:currentColor}
+.od-drawer-home:hover{filter:brightness(1.14);transform:translateY(-1px)}
+.od-drawer-brand{flex:1;color:#f6f9ff;font-size:27px;font-weight:850;letter-spacing:-.045em;background:linear-gradient(90deg,#fff 0%,#80d4ff 70%,#1b9cff 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.od-drawer-close{width:48px;height:48px;border-radius:50%;border-color:#315b91;background:#0b2a55}
+.od-drawer-nav{padding:12px 18px 20px}
+.od-section{gap:4px;margin-bottom:10px;padding-bottom:12px;border-bottom-color:rgba(92,149,218,.28)}
+.od-section-title{min-height:46px;padding:10px 14px;color:#d6e8ff;font-size:16px;font-weight:800}
+.od-section-chevron{margin-left:auto;color:#c9e3ff}
+.od-row{gap:5px}
+.od-link{min-height:46px;padding:9px 14px;gap:13px;border-radius:12px;color:#dceaff;font-size:16px;font-weight:600}
+.od-link .od-nav-icon{display:block;flex:0 0 22px;width:22px;height:22px;color:#50b9ff}
+.od-link-text{min-width:0;flex:1}
+.od-link-badge{flex:none;padding:3px 8px;border:1px solid rgba(58,168,255,.38);border-radius:999px;background:rgba(14,112,209,.2);color:#83caff;font-size:11px;font-weight:800;letter-spacing:.02em}
+.od-link:hover{background:rgba(24,119,220,.2);color:#fff}
+.od-link[aria-current="page"]{min-height:52px;background:linear-gradient(105deg,#0878ed,#0875df 62%,#0969ce);box-shadow:0 7px 20px rgba(0,103,230,.25),inset 0 1px rgba(255,255,255,.15)}
+.od-link[aria-current="page"] .od-nav-icon{color:#bce5ff}
+.od-item[data-od-app="/sign"] .od-nav-icon{color:#42b5ff}
+.od-item[data-od-app="/photos"] .od-nav-icon{color:#41d5c0}
+.od-item[data-od-app="/music"] .od-nav-icon{color:#e15cff}
+.od-item[data-od-app="/videos"] .od-nav-icon{color:#ff5a83}
+.od-item[data-od-app="/dj"] .od-nav-icon{color:#a77aff}
+.od-item[data-od-app="/life"] .od-nav-icon{color:#ff68ae}
+.od-sub{margin-left:35px;padding-left:12px;border-left-width:2px}
+.od-sub .od-link{min-height:40px;font-size:14px}
+.od-account{margin-top:4px}
+.od-account-links .od-link{min-height:42px}
+.od-drawer-foot{margin:0 16px 16px;border-radius:16px}
+.od-drawer .od-row>.od-link:not(:has(>svg)){padding-left:14px}
+@media(max-width:520px){.od-drawer{width:min(484px,94vw)}.od-drawer-head{min-height:72px;gap:10px;padding-left:12px}.od-drawer-home{flex-basis:46px;width:46px;height:46px}.od-drawer-brand{font-size:23px}.od-drawer-nav{padding:8px 10px 16px}}

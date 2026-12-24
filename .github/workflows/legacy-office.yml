@@ -1,0 +1,19 @@
+name: Legacy Office conversion
+on:
+  pull_request:
+    paths: ['apps/office-converter/**', '.github/workflows/legacy-office.yml']
+  push:
+    branches: [main]
+    paths: ['apps/office-converter/**', '.github/workflows/legacy-office.yml']
+permissions:
+  contents: read
+jobs:
+  conversion:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffice-writer libreoffice-calc libreoffice-impress
+      - run: bash apps/office-converter/smoke.sh

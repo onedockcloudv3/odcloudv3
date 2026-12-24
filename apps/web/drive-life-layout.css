@@ -1,0 +1,154 @@
+/* Drive adopts the OneDock Life workspace shell while preserving Drive controls and behaviour. */
+.drive-life-page{width:100%;max-width:none;margin:0;padding:0 0 34px;min-height:100vh;background:var(--od-page,var(--z-page,#f4f7fc));color:var(--od-text,var(--z-text,#172033))}
+.drive-life-page>.life-topbar{min-height:72px;display:flex;align-items:center;gap:24px;padding:12px clamp(18px,3vw,38px);background:var(--od-surface,var(--z-surface,#fff));border-bottom:1px solid var(--od-border,var(--z-border,#dce3ed))}
+.drive-life-page .life-workspace{display:grid!important;grid-template-columns:260px minmax(0,1fr)!important;gap:0!important;min-height:calc(100vh - 145px)}
+.drive-life-page .life-sidebar{position:static;display:flex;flex-direction:column;gap:10px;width:auto;min-width:0;min-height:0;padding:24px 15px 22px;background:var(--od-surface,var(--z-surface,#fff));border-right:1px solid var(--od-border,var(--z-border,#dce3ed))}
+.drive-life-page .life-sidebar-heading{display:block;padding:0 12px 7px;color:var(--od-text-muted,var(--z-muted,#64748b));font-size:.7rem;font-weight:850;letter-spacing:.12em}
+.drive-life-page .life-section-nav{display:grid!important;grid-template-columns:1fr;gap:4px;padding:0;margin:0;border:0;border-radius:0;background:transparent}
+.drive-life-page .life-section-nav>.secondary-nav-label{display:none}
+.drive-life-page .life-section-nav>.workspace-mobile-menu-options{display:contents}
+.drive-life-page .life-section-nav a,.drive-life-page .life-section-nav button.nav-link{display:flex;align-items:center;gap:12px;min-height:42px;padding:9px 12px;border:0;border-radius:9px;background:transparent;color:var(--od-text,var(--z-text,#172033));font-size:.9rem;font-weight:650;text-decoration:none;text-align:left}
+.drive-life-page .life-section-nav a:hover,.drive-life-page .life-section-nav button.nav-link:hover{background:var(--od-accent-soft,var(--z-soft,#e8f0ff));color:var(--od-accent,var(--z-accent,#1262c5))}
+.drive-life-page #workspace{display:block;min-width:0;width:100%;max-width:none;margin:0;background:transparent}
+.drive-life-page .app-header{min-height:68px;padding:12px clamp(16px,2.5vw,32px);background:var(--od-surface,var(--z-surface,#fff));border-bottom:1px solid var(--od-border,var(--z-border,#dce3ed))}
+.drive-life-page .workspace-body{width:100%;max-width:1600px;margin:0 auto;padding:22px clamp(16px,2.5vw,32px) 40px}
+.drive-life-page .drive-root{min-width:0}
+.drive-life-page .life-sidebar .storage-card{margin-top:auto}
+@media(max-width:1050px){.drive-life-page .life-workspace{grid-template-columns:220px minmax(0,1fr)!important}}
+@media(max-width:760px){
+ .drive-life-page>.life-topbar{min-height:62px;padding:10px 15px;gap:12px}
+ .drive-life-page>.life-topbar>p{display:none}
+ .drive-life-page .life-topbar-actions{gap:12px;font-size:.82rem}
+ .drive-life-page .life-brand{font-size:1.1rem}
+ .drive-life-page .life-brand-mark{width:34px;height:34px}
+ .drive-life-page .life-workspace{display:flex!important;flex-direction:column!important;min-height:0}
+ .drive-life-page .life-sidebar{display:flex!important;width:100%;min-height:0;padding:10px 12px;gap:5px;border-right:0;border-bottom:1px solid var(--od-border,var(--z-border,#dce3ed))}
+ .drive-life-page .life-sidebar-heading,.drive-life-page .life-sidebar-promo,.drive-life-page .life-sidebar-divider,.drive-life-page .life-sidebar .storage-card{display:none!important}
+ .drive-life-page .life-section-nav{display:flex!important;flex-direction:row;gap:5px;overflow-x:auto;max-width:100%;padding:0 0 3px;scrollbar-width:thin}
+ .drive-life-page .life-section-nav>.workspace-mobile-menu-options{display:contents}
+ .drive-life-page .life-section-nav a,.drive-life-page .life-section-nav button.nav-link{flex:0 0 auto;white-space:nowrap;min-height:38px;padding:8px 11px;font-size:.82rem}
+ .drive-life-page #workspace{width:100%!important;min-width:0!important;max-width:none!important}
+ .drive-life-page .app-header{min-height:0}
+ .drive-life-page .workspace-body{width:100%;padding:20px 14px 30px}
+}
+
+/* Drive uses the site palette: quiet surfaces, one content column, no extra banner. */
+.drive-life-page{
+  background:var(--od-bg,var(--z-bg))!important;
+  color:var(--od-text,var(--z-text))!important;
+}
+.drive-life-page .life-sidebar,
+.drive-life-page .app-header,
+.drive-life-page .storage-card{
+  background:var(--od-surface,var(--z-surface))!important;
+  color:var(--od-text,var(--z-text))!important;
+  border-color:var(--od-border,var(--z-border))!important;
+}
+.drive-life-page .life-sidebar-heading,
+.drive-life-page #folders-heading,
+.drive-life-page #files-heading,
+.drive-life-page .drive-table-heading{
+  color:var(--od-text-muted,var(--z-muted))!important;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  font-size:.72rem;
+  font-weight:750;
+}
+.drive-life-page .app-header:not(:has(#search-form:not([hidden]))){display:none}
+.drive-life-page .workspace-body{
+  background:transparent!important;
+  max-width:none;
+}
+.drive-life-page .page-heading{
+  background:var(--od-surface,var(--z-surface))!important;
+  color:var(--od-text,var(--z-text))!important;
+  border:1px solid var(--od-border,var(--z-border))!important;
+  border-radius:12px!important;
+  box-shadow:none!important;
+}
+.drive-life-page .page-heading h1,
+.drive-life-page .page-heading .page-mark{color:var(--od-text,var(--z-text))!important}
+.drive-life-page .page-heading .page-mark{
+  width:44px;height:44px;border-radius:10px;
+  background:var(--od-accent-soft,var(--z-soft))!important;
+  color:var(--od-accent,var(--z-accent))!important;
+}
+.drive-life-page .page-heading .heading-actions button:not(.primary){
+  background:var(--od-card,var(--z-card,var(--z-surface)))!important;
+  color:var(--od-text,var(--z-text))!important;
+  border:1px solid var(--od-border,var(--z-border))!important;
+}
+.drive-life-page .page-heading .heading-actions button:not(.primary):is(:hover,:focus-visible){
+  background:var(--od-accent-soft,var(--z-soft))!important;
+  color:var(--od-text,var(--z-text))!important;
+}
+.drive-life-page #folder-section,
+.drive-life-page #files-section{
+  background:var(--od-card,var(--z-card,var(--z-surface)))!important;
+  border:1px solid var(--od-border,var(--z-border))!important;
+  border-radius:12px!important;
+  padding:14px 16px 16px!important;
+  margin:0 0 14px!important;
+}
+.drive-life-page #folders-heading,
+.drive-life-page #files-heading{margin:0 0 10px}
+.drive-life-page .app-shell:has(.page-heading) .folder-card{
+  background:var(--od-surface,var(--z-surface))!important;
+  color:var(--od-text,var(--z-text))!important;
+  border:1px solid var(--od-border,var(--z-border))!important;
+  border-left:3px solid var(--od-accent,var(--z-accent))!important;
+  border-radius:10px!important;
+  box-shadow:none!important;
+}
+.drive-life-page .folder-card:is(:hover,:focus-within){
+  background:var(--od-accent-soft,var(--z-soft))!important;
+  color:var(--od-text,var(--z-text))!important;
+}
+.drive-life-page .folder-link,
+.drive-life-page .folder-card .drive-lucide{color:inherit!important}
+.drive-life-page :is(.folder-card,.folder-tree,.drive-root) .icon-folder{
+  color:var(--od-accent,var(--z-accent))!important;
+  background:transparent!important;
+  border-color:currentColor!important;
+}
+.drive-life-page :is(.folder-card,.folder-tree,.drive-root) .icon-folder::before{
+  background:transparent!important;
+  border-color:currentColor!important;
+}
+.drive-life-page .life-section-nav :is(a,button.nav-link){
+  color:var(--od-text,var(--z-text))!important;
+}
+.drive-life-page .life-section-nav :is(a,button.nav-link):is(:hover,:focus-visible),
+.drive-life-page .life-section-nav :is(a[aria-current],button[aria-pressed=true]){
+  background:var(--od-accent-soft,var(--z-soft))!important;
+  color:var(--od-text,var(--z-text))!important;
+}
+.drive-life-page .drive-table-heading{
+  background:transparent!important;
+  border-bottom:1px solid var(--od-border,var(--z-border));
+}
+.drive-life-page #files .file-row{
+  background:transparent!important;
+  color:var(--od-text,var(--z-text))!important;
+  border-color:var(--od-border,var(--z-border))!important;
+}
+.drive-life-page #files[data-layout=list] .file-row:nth-child(even){
+  background:color-mix(in srgb,var(--od-text,var(--z-text)) 4%,transparent)!important;
+}
+.drive-life-page #files .file-row:is(:hover,:focus-within){
+  background:var(--od-accent-soft,var(--z-soft))!important;
+  color:var(--od-text,var(--z-text))!important;
+}
+.drive-life-page #file-controls,
+.drive-life-page .upload-dropzone{
+  background:var(--od-surface,var(--z-surface))!important;
+  color:var(--od-text,var(--z-text))!important;
+  border-color:var(--od-border,var(--z-border))!important;
+}
+.drive-life-page #breadcrumbs,
+.drive-life-page #breadcrumbs a{color:var(--od-text-muted,var(--z-muted))}
+.drive-life-page #breadcrumbs a:hover{color:var(--od-text,var(--z-text))}
+html[data-theme=dark] .drive-life-page .file-action-danger:hover{
+  background:#4b252c!important;
+  color:#ffc1b9!important;
+}

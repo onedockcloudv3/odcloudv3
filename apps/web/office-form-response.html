@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Respond | OneDock Forms</title>
+  <link rel="icon" href="/onedock-icon.svg">
+  <link rel="stylesheet" href="/brand.css">
+  <link rel="stylesheet" href="/office-forms.css?v=office48">
+  <script type="module" src="/office-form-response.js"></script>
+</head>
+<body class="forms-page">
+  <!-- zunko-navigation -->
+  <main class="forms-shell forms-response-shell">
+    <div class="forms-intro">
+      <h1 id="response-title">OneDock Forms</h1>
+      <p id="response-description" hidden></p>
+    </div>
+    <p id="response-status" class="forms-status" role="status">Loading form…</p>
+    <form id="response-form" class="forms-card" hidden>
+      <fieldset id="response-fields">
+        <legend class="forms-sr-only">Your answers</legend>
+        <div id="response-questions"></div>
+        <button class="forms-primary" type="submit">Submit response</button>
+      </fieldset>
+    </form>
+    <section id="receipt" class="forms-card forms-receipt" hidden aria-labelledby="receipt-title">
+      <h2 id="receipt-title" tabindex="-1">Response submitted</h2>
+      <p id="receipt-score" hidden></p>
+    </section>
+  </main>
+</body>
+</html>

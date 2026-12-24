@@ -1,0 +1,91 @@
+name: OneDock Office for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['apps/office-desktop/**', '.github/workflows/office-windows.yml']
+  pull_request:
+    paths:
+      - 'apps/office-desktop/**'
+      - '.github/workflows/office-windows.yml'
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    defaults:
+      run:
+        working-directory: apps/office-desktop
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build Office installer
+        run: |
+          npm install --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run dist:win
+      - name: Verify unattended installation
+        run: |
+          $setup = @(Get-ChildItem dist/OneDock-Office-*-x64-Setup.exe)
+          if ($setup.Count -ne 1) { throw "Expected one x64 setup executable." }
+          $process = Start-Process -FilePath $setup[0].FullName -ArgumentList '/S' -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Installer exited with code $($process.ExitCode)." }
+          $app = @(Get-ChildItem "$env:LOCALAPPDATA\Programs" -Filter 'OneDock Office Suite.exe' -Recurse -File)
+          if ($app.Count -ne 1) { throw "Installed Office executable missing." }
+          if (-not (Test-Path (Join-Path $app[0].DirectoryName 'resources\app.asar'))) { throw "Installed Office application payload missing." }
+          "$((Get-FileHash -Algorithm SHA256 $setup[0].FullName).Hash.ToLowerInvariant())  $($setup[0].Name)" |
+            Set-Content -Encoding ascii dist/SHA256SUMS.txt
+      - name: Verify legacy conversion on Windows
+        run: |
+          choco install libreoffice --yes --no-progress
+          if ($LASTEXITCODE -notin @(0, 1641, 3010)) { throw "LibreOffice installation failed" }
+          node ../../tests/fixtures/office-desktop-conversion.mjs
+      - name: Publish verified test installer to OneDock Downloads
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        run: |
+          $endpoint = 'https://onedock.cloud/api/downloads/windows-office'
+          $deadline = (Get-Date).AddMinutes(3)
+          do {
+            try {
+              $check = Invoke-RestMethod -Uri $endpoint -TimeoutSec 10
+              break
+            } catch {
+              if ((Get-Date) -gt $deadline) { throw }
+              Start-Sleep -Seconds 10
+            }
+          } while ($true)
+          function ReleaseHeaders {
+            $jwt = Invoke-RestMethod -Uri ($env:ACTIONS_ID_TOKEN_REQUEST_URL + '&audience=zunko-windows-office-release') -Headers @{Authorization = "Bearer $env:ACTIONS_ID_TOKEN_REQUEST_TOKEN"}
+            return @{Authorization = "Bearer $($jwt.value)"}
+          }
+          $installer = Get-ChildItem dist/*-Setup.exe | Select-Object -First 1
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          $details = @{version=$version; bytes=$installer.Length; sha256=(Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLower(); action='stage'}
+          $stage = Invoke-RestMethod -Method Post -Uri $endpoint -Headers (ReleaseHeaders) -ContentType 'application/json' -Body ($details | ConvertTo-Json -Compress)
+          if (!$stage.published) {
+            curl.exe --fail --silent --show-error --retry 2 --upload-file $installer.FullName $stage.url
+            if ($LASTEXITCODE -ne 0) { throw "Installer storage upload failed" }
+            $details.action = 'publish'
+            $details.id = $stage.id
+            $result = Invoke-RestMethod -Method Post -Uri $endpoint -Headers (ReleaseHeaders) -ContentType 'application/json' -Body ($details | ConvertTo-Json -Compress) -TimeoutSec 200
+            if (!$result.published) { throw "Installer was not published" }
+          }
+          $published = (Invoke-RestMethod -Uri $endpoint).release
+          if ($published.version -ne $version) { throw "Downloads does not list the expected version" }
+          if (!$stage.published -and $published.sha256 -ne $details.sha256) { throw "Downloads checksum does not match installer" }
+          $download = Join-Path $env:RUNNER_TEMP 'zunko-drive-download.exe'
+          curl.exe --fail --silent --show-error --location --output $download 'https://onedock.cloud/download/windows-office'
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $download -Algorithm SHA256).Hash.ToLower() -ne $published.sha256) {
+            throw "Public installer download did not match the published checksum"
+          }

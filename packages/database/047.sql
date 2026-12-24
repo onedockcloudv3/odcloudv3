@@ -1,0 +1,2 @@
+CREATE TABLE photo_folder_details(owner_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,folder_id uuid NOT NULL,colour text NOT NULL DEFAULT 'blue' CHECK(colour IN ('blue','green','orange','red','grey')),thumbnail_id uuid,PRIMARY KEY(owner_id,folder_id));
+CREATE TABLE photo_folder_trash(owner_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,id uuid NOT NULL,name text NOT NULL,snapshot jsonb NOT NULL,deleted_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(owner_id,id));

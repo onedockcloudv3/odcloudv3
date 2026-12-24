@@ -1,0 +1,585 @@
+/* OneDock unified secondary navigation and workspace chrome.
+   Shared across Drive, Music, Videos, Photos and Office without changing app behaviour. */
+:root{
+  --workspace-nav-width:var(--od-sidebar-width,248px);
+  --workspace-radius:var(--od-radius-md,12px);
+  --workspace-gap:var(--od-space-4,16px);
+}
+body:has(.app-shell),body:has(.photos-workspace),body:has(.office-workspace){--workspace-nav-bg:var(--od-surface,var(--z-surface,#fff));--workspace-nav-ink:var(--od-text,var(--z-text,#172033));--workspace-nav-muted:var(--od-text-muted,var(--z-muted,#526174));--workspace-nav-border:var(--od-border,var(--z-border,#dce3ec));--workspace-nav-active:var(--od-accent-soft,var(--z-soft,#e8f0ff));--workspace-nav-accent:var(--od-accent,var(--z-accent,#125bc2))}
+/* Drive, Music and Videos already share one shell: lock its proportions and rhythm. */
+.app-shell{grid-template-columns:var(--workspace-nav-width) minmax(0,1fr)!important;gap:0!important}
+.app-shell>.sidebar{width:var(--workspace-nav-width);min-width:0;padding:22px 14px!important;gap:18px!important;background:var(--workspace-nav-bg)!important;color:var(--workspace-nav-ink)!important;border-inline-end:1px solid var(--workspace-nav-border)!important}
+.app-shell .sidebar-nav{display:grid;gap:4px!important}
+.app-shell .secondary-nav-label{padding:0 12px 8px;color:var(--workspace-nav-muted);font-size:.72rem;font-weight:750;letter-spacing:.09em;text-transform:uppercase}
+.app-shell .nav-link{min-height:42px!important;padding:9px 12px!important;gap:11px!important;border-radius:9px!important;color:var(--workspace-nav-muted)!important;font-size:.9rem!important;font-weight:600!important;text-decoration:none}
+.app-shell .nav-link:hover{background:var(--workspace-nav-active)!important;color:var(--workspace-nav-ink)!important}
+.app-shell .nav-link[aria-current],.app-shell .nav-link.active{background:var(--workspace-nav-active)!important;color:var(--workspace-nav-accent)!important;box-shadow:inset 3px 0 var(--workspace-nav-accent)!important}
+.app-shell .folder-tree{margin:3px 0 8px 14px;padding-inline-start:10px;border-inline-start:1px solid var(--workspace-nav-border)}
+.app-shell .storage-card{border:1px solid var(--workspace-nav-border)!important;border-radius:12px!important;background:var(--z-row,#f5f7fb)!important;padding:13px!important}
+.app-shell .app-header{min-height:68px!important;padding:12px clamp(16px,2.5vw,32px)!important;background:var(--workspace-nav-bg)!important;border-bottom:1px solid var(--workspace-nav-border)!important}
+.app-shell .workspace-body{max-width:1500px;padding:22px clamp(16px,2.5vw,32px) 40px!important}
+/* Photos uses its own markup, but its secondary navigation now matches the same sidebar. */
+.photos-workspace{display:grid!important;grid-template-columns:var(--workspace-nav-width) minmax(0,1fr)!important;gap:0!important;min-height:calc(100dvh - 120px)}
+.photos-workspace>.photos-sidebar{position:sticky;top:0;align-self:start;width:var(--workspace-nav-width);min-height:calc(100dvh - 120px);max-height:calc(100dvh - 120px);overflow:auto;padding:22px 14px!important;background:var(--workspace-nav-bg)!important;color:var(--workspace-nav-ink)!important;border-inline-end:1px solid var(--workspace-nav-border)!important;border-radius:0!important;box-shadow:none!important}
+.photos-sidebar nav{display:grid;gap:4px}
+.photos-sidebar nav a,.photos-sidebar nav button,.photos-sidebar .photo-nav-link{display:flex;align-items:center;gap:11px;min-height:42px;padding:9px 12px;border:0;border-radius:9px;background:transparent;color:var(--workspace-nav-muted);font-size:.9rem;font-weight:600;text-decoration:none;text-align:left}
+.photos-sidebar nav :is(a,button):hover{background:var(--workspace-nav-active);color:var(--workspace-nav-ink)}
+.photos-sidebar nav [aria-current],.photos-sidebar nav .active{background:var(--workspace-nav-active)!important;color:var(--workspace-nav-accent)!important;box-shadow:inset 3px 0 var(--workspace-nav-accent)}
+.photos-workspace>.photos{width:100%;max-width:none!important;min-width:0;padding:22px clamp(16px,2.5vw,32px) 40px!important}
+.photos .intro{min-height:92px;padding:18px 22px;margin-bottom:14px;border:1px solid var(--workspace-nav-border);border-radius:var(--workspace-radius);background:var(--workspace-nav-bg);box-shadow:none}
+.photos .intro h1{font-size:clamp(1.55rem,2.4vw,2rem);letter-spacing:-.035em}
+.photos .photo-views{gap:5px;margin:0 0 12px;padding:0 0 8px;border-bottom:1px solid var(--workspace-nav-border)}
+.photos .photo-views a{min-height:40px;padding:0 13px;border:0;border-radius:9px;color:var(--workspace-nav-muted)}
+.photos .photo-views a[aria-current=page]{background:var(--workspace-nav-active);color:var(--workspace-nav-accent);box-shadow:inset 0 -2px var(--workspace-nav-accent)}
+.photos .photo-controls,.photos .quick-tools,.photos .photo-layout-toolbar{gap:8px}
+.photos .photo-layout-toolbar,.photos .photo-filter-panel,.photos .photo-gallery-panel{border-color:var(--workspace-nav-border);border-radius:12px}
+/* Office uses a top-level app switcher; standardise its submenu controls as the same nav pills. */
+.office-workspace .tools,.office-workspace .tabs,.office-workspace .office-template-strip{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 10px;border:1px solid var(--workspace-nav-border);border-radius:12px;background:var(--workspace-nav-bg)}
+.office-workspace .tabs{margin:12px 0;border:0;border-bottom:1px solid var(--workspace-nav-border);border-radius:0;padding:0 0 9px}
+.office-workspace .tabs button,.office-workspace .tools button,.office-workspace .tools select{min-height:40px;padding:8px 13px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--workspace-nav-muted);font-weight:600}
+.office-workspace .tabs button:hover,.office-workspace .tools button:hover{background:var(--workspace-nav-active);color:var(--workspace-nav-ink)}
+.office-workspace .tabs button[aria-pressed=true],.office-workspace .tabs button[aria-current=page],.office-workspace .tabs button.active{background:var(--workspace-nav-active);color:var(--workspace-nav-accent);border-color:var(--workspace-nav-border)}
+.office-workspace .office-tools-header,.office-workspace .office-header{padding:18px 22px;border:1px solid var(--workspace-nav-border);border-radius:var(--workspace-radius);background:var(--workspace-nav-bg)}
+/* Shared dropdown and popover language for all application menus. */
+:where(.app-shell,.photos-workspace,.office-workspace) :is(details>summary,.tool-menu summary,.action-menu summary){min-height:40px;border-radius:9px;font-weight:600}
+:where(.app-shell,.photos-workspace,.office-workspace) :is(.menu-content,.menu-body,[role=menu]){border:1px solid var(--workspace-nav-border);border-radius:11px;background:var(--workspace-nav-bg);box-shadow:0 10px 28px #1724411c}
+@media(max-width:900px){
+ .app-shell{grid-template-columns:minmax(0,1fr)!important}
+ .app-shell>.sidebar{position:static;width:auto;min-height:0;max-height:none;padding:10px 12px!important;border-inline-end:0;border-bottom:1px solid var(--workspace-nav-border)}
+ .app-shell .sidebar-nav{display:flex;gap:4px!important;overflow-x:auto;scrollbar-width:thin}
+ .app-shell .secondary-nav-label,.app-shell .storage-card{display:none}
+ .app-shell .nav-link{flex:0 0 auto;min-width:max-content}
+ .photos-workspace{grid-template-columns:minmax(0,1fr)!important}
+ .photos-workspace>.photos-sidebar{position:static;width:auto;min-height:0;max-height:none;padding:10px 12px!important;border-inline-end:0;border-bottom:1px solid var(--workspace-nav-border)}
+ .photos-sidebar nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+ .photos-sidebar nav :is(a,button){flex:0 0 auto;min-width:max-content}
+ .photos-workspace>.photos{padding:16px 14px 32px!important}
+}
+@media(max-width:560px){
+ .photos .intro{align-items:flex-start;flex-direction:column;padding:15px}
+ .photos .photo-heading-actions{width:100%;display:flex;flex-wrap:wrap}
+ .photos .photo-heading-actions>*{flex:1 1 auto}
+ .office-workspace .tools,.office-workspace .tabs{overflow-x:auto;flex-wrap:nowrap}
+}
+
+/* Office landing and tool menus use the same secondary-navigation tokens. */
+body:has(.office-tools-header) .office-tools-header{display:flex;align-items:center;gap:8px;min-height:58px;padding:9px clamp(14px,2.5vw,28px);border:0;border-bottom:1px solid var(--workspace-nav-border);background:var(--workspace-nav-bg);color:var(--workspace-nav-ink)}
+body:has(.office-tools-header) .office-tools-header details{position:relative}
+body:has(.office-tools-header) .office-tools-header details>summary{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 13px;border:1px solid var(--workspace-nav-border);border-radius:9px;background:var(--workspace-nav-bg);color:var(--workspace-nav-muted);font-size:.9rem;font-weight:600;list-style:none}
+body:has(.office-tools-header) .office-tools-header details>summary::-webkit-details-marker{display:none}
+body:has(.office-tools-header) .office-tools-header details[open]>summary,body:has(.office-tools-header) .office-tools-header details>summary:hover{background:var(--workspace-nav-active);color:var(--workspace-nav-accent)}
+body:has(.office-tools-header) .office-tools-header details>div,body:has(.office-tools-header) .office-tools-header details>nav{position:absolute;top:calc(100% + 5px);left:0;z-index:30;display:grid;gap:3px;min-width:210px;padding:6px;border:1px solid var(--workspace-nav-border);border-radius:11px;background:var(--workspace-nav-bg);box-shadow:0 10px 28px #1724411c}
+body:has(.office-tools-header) .office-tools-header details a,body:has(.office-tools-header) .office-tools-header details nav a,body:has(.office-tools-header) .office-tools-header details nav button{display:flex;align-items:center;min-height:40px;padding:8px 11px;border:0;border-radius:8px;background:transparent;color:var(--workspace-nav-muted);font-size:.9rem;font-weight:600;text-align:left;text-decoration:none}
+body:has(.office-tools-header) .office-tools-header details a:hover,body:has(.office-tools-header) .office-tools-header details nav :is(a,button):hover{background:var(--workspace-nav-active);color:var(--workspace-nav-accent)}
+body:has(.office-tools-header) .hero{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:18px clamp(14px,2.5vw,28px);padding:20px 22px;border:1px solid var(--workspace-nav-border);border-radius:14px;background:var(--workspace-nav-bg);color:var(--workspace-nav-ink)}
+body:has(.office-tools-header) .hero h1{font-size:clamp(1.5rem,2.4vw,2rem);letter-spacing:-.035em}
+body:has(.office-tools-header) main>.apps,body:has(.office-tools-header) main>.office-template-strip,body:has(.office-tools-header) main>#import-zone,body:has(.office-tools-header) main>#library{margin-inline:clamp(14px,2.5vw,28px)}
+body:has(.office-tools-header) .office-template-strip{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px;border:1px solid var(--workspace-nav-border);border-radius:12px;background:var(--workspace-nav-bg)}
+body:has(.office-tools-header) .office-template-strip button{min-height:40px;border:1px solid var(--workspace-nav-border);border-radius:9px;background:var(--workspace-nav-bg);color:var(--workspace-nav-muted)}
+body:has(.office-tools-header) .office-template-strip button:hover{background:var(--workspace-nav-active);color:var(--workspace-nav-accent)}
+@media(max-width:900px){body:has(.office-tools-header) .office-tools-header{overflow-x:auto;flex-wrap:nowrap}body:has(.office-tools-header) .hero{margin:12px;padding:16px}}
+@media(max-width:560px){body:has(.office-tools-header) .hero{align-items:flex-start;flex-direction:column}}
+
+
+/* Theme parity: these workspace surfaces must never pin themselves to light colours. */
+:root{
+ color-scheme:light dark;
+ --canvas:var(--z-bg);
+ --sidebar:var(--z-surface);
+ --surface:var(--z-surface);
+ --accent-soft:var(--z-soft);
+ --primary:var(--z-accent);
+ --danger:var(--z-danger);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark],:root[data-theme=contrast]{color-scheme:dark}
+:where(.app-shell,.photos-workspace) :is(body,.sidebar,.app-header,.workspace-body,.photos,.photos-sidebar,.photo-filter-panel,.photo-gallery-panel,.photo-controls,.photo-layout-toolbar,.intro,.storage-card,.panel,.toolbar,.menu-body,.filter-panel){
+ background-color:var(--z-bg);
+ color:var(--z-text);
+ border-color:var(--z-border);
+}
+:where(.app-shell,.photos-workspace) :is(.sidebar,.app-header,.photos-sidebar,.intro,.photo-filter-panel,.photo-gallery-panel,.photo-controls,.photo-layout-toolbar,.storage-card,.panel,.menu-body,.filter-panel){
+ background-color:var(--z-surface);
+ color:var(--z-text);
+}
+:where(.app-shell,.photos-workspace) :is(h1,h2,h3,h4,p,label,strong,small,.muted,.description,.subtitle,.secondary-nav-label,.photo-list-details){
+ color:var(--z-text);
+}
+:where(.app-shell,.photos-workspace) :is(.muted,.description,.subtitle,.secondary-nav-label,.photo-list-details,#status,#operation,#drop-zone){
+ color:var(--z-muted);
+}
+:where(.app-shell,.photos-workspace) :is(button,a,summary,select,input,textarea){
+ border-color:var(--z-border);
+}
+:where(.app-shell,.photos-workspace) :is(button,select,input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,.tool-menu summary){
+ background-color:var(--z-surface);
+ color:var(--z-text);
+}
+:where(.app-shell,.photos-workspace) :is(button,a,summary):hover:not(:disabled){
+ background-color:var(--z-soft);
+ color:var(--z-text);
+}
+:where(.app-shell,.photos-workspace) :is(.primary,.upload-button,.z-button--primary,.search-submit){
+ background-color:var(--z-accent);
+ color:var(--z-on-accent);
+ border-color:var(--z-accent);
+}
+:where(.app-shell,.photos-workspace) :is(.primary,.upload-button,.z-button--primary,.search-submit):hover:not(:disabled){
+ background-color:var(--z-hover,var(--z-accent));
+ color:var(--z-on-accent);
+}
+:where(.app-shell,.photos-workspace) :is(.nav-link[aria-current],.nav-link.active,.photos-sidebar nav [aria-current],.photos-sidebar nav .active){
+ background-color:var(--z-soft);
+ color:var(--z-accent);
+}
+:where(.app-shell,.photos-workspace) :is(.selection-bar,.photo-drop-zone,.drop-zone){
+ background:var(--z-soft);
+ color:var(--z-text);
+ border-color:var(--z-border);
+}
+:where(.app-shell,.photos-workspace) :focus-visible{outline-color:var(--z-focus)}
+:root[data-theme=contrast] :where(.app-shell,.photos-workspace) :is(button,a,summary,select,input,textarea,.panel,.card,.nav-link){
+ border-width:2px;
+}
+:root[data-theme=contrast] :where(.app-shell,.photos-workspace) :is(.nav-link[aria-current],.nav-link.active,.photos-sidebar nav [aria-current]){
+ background:#ffdf00;
+ color:#000;
+ border-color:#ffdf00;
+}
+
+
+/* Shared expandable workspace submenu: Drive, Photos, Music and My Videos. */
+.photo-dedicated-nav,.video-dedicated-nav,.music-dedicated-nav{display:flex;flex-direction:column;gap:4px;min-width:0}
+.photo-dedicated-nav h2,.video-dedicated-nav h2,.music-dedicated-nav h2{display:flex;align-items:center;gap:9px;margin:6px 0 12px;color:var(--z-text);font-size:17px;font-weight:700}
+.photo-dedicated-nav h2 svg,.video-dedicated-nav h2 svg,.music-dedicated-nav h2 svg{width:20px;height:20px;flex:none}
+.workspace-mobile-menu-toggle{display:none;min-height:44px;align-items:center;justify-content:center;padding:9px 12px;border:1px solid var(--z-border);border-radius:10px;background:var(--z-soft);color:var(--z-text);font-weight:650;cursor:pointer}
+.workspace-mobile-menu-options{display:grid;gap:4px;min-width:0}
+.photo-dedicated-nav .workspace-mobile-menu-options :is(a,button),.video-dedicated-nav .workspace-mobile-menu-options :is(a,button),.music-dedicated-nav .workspace-mobile-menu-options :is(a,button){display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:9px 12px;border:0;border-radius:9px;background:transparent;color:var(--z-muted);font-size:.9rem;font-weight:600;text-align:left;text-decoration:none;cursor:pointer}
+.photo-dedicated-nav .workspace-mobile-menu-options :is(a,button):hover,.video-dedicated-nav .workspace-mobile-menu-options :is(a,button):hover,.music-dedicated-nav .workspace-mobile-menu-options :is(a,button):hover{background:var(--z-soft);color:var(--z-text)}
+.photo-dedicated-nav .workspace-mobile-menu-options [aria-current=page],.video-dedicated-nav .workspace-mobile-menu-options [aria-pressed=true],.music-dedicated-nav .workspace-mobile-menu-options [aria-pressed=true]{background:var(--z-soft);color:var(--z-accent);box-shadow:inset 3px 0 var(--z-accent)}
+@media(max-width:1040px){
+ .photo-dedicated-nav,.video-dedicated-nav,.music-dedicated-nav{position:relative;z-index:41;display:flex!important;flex-direction:column;width:100%;padding:8px 12px!important;background:var(--z-surface);border-bottom:1px solid var(--z-border);pointer-events:auto}
+ .photo-dedicated-nav h2,.video-dedicated-nav h2,.music-dedicated-nav h2{display:none!important}
+ .workspace-mobile-menu-toggle{display:flex!important;width:100%;position:relative;z-index:42;pointer-events:auto;touch-action:manipulation}
+ .workspace-mobile-menu-options{display:none!important;grid-template-columns:repeat(2,minmax(0,1fr));max-height:45dvh;overflow:auto;padding:8px 0}
+ .workspace-mobile-menu-options.is-open{display:grid!important;position:relative;z-index:42;visibility:visible;opacity:1;pointer-events:auto}
+ .workspace-mobile-menu-options :is(a,button){position:relative;z-index:1;min-width:0;white-space:normal;pointer-events:auto!important;touch-action:manipulation}
+ .workspace-mobile-menu-options>a{grid-column:1/-1}
+}
+
+.drive-dedicated-nav{min-width:0}
+.drive-dedicated-nav>.workspace-mobile-menu-options{display:grid;gap:4px;min-width:0}
+@media(max-width:1040px){.drive-dedicated-nav>.workspace-mobile-menu-toggle{display:flex!important}.drive-dedicated-nav>.workspace-mobile-menu-options{display:none!important}.drive-dedicated-nav>.workspace-mobile-menu-options.is-open{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));max-height:45dvh;overflow:auto;padding:8px 0}.drive-dedicated-nav>.workspace-mobile-menu-options.is-open .drive-root{grid-column:1/-1}.drive-dedicated-nav>.workspace-mobile-menu-options.is-open .folder-tree{grid-column:1/-1}}
+
+@media(max-width:1040px){
+ .drive-dedicated-nav{display:flex!important;flex-direction:column!important;gap:6px!important;grid-template-columns:minmax(0,1fr)!important;padding:8px 12px!important}
+ .drive-dedicated-nav>.workspace-mobile-menu-options.is-open{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .drive-dedicated-nav>.workspace-mobile-menu-options.is-open>.secondary-nav-label{grid-column:1/-1}
+ .drive-dedicated-nav>.workspace-mobile-menu-options.is-open .drive-root{grid-column:1/-1}
+}
+
+
+/* Photos layout correction: keep the sidebar as a real left-hand column.
+   Earlier generic breakpoints (900px and 1040px) disagreed and allowed the
+   menu to expand above the gallery on tablet/desktop-width viewports. */
+.photos-workspace{
+  display:grid!important;
+  grid-template-columns:var(--workspace-nav-width,232px) minmax(0,1fr)!important;
+  align-items:start;
+  gap:0!important;
+  min-width:0;
+}
+.photos-workspace>.photos-sidebar{
+  grid-column:1;
+  grid-row:1;
+  width:var(--workspace-nav-width,232px)!important;
+  min-width:0!important;
+  min-height:calc(100dvh - 186px)!important;
+  max-height:none!important;
+  align-self:stretch!important;
+  position:sticky!important;
+  top:0!important;
+  padding:18px 12px!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+}
+.photos-workspace>.photos{
+  grid-column:2;
+  grid-row:1;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  box-sizing:border-box;
+  padding:20px clamp(16px,2.5vw,32px) 40px!important;
+}
+body.zunko-workspace .photos-workspace>.photos-sidebar nav.photo-dedicated-nav{
+  display:flex!important;
+  flex-direction:column!important;
+  flex-wrap:nowrap!important;
+  align-items:stretch!important;
+  width:100%!important;
+  gap:4px!important;
+}
+body.zunko-workspace .photos-workspace>.photos-sidebar nav.photo-dedicated-nav>h2{
+  display:flex!important;
+  align-items:center;
+  margin:6px 0 12px!important;
+}
+body.zunko-workspace .photos-workspace>.photos-sidebar nav.photo-dedicated-nav>.workspace-mobile-menu-toggle{
+  display:none!important;
+}
+body.zunko-workspace .photos-workspace>.photos-sidebar nav.photo-dedicated-nav>.workspace-mobile-menu-options{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:4px!important;
+  max-height:none!important;
+  overflow:visible!important;
+  padding:0!important;
+}
+body.zunko-workspace .photos-workspace>.photos-sidebar nav.photo-dedicated-nav .workspace-mobile-menu-options :is(a,button){
+  display:flex!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:40px!important;
+  white-space:normal!important;
+}
+
+/* The compact menu is reserved for narrow phones, not a wide desktop window
+   rendered at browser zoom or a tablet in landscape. */
+@media(max-width:650px){
+  .photos-workspace{
+    grid-template-columns:minmax(0,1fr)!important;
+    align-items:stretch;
+  }
+  .photos-workspace>.photos-sidebar{
+    grid-column:1;
+    grid-row:auto;
+    position:relative!important;
+    top:auto!important;
+    width:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    padding:8px 12px!important;
+    border-inline-end:0!important;
+    border-bottom:1px solid var(--workspace-nav-border)!important;
+  }
+  .photos-workspace>.photos{
+    grid-column:1;
+    grid-row:auto;
+    padding:12px 10px 28px!important;
+  }
+  body.zunko-workspace .photos-workspace>.photos-sidebar nav.photo-dedicated-nav>h2{
+    display:none!important;
+  }
+  body.zunko-workspace .photos-workspace>.photos-sidebar nav.photo-dedicated-nav>.workspace-mobile-menu-toggle{
+    display:flex!important;
+    width:100%!important;
+  }
+  body.zunko-workspace .photos-workspace>.photos-sidebar nav.photo-dedicated-nav>.workspace-mobile-menu-options{
+    display:none!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    max-height:45dvh!important;
+    overflow:auto!important;
+    padding:8px 0!important;
+  }
+  body.zunko-workspace .photos-workspace>.photos-sidebar nav.photo-dedicated-nav>.workspace-mobile-menu-options.is-open{
+    display:grid!important;
+  }
+}
+
+
+/* Photos: keep its dedicated submenu in the same left-rail layout as Drive.
+   The submenu buttons are wrapped in .workspace-mobile-menu-options by photos.js,
+   so style that wrapper as the vertical navigation list on desktop. */
+@media (min-width:761px){
+  .photos-workspace{
+    display:grid!important;
+    grid-template-columns:var(--workspace-nav-width,232px) minmax(0,1fr)!important;
+    align-items:stretch!important;
+    gap:0!important;
+  }
+  .photos-workspace>.photos-sidebar{
+    display:block!important;
+    position:sticky!important;
+    top:0!important;
+    align-self:start!important;
+    width:var(--workspace-nav-width,232px)!important;
+    min-width:var(--workspace-nav-width,232px)!important;
+    max-width:var(--workspace-nav-width,232px)!important;
+    height:100dvh!important;
+    min-height:100dvh!important;
+    max-height:100dvh!important;
+    overflow-y:auto!important;
+    box-sizing:border-box!important;
+    padding:22px 14px!important;
+    border:0!important;
+    border-inline-end:1px solid var(--workspace-nav-border)!important;
+    background:var(--workspace-nav-bg)!important;
+  }
+  .photos-sidebar #photos-navigation{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:8px!important;
+    width:100%!important;
+  }
+  .photos-sidebar #photos-navigation>h2{
+    display:flex!important;
+    align-items:center!important;
+    gap:9px!important;
+    margin:0 0 10px!important;
+    padding:0 10px 12px!important;
+    border-bottom:1px solid var(--workspace-nav-border)!important;
+    color:var(--workspace-nav-ink)!important;
+    font-size:1rem!important;
+  }
+  .photos-sidebar #photos-navigation>.workspace-mobile-menu-toggle{display:none!important}
+  .photos-sidebar #photos-navigation>.workspace-mobile-menu-options{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    align-content:start!important;
+    gap:4px!important;
+    width:100%!important;
+    max-height:none!important;
+    overflow:visible!important;
+    padding:0!important;
+    margin:0!important;
+  }
+  .photos-sidebar #photos-navigation>.workspace-mobile-menu-options>:is(a,button){
+    display:flex!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:42px!important;
+    box-sizing:border-box!important;
+    margin:0!important;
+    padding:9px 12px!important;
+    border:0!important;
+    border-radius:9px!important;
+    background:transparent!important;
+    color:var(--workspace-nav-muted)!important;
+    font-size:.9rem!important;
+    font-weight:600!important;
+    text-align:left!important;
+    white-space:normal!important;
+  }
+  .photos-sidebar #photos-navigation>.workspace-mobile-menu-options>:is(a,button):hover{
+    background:var(--workspace-nav-active)!important;
+    color:var(--workspace-nav-ink)!important;
+  }
+  .photos-sidebar #photos-navigation>.workspace-mobile-menu-options>:is(a,button)[aria-current],
+  .photos-sidebar #photos-navigation>.workspace-mobile-menu-options>:is(a,button).active{
+    background:var(--workspace-nav-active)!important;
+    color:var(--workspace-nav-accent)!important;
+    box-shadow:inset 3px 0 var(--workspace-nav-accent)!important;
+  }
+  .photos-workspace>.photos{min-width:0!important;width:100%!important;max-width:none!important}
+}
+/* Match Drive's compact horizontal submenu only at its mobile breakpoint. */
+@media (max-width:760px){
+  .photos-workspace{display:block!important;grid-template-columns:minmax(0,1fr)!important}
+  .photos-workspace>.photos-sidebar{
+    position:static!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    padding:10px 12px!important;
+    border-inline-end:0!important;
+    border-bottom:1px solid var(--workspace-nav-border)!important;
+  }
+  .photos-sidebar #photos-navigation{display:block!important}
+  .photos-sidebar #photos-navigation>h2{display:none!important}
+  .photos-sidebar #photos-navigation>.workspace-mobile-menu-toggle{
+    display:flex!important;
+    width:100%!important;
+    min-height:44px!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+  }
+  .photos-sidebar #photos-navigation>.workspace-mobile-menu-options{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:4px!important;
+    width:100%!important;
+    max-height:0!important;
+    overflow:hidden!important;
+    padding:0!important;
+    margin:0!important;
+  }
+  .photos-sidebar #photos-navigation>.workspace-mobile-menu-options.is-open{
+    max-height:65dvh!important;
+    overflow:auto!important;
+    padding:6px 0!important;
+  }
+  .photos-sidebar #photos-navigation>.workspace-mobile-menu-options>:is(a,button){
+    display:flex!important;
+    width:100%!important;
+    min-height:42px!important;
+    justify-content:flex-start!important;
+    text-align:left!important;
+  }
+}
+
+/* Photos navigation: mirror the Music left rail on desktop, with no dropdown. */
+@media (min-width:761px){
+  body.zunko-workspace .photos-workspace{
+    display:grid!important;
+    grid-template-columns:232px minmax(0,1fr)!important;
+    align-items:stretch!important;
+    gap:0!important;
+    width:100%!important;
+    min-width:0!important;
+  }
+  body.zunko-workspace .photos-workspace>.photos-sidebar{
+    display:block!important;
+    grid-column:1!important;
+    grid-row:1!important;
+    position:sticky!important;
+    inset-block-start:0!important;
+    align-self:start!important;
+    width:232px!important;
+    min-width:232px!important;
+    max-width:232px!important;
+    height:calc(100dvh - 186px)!important;
+    min-height:calc(100dvh - 186px)!important;
+    max-height:calc(100dvh - 186px)!important;
+    box-sizing:border-box!important;
+    overflow-y:auto!important;
+    padding:22px 14px!important;
+    border:0!important;
+    border-inline-end:1px solid var(--workspace-nav-border)!important;
+    background:var(--workspace-nav-bg)!important;
+  }
+  body.zunko-workspace .photos-workspace>.photos{
+    grid-column:2!important;
+    grid-row:1!important;
+    min-width:0!important;
+    width:100%!important;
+    max-width:none!important;
+  }
+  body.zunko-workspace .photos-sidebar #photos-navigation{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:8px!important;
+    width:100%!important;
+  }
+  body.zunko-workspace .photos-sidebar #photos-navigation>h2{
+    display:flex!important;
+    align-items:center!important;
+    gap:9px!important;
+    margin:0 0 10px!important;
+    padding:0 10px 12px!important;
+    border-bottom:1px solid var(--workspace-nav-border)!important;
+    color:var(--workspace-nav-ink)!important;
+    font-size:1rem!important;
+  }
+  body.zunko-workspace .photos-sidebar #photos-navigation>.workspace-mobile-menu-options{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:4px!important;
+    width:100%!important;
+    max-height:none!important;
+    overflow:visible!important;
+    padding:0!important;
+    margin:0!important;
+  }
+  body.zunko-workspace .photos-sidebar #photos-navigation .secondary-nav-label{
+    display:block!important;
+    width:100%!important;
+    margin:12px 0 3px!important;
+    padding:0 12px!important;
+    color:var(--workspace-nav-muted)!important;
+    font-size:.75rem!important;
+    font-weight:700!important;
+    letter-spacing:.04em!important;
+    text-transform:uppercase!important;
+  }
+  body.zunko-workspace .photos-sidebar #photos-navigation>.workspace-mobile-menu-options>:is(a,button){
+    display:flex!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:42px!important;
+    box-sizing:border-box!important;
+    margin:0!important;
+    padding:9px 12px!important;
+    border:0!important;
+    border-radius:9px!important;
+    background:transparent!important;
+    color:var(--workspace-nav-muted)!important;
+    font-size:.9rem!important;
+    font-weight:600!important;
+    text-align:left!important;
+    white-space:normal!important;
+    text-decoration:none!important;
+  }
+  body.zunko-workspace .photos-sidebar #photos-navigation>.workspace-mobile-menu-options>:is(a,button):hover{
+    background:var(--workspace-nav-active)!important;
+    color:var(--workspace-nav-ink)!important;
+  }
+  body.zunko-workspace .photos-sidebar #photos-navigation>.workspace-mobile-menu-options>:is(a,button)[aria-current="page"]{
+    background:var(--workspace-nav-active)!important;
+    color:var(--workspace-nav-accent)!important;
+    box-shadow:inset 3px 0 var(--workspace-nav-accent)!important;
+  }
+}
+@media (max-width:760px){
+  body.zunko-workspace .photos-workspace{display:block!important}
+  body.zunko-workspace .photos-workspace>.photos-sidebar{
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    position:static!important;
+    padding:10px 12px!important;
+    border-inline-end:0!important;
+    border-bottom:1px solid var(--workspace-nav-border)!important;
+  }
+  body.zunko-workspace .photos-sidebar #photos-navigation>h2{display:none!important}
+  body.zunko-workspace .photos-sidebar #photos-navigation>.workspace-mobile-menu-options{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:4px!important;
+  }
+  body.zunko-workspace .photos-sidebar #photos-navigation .secondary-nav-label{grid-column:1/-1!important}
+}
+
+
+/* Single, predictable mobile submenu pattern across Drive, Music, Photos, Videos and Radio. */
+@media(max-width:1040px){
+ body.onedock-media-page :is(.drive-dedicated-nav,.music-dedicated-nav,.photo-dedicated-nav,.video-dedicated-nav,#photos-navigation)>.workspace-mobile-menu-toggle,
+ body.onedock-media-page :is(.drive-dedicated-nav,.music-dedicated-nav,.photo-dedicated-nav,.video-dedicated-nav,#photos-navigation)>.music-mobile-menu-toggle{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  width:100%!important;min-width:0!important;min-height:44px!important;box-sizing:border-box!important;
+  padding:10px 14px!important;border:1px solid var(--z-border,#40516a)!important;border-radius:11px!important;
+  background:var(--z-surface,#1d293b)!important;color:var(--z-text,#f4f7fc)!important;
+  font:inherit!important;font-weight:700!important;text-align:left!important;cursor:pointer!important;
+ }
+ body.onedock-media-page :is(.drive-dedicated-nav,.music-dedicated-nav,.photo-dedicated-nav,.video-dedicated-nav,#photos-navigation)>.workspace-mobile-menu-options,
+ body.onedock-media-page :is(.music-dedicated-nav)>.music-mobile-menu-options{
+  display:none!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;
+  width:100%!important;max-height:48dvh!important;overflow:auto!important;box-sizing:border-box!important;
+  margin:0!important;padding:8px!important;border:1px solid var(--z-border,#40516a)!important;
+  border-radius:12px!important;background:var(--z-surface,#1d293b)!important;
+ }
+ body.onedock-media-page :is(.drive-dedicated-nav,.music-dedicated-nav,.photo-dedicated-nav,.video-dedicated-nav,#photos-navigation)>.workspace-mobile-menu-options.is-open,
+ body.onedock-media-page .music-dedicated-nav>.music-mobile-menu-options.is-open{display:grid!important}
+ body.onedock-media-page :is(.drive-dedicated-nav,.music-dedicated-nav,.photo-dedicated-nav,.video-dedicated-nav,#photos-navigation)>.workspace-mobile-menu-options :is(a,button),
+ body.onedock-media-page .music-dedicated-nav>.music-mobile-menu-options :is(a,button){
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;min-width:0!important;width:100%!important;
+  min-height:42px!important;padding:9px 10px!important;border:1px solid var(--z-border,#40516a)!important;
+  border-radius:9px!important;background:var(--z-soft,#26364c)!important;color:var(--z-text,#f4f7fc)!important;
+  white-space:normal!important;text-align:left!important;touch-action:manipulation!important;pointer-events:auto!important;
+ }
+}

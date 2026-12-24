@@ -1,0 +1,50 @@
+name: Zunko Music for Windows
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'apps/music-desktop/**'
+      - '.github/workflows/music-windows.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    defaults:
+      run:
+        working-directory: apps/music-desktop
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build Music installer
+        run: |
+          npm install --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run dist:win
+      - name: Verify unattended installation
+        run: |
+          $setup = @(Get-ChildItem dist/Zunko-Music-*-x64-Setup.exe)
+          if ($setup.Count -ne 1) { throw "Expected one x64 setup executable." }
+          $process = Start-Process -FilePath $setup[0].FullName -ArgumentList '/S' -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Installer exited with code $($process.ExitCode)." }
+          $app = @(Get-ChildItem "$env:LOCALAPPDATA\Programs" -Filter 'Zunko Music.exe' -Recurse -File)
+          if ($app.Count -ne 1) { throw "Installed Music executable missing." }
+          if (-not (Test-Path (Join-Path $app[0].DirectoryName 'resources\app.asar'))) { throw "Installed Music application payload missing." }
+          "$((Get-FileHash -Algorithm SHA256 $setup[0].FullName).Hash.ToLowerInvariant())  $($setup[0].Name)" |
+            Set-Content -Encoding ascii dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zunko-music-windows-x64-unsigned
+          path: |
+            apps/music-desktop/dist/Zunko-Music-*-x64-Setup.exe
+            apps/music-desktop/dist/SHA256SUMS.txt
+          if-no-files-found: error

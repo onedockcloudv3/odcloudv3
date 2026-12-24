@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS media_playlist_folders(owner_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,kind text NOT NULL CHECK(kind IN ('audio','video')),path text NOT NULL,PRIMARY KEY(owner_id,kind,path));
+CREATE TABLE IF NOT EXISTS media_playlist_snapshots(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),owner_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,playlist_id uuid NOT NULL,kind text NOT NULL,name text NOT NULL,snapshot jsonb NOT NULL,deleted boolean NOT NULL DEFAULT false,created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS media_playlist_snapshots_owner_idx ON media_playlist_snapshots(owner_id,kind,created_at DESC);
+INSERT INTO media_playlist_folders(owner_id,kind,path) SELECT DISTINCT owner_id,kind,folder_label FROM media_playlists WHERE folder_label<>'' ON CONFLICT DO NOTHING;

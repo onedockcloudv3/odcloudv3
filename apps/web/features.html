@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Meet Chase and explore the OneDock ecosystem: cloud storage, photos, music, Office, backup, sync and file transfers.">
+<title>OneDock Features — Meet Chase</title>
+<link rel="icon" href="/onedock-icon.svg"><link rel="stylesheet" href="/brand.css">
+<style>
+:root{color-scheme:light;--feature-ink:#102747;--feature-muted:#536782;--feature-line:#d9e6f5;--feature-blue:#087de7}
+*{box-sizing:border-box}body{margin:0;background:var(--z-bg,#f3f7fc);color:var(--z-text,var(--feature-ink));font:16px/1.6 Inter,system-ui,sans-serif}
+.features-page{max-width:1240px;margin:auto;padding:clamp(18px,4vw,42px) 22px 64px}
+.features-hero{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(320px,38vw,470px);overflow:hidden;border:1px solid #4775b955;border-radius:24px;background:radial-gradient(ellipse at 78% 48%,#123e83 0%,#071d46 48%,#061226 100%);box-shadow:0 22px 60px #02081766}
+.features-hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#061226 0%,#061226f2 22%,#061226b8 46%,#06122618 78%),linear-gradient(0deg,#06122655,transparent 45%)}
+.features-hero img{position:absolute;inset:0 0 0 auto;z-index:0;display:block;width:78%;height:100%;object-fit:cover;object-position:center 30%;opacity:.96}
+.features-hero-caption{position:relative;z-index:2;left:auto;bottom:auto;max-width:500px;margin:0 0 0 clamp(24px,5vw,68px);padding:28px 0;color:#fff}
+.features-hero-caption strong{display:block;margin-bottom:10px;font-size:clamp(27px,4vw,46px);line-height:1.08;letter-spacing:-.04em}
+.features-hero-caption span{display:block;max-width:390px;color:#c9dcf7;font-size:clamp(15px,1.5vw,18px);line-height:1.55}
+.features-intro{text-align:center;max-width:780px;margin:52px auto 28px}
+.eyebrow{margin:0 0 8px;color:var(--feature-blue);font-size:12px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}
+.features-intro h1{margin:0;font-size:clamp(32px,5vw,54px);line-height:1.08;letter-spacing:-.045em}
+.features-intro h1 span{background:linear-gradient(90deg,#078be8,#674fe8,#c044b8);background-clip:text;color:transparent}
+.features-intro p{margin:14px 0 0;color:var(--feature-muted);font-size:clamp(16px,2vw,19px)}
+.feature-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:30px}
+.feature-card{position:relative;min-width:0;padding:22px;border:1px solid var(--feature-line);border-radius:18px;background:var(--z-surface,#fff);box-shadow:0 5px 18px #12345b0a}
+.feature-card .icon{display:grid;place-items:center;width:48px;height:48px;margin-bottom:15px;border-radius:14px;color:white;font-size:23px;background:linear-gradient(135deg,var(--tone,#087de7),var(--tone2,#35c9e8))}
+.feature-card h2{margin:0 0 8px;font-size:19px;line-height:1.2}.feature-card p{margin:0;color:var(--feature-muted);font-size:14px}
+.features-back{display:inline-block;margin:0 0 18px;color:var(--z-accent,#087de7);font-weight:700;text-decoration:none}
+@media(max-width:850px){.feature-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){
+.features-page{padding:14px 12px 44px}
+.features-hero{min-height:490px;border-radius:15px;align-items:flex-end;background:#061226}
+.features-hero::after{background:linear-gradient(180deg,#06122600 0%,#06122608 42%,#061226b8 72%,#061226 100%)}
+.features-hero img{inset:0 auto auto 0;width:100%;height:100%;object-fit:cover;object-position:19% 30%;opacity:1}
+.features-hero-caption{width:calc(100% - 36px);max-width:none;margin:0 18px 22px;padding:0}
+.features-hero-caption strong{font-size:28px;line-height:1.12;margin-bottom:8px}
+.features-hero-caption span{font-size:15px;max-width:340px}
+.features-intro{margin:34px auto 22px}
+.feature-cards{grid-template-columns:1fr;gap:11px}
+.feature-card{padding:18px}
+}
+:root[data-theme="dark"] .feature-card{background:var(--z-surface,#17243a);border-color:var(--z-border,#354661)}
+:root[data-theme="dark"] .features-intro p,:root[data-theme="dark"] .feature-card p{color:var(--z-muted,#b7c6dc)}
+:root[data-theme="dark"]{--feature-muted:#b7c6dc;--feature-line:var(--z-border,#354661)}
+:root[data-theme="light"]{--feature-muted:#536782;--feature-line:#d9e6f5}
+</style>
+</head>
+<body>
+<!-- zunko-navigation -->
+<main id="features-main" class="features-page">
+<a class="features-back" href="/">← Back to OneDock home</a>
+<section class="features-hero" aria-label="Meet Chase, your OneDock companion">
+<img src="/Chase%20Welcomes%20You%20to%20OneDock.png" alt="Chase, the OneDock companion, introducing OneDock apps and connected devices" fetchpriority="high">
+<div class="features-hero-caption"><strong>Meet Chase — your OneDock companion.</strong><span>Here to help you discover everything you can do in OneDock.</span></div>
+</section>
+<header class="features-intro">
+<p class="eyebrow">One platform. Connected tools.</p>
+<h1>Your digital world, <span>all in one place.</span></h1>
+<p>Store your files, enjoy your media, get work done and keep your digital life connected with the OneDock ecosystem.</p>
+</header>
+<section class="feature-cards" aria-label="OneDock features">
+<article class="feature-card"><span class="icon" style="--tone:#087de7;--tone2:#35b9ee" aria-hidden="true">▰</span><h2>OneDock Drive</h2><p>Store, organise and access your files and folders in one central place.</p></article>
+<article class="feature-card"><span class="icon" style="--tone:#0b9c91;--tone2:#36c7a2" aria-hidden="true">▧</span><h2>Photos &amp; Videos</h2><p>Browse and organise your photo library, and watch videos stored in Drive.</p></article>
+<article class="feature-card"><span class="icon" style="--tone:#8b42c8;--tone2:#d04db3" aria-hidden="true">♫</span><h2>OneDock Music</h2><p>Play audio files from your Drive collection and enjoy your personal music library.</p></article>
+<article class="feature-card"><span class="icon" style="--tone:#2864bd;--tone2:#536de0" aria-hidden="true">▤</span><h2>Office Suite</h2><p>Create and edit documents, spreadsheets, presentations, PDFs and notes.</p></article>
+<article class="feature-card"><span class="icon" style="--tone:#087fbd;--tone2:#24b6d8" aria-hidden="true">⇄</span><h2>Backup &amp; Sync</h2><p>Protect your files and keep your computers synchronised.</p></article>
+<article class="feature-card"><span class="icon" style="--tone:#bd681e;--tone2:#f3a13d" aria-hidden="true">↗</span><h2>File Transfer</h2><p>Send files using shareable links, making it easier to pass files along.</p></article>
+<article class="feature-card"><span class="icon" style="--tone:#5b48bd;--tone2:#9475e8" aria-hidden="true">⇆</span><h2>OneDock Convert</h2><p>Convert supported file formats privately in your browser.</p></article>
+<article class="feature-card"><span class="icon" style="--tone:#0d7a71;--tone2:#22b99c" aria-hidden="true">⬡</span><h2>OneDock Vault</h2><p>Keep sensitive files in an encrypted vault with browser-based protection.</p></article>
+<article class="feature-card"><span class="icon" style="--tone:#2868b5;--tone2:#39b7d8" aria-hidden="true">▣</span><h2>Across Your Devices</h2><p>Access OneDock from your desktop, tablet or mobile browser.</p></article>
+<article class="feature-card"><span class="icon" style="--tone:#148b83;--tone2:#38c8ad" aria-hidden="true">▧</span><h2>Photo Editing & Albums</h2><p>Organise albums, favourites and tags, edit images and manage your photo collection.</p></article>
+<article class="feature-card"><span class="icon" style="--tone:#a34b18;--tone2:#f3a13d" aria-hidden="true">◉</span><h2>Radio & Playlists</h2><p>Explore internet radio, save favourite stations, build playlists and revisit recent listening.</p></article>
+<article class="feature-card"><span class="icon" style="--tone:#385bb5;--tone2:#6b8df0" aria-hidden="true">▱</span><h2>PDF & Documents</h2><p>Open and edit PDFs, work with Word, Excel and PowerPoint files, and keep documents in Drive.</p></article>
+<article class="feature-card"><span class="icon" style="--tone:#0c829e;--tone2:#36c4dc" aria-hidden="true">☑</span><h2>Forms, Surveys & Notes</h2><p>Create forms, surveys and quizzes, collect responses, and organise notes and checklists.</p></article>
+<article class="feature-card"><span class="icon" style="--tone:#344b65;--tone2:#7187a3" aria-hidden="true">⬡</span><h2>Account & Security</h2><p>Manage your profile, connected devices, subscriptions, billing and two-factor authentication.</p></article>
+<article class="feature-card"><span class="icon" style="--tone:#6c4bb5;--tone2:#a18ae8" aria-hidden="true">✦</span><h2>Chase AI</h2><p>Discover the OneDock AI companion experience as it becomes available.</p></article>
+<article class="feature-card"><span class="icon" style="--tone:#3e6c49;--tone2:#77b77c" aria-hidden="true">♧</span><h2>Family & Business</h2><p>Explore planned shared spaces and tools for household and team collaboration.</p></article>
+</section>
+</main>
+</body>
+</html>

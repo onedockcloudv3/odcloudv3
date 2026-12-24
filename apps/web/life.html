@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OneDock Life</title>
+<link rel="stylesheet" href="/brand.css"><link rel="stylesheet" href="/onedock-app-brand.css?v=1">
+<link rel="stylesheet" href="/workspace-unified.css">
+<link rel="stylesheet" href="/onedock-page-framework.css">
+<link rel="stylesheet" href="/life.css?v=workspace-layout-fix1">
+<link rel="icon" href="/onedock-icon.svg">
+<style>
+/* Critical route isolation: keep every inactive Life page out of the visible dashboard. */
+.life-content>.life-section[hidden]{display:none!important}
+.life-content>.life-section:not([hidden]){display:block!important}
+</style>
+<script type="module" src="/life-colour-icons.js?v=1"></script>
+<script type="module" src="/life.js?v=life-premium-sharing1"></script>
+<script type="module" src="/life-premium-tools.js?v=life-premium-tools1"></script>
+<script type="module" src="/life-household.js?v=life-premium-sharing1"></script>
+<script type="module" src="/life-emergency-bills.js?v=life-premium-sharing1"></script>
+<script type="module" src="/life-renewals-dates.js?v=life-premium-sharing1"></script>
+<script type="module" src="/life-reminders-tasks.js?v=life-premium-sharing1"></script>
+<script type="module" src="/life-calendar.js?v=life-premium-sharing1"></script>
+<link rel="stylesheet" href="/life-integrations.css?v=1"></head>
+<body>
+<!-- zunko-navigation -->
+<div class="life-page" id="life-main">
+  <header class="life-topbar">
+    <a class="life-brand life-app-brand" href="/life" aria-label="OneDock Life dashboard"><img class="onedock-life-logo" src="/onedock-life.svg" alt="OneDock Life"></a>
+    <p>Organise. Plan. Stay in control.</p>
+    <div class="life-topbar-search" role="search"><label class="life-sr-only" for="life-global-search">Search all Life records</label><input id="life-global-search" type="search" placeholder="Search all Life…" autocomplete="off" aria-controls="life-global-search-results" aria-expanded="false"><div id="life-global-search-results" class="life-global-search-results" role="listbox" hidden></div></div><div class="life-topbar-actions"><a href="/life/products">Explore add-ons</a><a href="/addons">Open Add-ons ↗</a></div>
+  </header>
+  <div class="life-workspace">
+    <aside class="life-sidebar" aria-label="Life workspace">
+      <div class="life-sidebar-heading">YOUR WORKSPACE</div>
+  <nav class="life-section-nav" aria-label="OneDock Life" data-life-navigation>
+    <a href="/life" data-life-link="overview"><span aria-hidden="true">⌂</span> Dashboard</a>
+    <a href="/life/calendar" data-life-link="calendar"><span aria-hidden="true">▦</span> Calendar</a>
+    <a href="/life/tasks" data-life-link="tasks"><span aria-hidden="true">✓</span> Tasks &amp; To-do Lists</a>
+    <a href="/life/reminders" data-life-link="reminders"><span aria-hidden="true">♧</span> Reminders</a>
+    <div class="life-sidebar-divider"></div>
+    <a href="/life/information" data-life-link="personal-information"><span aria-hidden="true">●</span> My Information</a>
+    <a href="/life/documents" data-life-link="life-documents"><span aria-hidden="true">▤</span> Documents</a>
+    <a href="/life/household" data-life-link="household"><span aria-hidden="true">♧</span> My Household</a>
+    <a href="/life/contacts" data-life-link="contacts"><span aria-hidden="true">♙</span> Contacts</a>
+    <a href="/life/connect" data-life-link="connect"><span aria-hidden="true">⌁</span> Life Connections</a>
+    <a href="/life/emergency" data-life-link="emergency"><span aria-hidden="true">✚</span> Emergency Information</a>
+    <div class="life-sidebar-divider"></div>
+    <a href="/life/bills" data-life-link="bills"><span aria-hidden="true">▣</span> Bills &amp; Payments</a>
+    <a href="/life/renewals" data-life-link="renewals"><span aria-hidden="true">⟳</span> Renewals</a>
+    <a href="/life/dates" data-life-link="important-dates"><span aria-hidden="true">★</span> Important Dates</a>
+  </nav>
+      <div class="life-sidebar-promo"><span>✦</span><strong>OneDock Life</strong><p>Your personal organiser for a simpler life.</p><a href="/life/products">Explore features →</a></div>
+    </aside>
+    <main class="life-content">
+    <section id="overview" class="life-section">
+      <div class="life-dashboard-hero"><div><span class="life-dashboard-kicker" id="life-membership-label">LIFE ESSENTIALS · FREE</span><h2>Welcome to OneDock Life!</h2><p>Your personal organiser for a simpler, more organised life.</p></div><button id="life-refresh" type="button" class="life-secondary-button">Refresh overview</button></div>
+      <div class="life-stat-grid">
+        <article class="life-stat-card"><span class="life-stat-icon">▤</span><div><strong id="life-drive-count">—</strong><span>Files in Drive</span></div></article>
+        <article class="life-stat-card"><span class="life-stat-icon">▣</span><div><strong id="life-document-count">—</strong><span>Documents in Life</span></div></article>
+        <article class="life-stat-card"><span class="life-stat-icon">◎</span><div><strong id="life-profile-completion">—</strong><span>Personal profile</span></div></article>
+        <article class="life-stat-card"><span class="life-stat-icon">◷</span><div><strong id="life-agenda-stat">—</strong><span>Coming up</span></div></article>
+      </div>
+      <article class="life-panel life-agenda-panel" aria-labelledby="life-agenda-title">
+        <div class="life-panel-heading"><div><h3 id="life-agenda-title">Coming up</h3><p>Tasks, bills, renewals, appointments and important dates for the next 60 days.</p></div><span id="life-agenda-count" class="life-agenda-count">Loading…</span></div>
+        <ul id="life-agenda-list" class="life-agenda-list" aria-live="polite"><li class="life-muted">Loading your upcoming items…</li></ul>
+      </article>
+      
+      <section class="life-panel life-insights-panel" aria-labelledby="life-insights-title">
+        <div class="life-panel-heading"><div><h3 id="life-insights-title">Your week at a glance</h3><p>Important things that need your attention.</p></div><span id="life-insights-updated" class="life-muted">Live overview</span></div>
+        <div class="life-insights-grid">
+          <article><strong id="life-overdue-count">0</strong><span>Overdue tasks</span><ul id="life-overdue-list"><li class="life-muted">Checking tasks…</li></ul></article>
+          <article><strong id="life-bills-soon-count">0</strong><span>Bills due soon</span><ul id="life-bills-soon-list"><li class="life-muted">Checking bills…</li></ul></article>
+          <article><strong id="life-expiring-count">0</strong><span>Documents expiring</span><ul id="life-expiring-list"><li class="life-muted">Checking documents…</li></ul></article>
+          <article><strong id="life-birthdays-count">0</strong><span>Upcoming birthdays</span><ul id="life-birthdays-list"><li class="life-muted">Checking dates…</li></ul></article>
+        </div>
+        <div class="life-weekly-summary"><strong>Weekly summary</strong><p id="life-weekly-summary">Preparing your summary…</p></div>
+      </section>
+      <section class="life-panel life-export-panel" aria-labelledby="life-export-title">
+        <div class="life-panel-heading"><div><h3 id="life-export-title">Your data belongs to you</h3><p>Download a portable copy of your Life records at any time. Exporting is available on Basic Free and Premium.</p></div></div>
+        <div class="life-export-actions"><button id="life-export-json" type="button" class="life-secondary-button">Export all records (JSON)</button><button id="life-export-csv" type="button" class="life-secondary-button">Export records (CSV)</button><button id="life-export-zip" type="button" class="life-secondary-button">Download full backup (ZIP)</button></div>
+        <p id="life-export-status" class="life-status" role="status" aria-live="polite">Your export is private and generated in your browser.</p>
+      </section>
+      <div class="life-overview-grid">
+        <article class="life-panel"><div class="life-panel-heading"><div><h3>Recently updated in Drive</h3><p>Your latest files, ready to organise.</p></div><a href="/drive">View Drive</a></div><ul id="life-recent-files" class="life-recent-list"><li class="life-muted">Loading your files…</li></ul></article>
+        <article class="life-panel life-welcome-panel"><span class="life-panel-symbol">✦</span><h3>A more organised life starts here</h3><p>Add your basic details and link important documents from Drive. Your personal profile is encrypted before it is saved.</p><a href="/life/information">Set up my information</a></article>
+      </div>
+      <section class="life-quick-actions" aria-label="Quick actions">
+        <div class="life-quick-heading"><span aria-hidden="true">✦</span><h3>Quick actions</h3></div>
+        <div class="life-quick-grid">
+          <a href="/life/tasks"><span aria-hidden="true">✓</span><strong>Add a task</strong></a>
+          <a href="/life/calendar"><span aria-hidden="true">▦</span><strong>Add an event</strong></a>
+          <a href="/life/documents"><span aria-hidden="true">▤</span><strong>Link a document</strong></a>
+          <a href="/life/reminders"><span aria-hidden="true">♧</span><strong>Set a reminder</strong></a>
+          <a href="/life/bills"><span aria-hidden="true">▣</span><strong>Manage bills</strong></a>
+        </div>
+      </section>
+      <section class="life-premium-section" aria-labelledby="life-premium-title">
+        <div class="life-premium-heading"><div><span class="life-dashboard-kicker">EXPAND YOUR LIFE WORKSPACE</span><h2 id="life-premium-title">Life Premium</h2><p>Explore advanced tools. Premium features are visible here, ready to unlock when you upgrade.</p></div><span class="life-premium-pill">PREMIUM</span></div>
+        <div class="life-premium-accordion" aria-label="Life Premium features">\n          <details class="life-premium-accordion-item">
+            <summary><span class="life-premium-accordion-icon" aria-hidden="true">🏡</span><span class="life-premium-accordion-copy"><strong>Assets & Property</strong><small>Track properties, valuables, appliances and ownership.</small></span><span class="life-premium-accordion-status">⌑ Premium</span><span class="life-premium-chevron" aria-hidden="true">⌄</span></summary>
+            <div class="life-premium-accordion-panel"><p>Keep property addresses, ownership details, valuations, household assets and important references together.</p><div class="life-premium-feature-points"><span>Property records</span><span>Valuables</span><span>Appliances</span><span>Ownership</span></div><button type="button" class="life-premium-open" data-life-locked="Assets & Property" data-life-feature="assets">Explore Assets & Property <span aria-hidden="true">→</span></button></div>
+          </details>\n          <details class="life-premium-accordion-item">
+            <summary><span class="life-premium-accordion-icon" aria-hidden="true">🛡️</span><span class="life-premium-accordion-copy"><strong>Insurance Register</strong><small>Manage providers, cover, policies and renewals.</small></span><span class="life-premium-accordion-status">⌑ Premium</span><span class="life-premium-chevron" aria-hidden="true">⌄</span></summary>
+            <div class="life-premium-accordion-panel"><p>Organise policy details, insurers, cover amounts, premiums and renewal dates in one place.</p><div class="life-premium-feature-points"><span>Policies</span><span>Providers</span><span>Cover details</span><span>Renewals</span></div><button type="button" class="life-premium-open" data-life-locked="Insurance Register" data-life-feature="insurance">Explore Insurance Register <span aria-hidden="true">→</span></button></div>
+          </details>\n          <details class="life-premium-accordion-item">
+            <summary><span class="life-premium-accordion-icon" aria-hidden="true">🔁</span><span class="life-premium-accordion-copy"><strong>Subscriptions Tracker</strong><small>Monitor recurring memberships, costs and renewals.</small></span><span class="life-premium-accordion-status">⌑ Premium</span><span class="life-premium-chevron" aria-hidden="true">⌄</span></summary>
+            <div class="life-premium-accordion-panel"><p>See recurring services, payment amounts, billing cycles and upcoming renewal dates.</p><div class="life-premium-feature-points"><span>Monthly costs</span><span>Billing cycles</span><span>Renewal dates</span></div><button type="button" class="life-premium-open" data-life-locked="Subscriptions Tracker" data-life-feature="subscriptions">Explore Subscriptions Tracker <span aria-hidden="true">→</span></button></div>
+          </details>\n          <details class="life-premium-accordion-item">
+            <summary><span class="life-premium-accordion-icon" aria-hidden="true">🚗</span><span class="life-premium-accordion-copy"><strong>Vehicle Register</strong><small>Keep MOT, tax, insurance and service records together.</small></span><span class="life-premium-accordion-status">⌑ Premium</span><span class="life-premium-chevron" aria-hidden="true">⌄</span></summary>
+            <div class="life-premium-accordion-panel"><p>Maintain vehicle details, MOT and tax dates, insurance information and maintenance history.</p><div class="life-premium-feature-points"><span>Vehicles</span><span>MOT</span><span>Road tax</span><span>Servicing</span></div><button type="button" class="life-premium-open" data-life-locked="Vehicle Register" data-life-feature="vehicles">Explore Vehicle Register <span aria-hidden="true">→</span></button></div>
+          </details>\n          <details class="life-premium-accordion-item">
+            <summary><span class="life-premium-accordion-icon" aria-hidden="true">💷</span><span class="life-premium-accordion-copy"><strong>Advanced Finance</strong><small>See spending summaries, budgets and financial reports.</small></span><span class="life-premium-accordion-status">⌑ Premium</span><span class="life-premium-chevron" aria-hidden="true">⌄</span></summary>
+            <div class="life-premium-accordion-panel"><p>Bring together budget information, spending records and financial overviews to understand where money goes.</p><div class="life-premium-feature-points"><span>Budgets</span><span>Spending</span><span>Reports</span></div><button type="button" class="life-premium-open" data-life-locked="Advanced Finance" data-life-feature="finance">Explore Advanced Finance <span aria-hidden="true">→</span></button></div>
+          </details>\n          <details class="life-premium-accordion-item">
+            <summary><span class="life-premium-accordion-icon" aria-hidden="true">⚙️</span><span class="life-premium-accordion-copy"><strong>Automation & Reports</strong><small>Use advanced reminders, recurring workflows and exports.</small></span><span class="life-premium-accordion-status">⌑ Premium</span><span class="life-premium-chevron" aria-hidden="true">⌄</span></summary>
+            <div class="life-premium-accordion-panel"><p>Create repeatable reminders and useful reports to reduce manual admin and keep important tasks on track.</p><div class="life-premium-feature-points"><span>Scheduled reminders</span><span>Recurring workflows</span><span>Exports</span></div><button type="button" class="life-premium-open" data-life-locked="Automation & Reports" data-life-feature="automation">Explore Automation & Reports <span aria-hidden="true">→</span></button></div>
+          </details>\n        </div>
+        <section class="life-premium-workspace" id="life-premium-workspace" hidden aria-live="polite">
+          <div class="life-premium-workspace-heading"><div><span class="life-dashboard-kicker">YOUR PREMIUM WORKSPACE</span><h3 id="life-premium-workspace-title">Premium records</h3><p id="life-premium-workspace-description">Manage your private records.</p></div><div class="life-premium-heading-actions"><button type="button" class="life-secondary-button" id="life-premium-export-csv">Export Premium CSV</button><button type="button" class="life-secondary-button" id="life-premium-back">Back to features</button></div></div>
+          <div id="life-premium-insights" class="life-premium-insights" aria-live="polite"></div>
+          <form id="life-premium-form" class="life-premium-form">
+            <div id="life-premium-fields" class="life-premium-fields life-premium-form-wide"></div><p class="life-premium-workflow-help" id="life-premium-workflow-help">Workflows run automatically when enabled. Email reminders and CSV reports require OneDock email delivery to be configured. Conditional alerts support overdue tasks, tasks due within 7 days, bills due within 7 days and renewals due within 30 days.</p>
+            <div class="life-premium-form-actions"><button class="life-primary-button" type="submit">Save record</button><button id="life-premium-cancel-edit" type="button" class="life-secondary-button" hidden>Cancel edit</button><p id="life-premium-save-status" class="life-status" role="status"></p></div>
+          </form>
+          <div class="life-premium-records-heading"><h4>Records &amp; activity</h4><span id="life-premium-record-count">0 records</span></div>
+          <ul id="life-premium-records" class="life-premium-records"><li class="life-muted">Choose a feature to load records.</li></ul>
+        </section>
+      </section>
+      <p id="life-status" class="life-status" role="status" aria-live="polite"></p>
+    </section>
+    <section id="calendar" class="life-section life-calendar-section" hidden aria-hidden="true">
+        <div class="life-section-heading"><div><h2>Calendar</h2><p>See your tasks, bills, renewals, appointments and important dates together.</p></div><div class="life-heading-actions"><button id="life-calendar-add" type="button" class="life-primary-button">＋ Quick add</button><button id="life-calendar-refresh" type="button" class="life-secondary-button">Refresh calendar</button></div></div>
+        <div class="life-calendar-layout">
+        <div class="life-panel life-calendar-panel">
+          <div class="life-calendar-toolbar"><div class="life-calendar-navigation"><button id="life-calendar-prev" type="button" class="life-secondary-button" aria-label="Previous period">←</button><button id="life-calendar-today" type="button" class="life-secondary-button">Today</button><button id="life-calendar-next" type="button" class="life-secondary-button" aria-label="Next period">→</button></div><h3 id="life-calendar-heading" aria-live="polite">Loading calendar…</h3><div class="life-calendar-views" role="group" aria-label="Calendar view"><button type="button" data-calendar-view="month" aria-pressed="true">Month</button><button type="button" data-calendar-view="week" aria-pressed="false">Week</button><button type="button" data-calendar-view="day" aria-pressed="false">Day</button></div></div>
+          <div id="life-calendar-grid" class="life-calendar-grid" aria-live="polite"><p class="life-muted">Loading your calendar…</p></div>
+          <div class="life-calendar-legend"><span><i class="life-dot life-dot-task"></i>Tasks</span><span><i class="life-dot life-dot-bill"></i>Bills</span><span><i class="life-dot life-dot-renewal"></i>Renewals</span><span><i class="life-dot life-dot-date"></i>Appointments &amp; important dates</span></div><p id="life-calendar-status" class="life-status" role="status" aria-live="polite"></p>
+        </div>
+        <aside class="life-calendar-aside">
+          <section class="life-panel"><div class="life-panel-heading"><div><h3>Upcoming events</h3><p>Your next important dates.</p></div></div><ul id="life-calendar-upcoming" class="life-calendar-upcoming"><li class="life-muted">Loading events…</li></ul></section>
+          <section class="life-panel life-calendar-quick"><h3>Quick actions</h3><button type="button" data-calendar-add-type="Task">＋ Add task</button><button type="button" data-calendar-add-type="Important date">＋ Add important date</button><button type="button" data-calendar-add-type="Bill">＋ Add bill</button><button type="button" data-calendar-add-type="Renewal">＋ Add renewal</button></section>
+        </aside>
+        </div>
+      </section>
+    
+    <dialog id="life-calendar-editor" class="life-calendar-dialog" aria-labelledby="life-calendar-editor-title"><form id="life-calendar-editor-form" method="dialog"><div class="life-panel-heading"><div><h3 id="life-calendar-editor-title">Quick add to calendar</h3><p>Create or update an item without leaving your calendar.</p></div><button type="button" id="life-calendar-editor-close" class="life-secondary-button" aria-label="Close">✕</button></div><label>Event type<select id="life-calendar-type"><option value="Task">Task</option><option value="Important date">Important date</option><option value="Bill">Bill</option><option value="Renewal">Renewal</option></select></label><label id="life-calendar-title-label">Title<input id="life-calendar-title" maxlength="160" required autocomplete="off"></label><label>Date<input id="life-calendar-date" type="date" required></label><div id="life-calendar-extra"></div><p id="life-calendar-editor-status" class="life-status" role="status" aria-live="polite"></p><div class="life-form-actions"><button type="button" id="life-calendar-delete" class="life-secondary-button" hidden>Delete</button><span></span><button type="submit" id="life-calendar-save" class="life-primary-button">Save event</button></div></form></dialog>
+<section id="personal-information" class="life-section" hidden aria-hidden="true">
+      <div class="life-section-heading"><div><h2>My Information</h2><p>Your personal profile. Only you can access it.</p></div><span class="life-private-label">⌑ Encrypted</span></div>
+      <form id="life-profile-form" class="life-panel life-profile-form">
+        <div class="life-form-grid">
+          <label>Full name<input name="fullName" maxlength="100" autocomplete="name"></label>
+          <label>Preferred name<input name="preferredName" maxlength="80" autocomplete="nickname"></label>
+          <label>Date of birth<input name="dateOfBirth" type="date" autocomplete="bday"></label>
+          <label>Telephone<input name="phone" type="tel" maxlength="40" autocomplete="tel"></label>
+          <label class="life-wide">Address line 1<input name="addressLine1" maxlength="160" autocomplete="address-line1"></label>
+          <label class="life-wide">Address line 2<input name="addressLine2" maxlength="160" autocomplete="address-line2"></label>
+          <label>Town or city<input name="city" maxlength="100" autocomplete="address-level2"></label>
+          <label>Postcode<input name="postcode" maxlength="24" autocomplete="postal-code"></label>
+          <label class="life-wide">Country<input name="country" maxlength="80" autocomplete="country-name"></label>
+        </div>
+        <div class="life-form-actions"><span id="life-profile-save-status" role="status"></span><button type="submit" class="life-primary-button">Save personal information</button></div>
+      </form>
+    </section>
+    <section id="life-documents" class="life-section" hidden aria-hidden="true">
+      <div class="life-section-heading"><div><h2>My Documents</h2><p>Choose important files already stored in OneDock Drive. Life keeps a secure reference; the original file stays in Drive.</p></div><a class="life-secondary-button" href="/drive">Upload to Drive</a></div>
+      <div class="life-documents-grid">
+        <article class="life-panel">
+          <h3>Link a Drive document</h3>
+          <form id="life-document-form" class="life-document-form">
+            <label>Choose a file<select name="fileId" id="life-file-picker" required><option value="">Loading Drive files…</option></select></label>
+            <label>Category<select name="category" id="life-document-category"><option value="personal">Personal</option><option value="property">Property</option><option value="financial">Financial</option><option value="medical">Medical</option><option value="vehicle">Vehicle</option><option value="household">Household</option><option value="legal">Legal</option><option value="education">Education</option><option value="work">Work</option><option value="other">Other</option></select></label>
+            <label>Expiry date (optional)<input name="expiryDate" type="date"></label><label>Note (optional)<textarea name="note" rows="3" maxlength="1000" placeholder="Why is this document important?"></textarea></label>
+            <button type="submit" class="life-primary-button">Add to OneDock Life</button>
+          </form>
+        </article>
+        <article class="life-panel">
+          <div class="life-panel-heading"><div><h3>Important documents</h3><p id="life-documents-summary">Loading document list…</p></div><input id="life-document-search" type="search" placeholder="Search documents" aria-label="Search documents"><select id="life-document-sort" aria-label="Sort documents"><option value="name">Name</option><option value="expiry">Expiry date</option><option value="recent">Recently updated</option></select><select id="life-document-filter" aria-label="Filter documents by category"><option value="all">All categories</option><option value="personal">Personal</option><option value="property">Property</option><option value="financial">Financial</option><option value="medical">Medical</option><option value="vehicle">Vehicle</option><option value="household">Household</option><option value="legal">Legal</option><option value="education">Education</option><option value="work">Work</option><option value="other">Other</option></select></div>
+          <ul id="life-document-list" class="life-document-list"><li class="life-muted">Loading your Drive documents…</li></ul>
+        </article>
+      </div>
+    </section>
+    <section id="household" class="life-section" hidden aria-hidden="true">
+      <div class="life-section-heading"><div><h2>My Household</h2><p>Keep your household address and the people who live with you together.</p></div><span class="life-private-label">⌑ Private to your account</span></div>\n      <aside class="life-household-privacy" role="note"><strong>Secure family sharing</strong><p>Life Premium lets you share your Life workspace with another registered OneDock account. Choose read-only or edit access, switch between workspaces and revoke access at any time.</p></aside>
+      <section class="life-panel life-sharing-panel" aria-labelledby="life-sharing-title"><div class="life-panel-heading"><div><h3 id="life-sharing-title">Family sharing &amp; permissions</h3><p id="life-workspace-current">You are viewing your own Life workspace.</p></div></div>
+       <label>Open a shared workspace<select id="life-workspace-picker"><option value="">My Life workspace</option></select></label>
+       <form id="life-share-form" class="life-share-form"><label>OneDock account email<input name="email" type="email" maxlength="254" placeholder="family@example.com" required></label><label>Permission<select name="permission"><option value="read">Read only</option><option value="write">Can edit records</option></select></label><button class="life-primary-button" type="submit">Share Life workspace</button></form>
+       <div class="life-sharing-list"><h4>People with access</h4><ul id="life-shared-with-list" class="life-record-list"><li class="life-muted">Loading sharing permissions…</li></ul></div><p id="life-share-status" class="life-status" role="status" aria-live="polite"></p>
+      </section>
+      <form id="life-household-form" class="life-panel life-profile-form"><div class="life-form-grid">
+        <label>Household name<input name="householdName" maxlength="100"></label><label>Telephone<input name="phone" type="tel" maxlength="40"></label>
+        <label class="life-wide">Address line 1<input name="addressLine1" maxlength="160"></label><label class="life-wide">Address line 2<input name="addressLine2" maxlength="160"></label>
+        <label>Town or city<input name="city" maxlength="100"></label><label>Postcode<input name="postcode" maxlength="24"></label><label>Country<input name="country" maxlength="80"></label>
+        <label class="life-wide">Household notes<textarea name="notes" rows="3" maxlength="2000"></textarea></label></div>
+        <div class="life-form-actions"><span id="life-household-status" role="status" aria-live="polite"></span><button class="life-primary-button" type="submit">Save household</button></div>
+      </form>
+      <div class="life-documents-grid life-record-grid">
+        <article class="life-panel"><h3>Add a household member</h3><form id="life-member-form" class="life-document-form">
+          <input type="hidden" name="recordId"><label>Full name<input name="fullName" maxlength="100" required></label><label>Relationship<input name="relationship" maxlength="60"></label><label>Date of birth<input name="dateOfBirth" type="date"></label><label>Telephone<input name="phone" type="tel" maxlength="40"></label><label>Email<input name="email" type="email" maxlength="254"></label><label>Notes<textarea name="notes" rows="2" maxlength="1000"></textarea></label>
+          <div class="life-form-actions"><button type="button" class="life-secondary-button" data-life-reset="#life-member-form">Clear</button><button class="life-primary-button" type="submit">Save member</button></div><p id="life-member-status" class="life-status" role="status" aria-live="polite"></p></form></article>
+        <article class="life-panel"><h3>Household members</h3><ul id="life-member-list" class="life-record-list"><li class="life-muted">Loading…</li></ul></article>
+      </div>
+    </section>
+    <section id="contacts" class="life-section" hidden aria-hidden="true">
+      <div class="life-section-heading"><div><h2>Contacts</h2><p>Family, friends, doctors, emergency contacts and trusted people.</p></div><span class="life-private-label">⌑ Encrypted</span></div>
+      <div class="life-documents-grid life-record-grid">
+        <article class="life-panel"><h3>Add a contact</h3><form id="life-contact-form" class="life-document-form">
+          <input type="hidden" name="recordId"><label>Full name<input name="fullName" maxlength="100" required></label>
+          <label>Contact type<select name="category"><option value="family">Family</option><option value="friend">Friend</option><option value="doctor">Doctor / healthcare</option><option value="emergency">Emergency contact</option><option value="trusted">Trusted person</option><option value="other">Other</option></select></label>
+          <label>Relationship<input name="relationship" maxlength="60"></label><label>Telephone<input name="phone" type="tel" maxlength="40"></label><label>Email<input name="email" type="email" maxlength="254"></label><label>Organisation / practice<input name="organisation" maxlength="120"></label><label>Address<input name="address" maxlength="300"></label><label>Notes<textarea name="notes" rows="2" maxlength="1000"></textarea></label>
+          <div class="life-form-actions"><button type="button" class="life-secondary-button" data-life-reset="#life-contact-form">Clear</button><button class="life-primary-button" type="submit">Save contact</button></div><p id="life-contact-status" class="life-status" role="status" aria-live="polite"></p></form></article>
+        <article class="life-panel"><div class="life-panel-heading"><h3>My contacts</h3><div class="life-contact-filters"><select id="life-contact-group-filter" aria-label="Filter contacts by group"><option value="all">All groups</option><option value="family">Family</option><option value="friends">Friends</option><option value="healthcare">Healthcare</option><option value="work">Work</option><option value="services">Services</option><option value="emergency">Emergency</option><option value="other">Other</option></select><label><input type="checkbox" id="life-contact-favourites-only"> Favourites only</label></div></div><ul id="life-contact-list" class="life-record-list"><li class="life-muted">Loading…</li></ul></article>
+      </div>
+    </section>
+    <section id="emergency" class="life-section" hidden aria-hidden="true">
+      <div class="life-section-heading"><div><h2>Emergency Information</h2><p>Keep essential medical details and instructions accessible when they matter.</p></div><span class="life-private-label">⌑ Encrypted</span></div>
+      <form id="life-emergency-form" class="life-panel life-profile-form"><div class="life-form-grid">
+        <label class="life-wide">Emergency contacts<textarea name="emergencyContacts" rows="3" maxlength="2000" placeholder="Names, relationships and telephone numbers"></textarea></label>
+        <label class="life-wide">Medical conditions<textarea name="medicalConditions" rows="3" maxlength="2000"></textarea></label>
+        <label class="life-wide">Medications<textarea name="medications" rows="3" maxlength="2000"></textarea></label>
+        <label class="life-wide">Allergies<textarea name="allergies" rows="3" maxlength="2000" placeholder="Include medicines, foods and other allergies"></textarea></label>
+        <label>Blood type<input name="bloodType" maxlength="20" placeholder="Optional"></label>
+        <label class="life-wide">Essential instructions<textarea name="essentialInstructions" rows="3" maxlength="3000" placeholder="Important instructions for someone helping in an emergency"></textarea></label>
+      </div><div class="life-form-actions"><span id="life-emergency-status" class="life-status" role="status" aria-live="polite"></span><button class="life-primary-button" type="submit">Save emergency information</button><button type="button" id="life-emergency-print" class="life-secondary-button">Print emergency sheet</button></div></form><article class="life-panel life-emergency-offline"><h3>Optional offline access</h3><p>Keep a copy of these details on this device so you can open them without an internet connection. The local copy is not protected by OneDock server encryption; only enable this on a device you trust and protect with a screen lock.</p><label><input type="checkbox" id="life-emergency-offline-toggle"> Save an offline copy on this device</label><div class="life-form-actions"><button type="button" id="life-emergency-offline-open" class="life-secondary-button">Open offline sheet</button><button type="button" id="life-emergency-offline-delete" class="life-secondary-button">Delete device copy</button></div><p id="life-emergency-offline-status" class="life-status" role="status" aria-live="polite"></p></article>
+      <article class="life-panel life-emergency-documents"><div class="life-panel-heading"><div><h3>Emergency documents</h3><p>Link important documents already stored in your OneDock Drive.</p></div><a href="/drive">Open Drive</a></div>
+        <form id="life-emergency-document-form" class="life-inline-form"><label for="life-emergency-file">Choose a Drive document</label><select id="life-emergency-file" name="fileId" required><option value="">Loading your Drive files…</option></select><button class="life-primary-button" type="submit">Link document</button></form>
+        <ul id="life-emergency-document-list" class="life-record-list"><li class="life-muted">Loading emergency documents…</li></ul><p id="life-emergency-document-status" class="life-status" role="status" aria-live="polite"></p>
+      </article>
+    </section>
+    <section id="bills" class="life-section" hidden aria-hidden="true">
+      <div class="life-section-heading"><div><h2>Bills &amp; Payments</h2><p>Track household bills, payment dates, amounts and what has been paid.</p></div><span class="life-private-label">⌑ Encrypted</span></div>
+      <div class="life-documents-grid life-record-grid">
+        <article class="life-panel"><h3>Add a bill or payment</h3><form id="life-bill-form" class="life-document-form">
+          <input type="hidden" name="recordId"><label>Bill name<input name="billName" maxlength="120" placeholder="e.g. Electricity" required></label>
+          <label>Provider / payee<input name="payee" maxlength="120"></label><div class="life-form-grid">
+            <label>Amount<input name="amount" type="number" min="0" max="999999999" step="0.01" required></label>
+            <label>Currency<select name="currency"><option value="GBP">GBP (£)</option><option value="USD">USD ($)</option><option value="EUR">EUR (€)</option></select></label>
+            <label>Payment date<input name="dueDate" type="date"></label>
+            <label>Frequency<select name="frequency"><option value="monthly">Monthly</option><option value="weekly">Weekly</option><option value="fortnightly">Fortnightly</option><option value="quarterly">Quarterly</option><option value="annually">Annually</option><option value="one-off">One-off</option><option value="variable">Variable</option></select></label>
+            <label>Status<select name="status"><option value="upcoming">Upcoming</option><option value="due">Due</option><option value="paid">Paid</option><option value="overdue">Overdue</option></select></label>
+          </div><label>Payment reference<input name="reference" maxlength="80"></label><label>Notes<textarea name="notes" rows="2" maxlength="1000"></textarea></label>
+          <div class="life-form-actions"><button type="button" class="life-secondary-button" data-life-reset="#life-bill-form">Clear</button><button class="life-primary-button" type="submit">Save bill</button></div><p id="life-bill-status" class="life-status" role="status" aria-live="polite"></p>
+        </form></article>
+        <article class="life-panel"><h3>Household bills</h3><ul id="life-bill-list" class="life-record-list"><li class="life-muted">Loading bills…</li></ul></article>
+      </div>
+    </section>
+    <section id="renewals" class="life-section" hidden aria-hidden="true">
+      <div class="life-section-heading"><div><h2>Renewals</h2><p>Keep track of expiry dates for insurance, driving documents, subscriptions, warranties and more.</p></div><span class="life-private-label">⌑ Encrypted</span></div>
+      <div class="life-documents-grid life-record-grid">
+        <article class="life-panel"><h3>Add a renewal</h3><form id="life-renewal-form" class="life-document-form">
+          <input type="hidden" name="recordId"><label>Renewal name<input name="name" maxlength="120" placeholder="e.g. Car insurance" required></label>
+          <label>Category<select name="category"><option value="insurance">Insurance</option><option value="driving">Driving documents</option><option value="subscription">Subscription</option><option value="warranty">Warranty</option><option value="property">Property</option><option value="other">Other</option></select></label>
+          <label>Provider / organisation<input name="provider" maxlength="120"></label><label>Reference (optional)<input name="reference" maxlength="100"></label>
+          <label>Expiry / renewal date<input name="expiryDate" type="date" required></label><label>Reminder lead time<select name="reminderDays"><option value="0">On the day</option><option value="7">7 days before</option><option value="14">14 days before</option><option value="30" selected>30 days before</option><option value="60">60 days before</option><option value="90">90 days before</option></select></label>
+          <label>Notes<textarea name="notes" rows="2" maxlength="1500"></textarea></label>
+          <div class="life-form-actions"><button type="button" class="life-secondary-button" data-life-reset="#life-renewal-form">Clear</button><button class="life-primary-button" type="submit">Save renewal</button></div><p id="life-renewal-status" class="life-status" role="status" aria-live="polite"></p>
+        </form></article>
+        <article class="life-panel"><h3>Upcoming renewals</h3><ul id="life-renewal-list" class="life-record-list"><li class="life-muted">Loading renewals…</li></ul></article>
+      </div>
+    </section>
+    <section id="important-dates" class="life-section" hidden aria-hidden="true">
+      <div class="life-section-heading"><div><h2>Important Dates</h2><p>Remember birthdays, anniversaries, appointments and personal milestones.</p></div><span class="life-private-label">⌑ Encrypted</span></div>
+      <div class="life-documents-grid life-record-grid">
+        <article class="life-panel"><h3>Add an important date</h3><form id="life-important-date-form" class="life-document-form">
+          <input type="hidden" name="recordId"><label>Title<input name="title" maxlength="120" placeholder="e.g. Mum’s birthday" required></label>
+          <label>Type<select name="type"><option value="birthday">Birthday</option><option value="anniversary">Anniversary</option><option value="appointment">Appointment</option><option value="milestone">Personal milestone</option><option value="other">Other</option></select></label>
+          <label>Date<input name="date" type="date" required></label><label>Repeat<select name="recurrence"><option value="none">Does not repeat</option><option value="yearly">Every year</option><option value="monthly">Every month</option><option value="weekly">Every week</option></select></label>
+          <label>Notes<textarea name="notes" rows="2" maxlength="1500"></textarea></label>
+          <div class="life-form-actions"><button type="button" class="life-secondary-button" data-life-reset="#life-important-date-form">Clear</button><button class="life-primary-button" type="submit">Save important date</button></div><p id="life-important-date-status" class="life-status" role="status" aria-live="polite"></p>
+        </form></article>
+        <article class="life-panel"><h3>My important dates</h3><ul id="life-important-date-list" class="life-record-list"><li class="life-muted">Loading important dates…</li></ul></article>
+      </div>
+    </section>
+    <section id="reminders" class="life-section" hidden aria-hidden="true">
+      <div class="life-section-heading"><div><h2>Reminders</h2><p>A combined view of upcoming bills, renewals, appointments and important dates.</p></div><button id="life-reminders-refresh" type="button" class="life-secondary-button">Refresh reminders</button></div>
+      <article class="life-panel"><p class="life-muted">Upcoming items from your saved Life records.</p><ul id="life-reminder-list" class="life-record-list"><li class="life-muted">Loading reminders…</li></ul><p id="life-reminder-status" class="life-status" role="status" aria-live="polite"></p></article>
+      <article class="life-panel life-notification-settings">
+        <div class="life-panel-heading"><div><h3>Notification preferences</h3><p>Choose how and when OneDock Life contacts you. Security and account emails are not affected.</p></div></div>
+        <form id="life-notification-form" class="life-document-form">
+          <label class="life-notification-toggle"><input type="checkbox" id="life-email-reminders"> Email me a daily reminder digest</label>
+          <label class="life-notification-toggle"><input type="checkbox" id="life-browser-reminders"> Show browser notifications while OneDock is open</label>
+          <div class="life-notification-categories"><strong>Include these reminders</strong>
+            <label><input type="checkbox" id="life-notify-bills" checked> Bills and payments</label>
+            <label><input type="checkbox" id="life-notify-renewals" checked> Renewals and expiry dates</label>
+            <label><input type="checkbox" id="life-notify-tasks" checked> Tasks and deadlines</label>
+            <label><input type="checkbox" id="life-notify-dates" checked> Appointments and important dates</label>
+          </div>
+          <div class="life-form-grid">
+            <label>Notify me in advance<select id="life-reminder-lead"><option value="0">On the day</option><option value="1" selected>1 day before</option><option value="3">3 days before</option><option value="7">7 days before</option><option value="14">14 days before</option><option value="30">30 days before</option></select></label>
+            <label>Quiet hours start<input type="time" id="life-quiet-start" value="22:00"></label>
+            <label>Quiet hours end<input type="time" id="life-quiet-end" value="07:00"></label>
+          </div>
+          <div class="life-form-actions"><span id="life-notification-status" class="life-status" role="status" aria-live="polite">Loading preferences…</span><button type="submit" class="life-primary-button">Save notification preferences</button></div>
+        </form>
+        <p id="life-notification-delivery-status" class="life-muted">Checking notification delivery options… Email reminders require OneDock email delivery to be configured. Browser alerts require permission and OneDock Life to be open.</p>
+      </article>
+    </section>
+    <section id="tasks" class="life-section" hidden aria-hidden="true">
+      <div class="life-section-heading"><div><h2>Tasks &amp; To-do Lists</h2><p>Plan recurring jobs, break work into subtasks and tick off checklists with reminders.</p></div><span class="life-private-label">⌑ Encrypted</span></div>
+      <div class="life-documents-grid life-record-grid">
+        <article class="life-panel"><h3>Add a task</h3><label class="life-task-template-label">Start from a template<select id="life-task-template"><option value="">Choose a task template…</option><option value="home">Home maintenance</option><option value="moving">Moving house</option><option value="appointment">Appointment preparation</option><option value="weekly">Weekly routine</option><option value="admin">Personal admin</option></select></label><form id="life-task-form" class="life-document-form">
+          <input type="hidden" name="recordId"><label>Task<input name="title" maxlength="160" placeholder="e.g. Book boiler service" required></label>
+          <label>Project<input name="project" maxlength="100" placeholder="e.g. Home renovation, Moving, Admin"></label><label>List<select name="list"><option value="personal">Personal</option><option value="household">Household</option></select></label>
+          <label>Assigned to<input name="assignedTo" maxlength="100" placeholder="Optional household member"></label>
+          <label>Deadline<input name="dueDate" type="date"></label>
+          <label>Repeat<select name="recurrence"><option value="none">Does not repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="fortnightly">Fortnightly</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></label>
+          <label>Remind me<select name="reminderDays"><option value="0">On the due date</option><option value="1">1 day before</option><option value="3">3 days before</option><option value="7">1 week before</option><option value="14">2 weeks before</option><option value="30">30 days before</option></select></label>
+          <label>Priority<select name="priority"><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="urgent">Urgent</option></select></label>
+          <label>Status<select name="status"><option value="todo">To do</option><option value="in-progress">In progress</option><option value="done">Completed</option></select></label>
+          <label>Details<textarea name="description" rows="3" maxlength="2000"></textarea></label>
+          <label>Subtasks (one per line)<textarea name="subtasks" rows="3" maxlength="3000" placeholder="Gather documents&#10;Make appointment&#10;Confirm booking"></textarea></label>
+          <label>Checklist (one item per line; use [x] for completed)<textarea name="checklist" rows="3" maxlength="5000" placeholder="[ ] First step&#10;[ ] Second step"></textarea></label>
+          <div class="life-form-actions"><button type="button" class="life-secondary-button" data-life-reset="#life-task-form">Clear</button><button class="life-primary-button" type="submit">Save task</button></div><p id="life-task-status" class="life-status" role="status" aria-live="polite"></p>
+        </form></article>
+        <article class="life-panel"><div class="life-panel-heading"><div><h3>My tasks</h3><p>Drag tasks to reorder them. Use projects and priority to stay organised.</p></div><select id="life-task-filter" aria-label="Filter tasks"><option value="all">All tasks</option><option value="todo">To do</option><option value="in-progress">In progress</option><option value="done">Completed</option></select></div><ul id="life-task-list" class="life-record-list"><li class="life-muted">Loading tasks…</li></ul></article>
+      </div>
+    </section>
+    <section class="life-section life-integrations" id="life-integrations"><div class="life-section-heading"><div><h2>Connected services &amp; reports</h2><p>Connect email, vehicle checks and bank data. Provider credentials can be added later.</p></div><span class="life-private-label">⌑ Encrypted connections</span></div>
+<div class="life-integration-grid">
+<article class="life-panel"><h3>Reminders &amp; reports</h3><p class="life-muted">Choose email reminders and a scheduled Life summary.</p><form id="life-integration-settings" class="life-document-form"><label><input type="checkbox" id="life-email-reminders-legacy"> Email my Life reminders</label><label><input type="checkbox" id="life-email-reports"> Send scheduled reports</label><label>Report frequency<select id="life-report-frequency"><option value="monthly">Monthly</option><option value="weekly">Weekly</option></select></label><label><input type="checkbox" id="life-bank-sync-enabled"> Enable bank transaction sync</label><button class="life-primary-button" type="submit">Save preferences</button></form><p id="life-email-status" class="life-integration-status">Checking email provider…</p></article>
+<article class="life-panel"><h3>Vehicle checks</h3><p class="life-muted">Look up current UK MOT and vehicle-tax information from DVLA.</p><label>Registration<input id="life-dvla-registration" maxlength="12" placeholder="AB12 CDE"></label><div class="life-integration-actions"><button type="button" class="life-primary-button" id="life-dvla-check">Check MOT &amp; tax</button></div><p id="life-dvla-status" class="life-integration-status">Checking DVLA…</p><p id="life-dvla-result" role="status"></p></article>
+<article class="life-panel"><h3>Bank transactions</h3><p class="life-muted">Connect a supported UK bank through TrueLayer and import transactions into your Life finance area.</p><p id="life-truelayer-status" class="life-integration-status">Checking TrueLayer…</p><p id="life-bank-status" class="life-integration-status">Checking connection…</p><div class="life-integration-actions"><button type="button" class="life-primary-button" id="life-bank-connect">Connect a bank</button><button type="button" class="life-secondary-button" id="life-bank-sync">Sync transactions</button></div></article>
+</div><p id="life-integration-status" class="life-status" role="status" aria-live="polite"></p></section>
+
+</main>
+  </div>
+  <div class="life-lockout-backdrop" id="life-lockout" hidden>
+    <section class="life-lockout-modal" role="dialog" aria-modal="true" aria-labelledby="life-lockout-title" aria-describedby="life-lockout-description">
+      <button type="button" class="life-lockout-close" data-life-lock-close aria-label="Close">×</button>
+      <span class="life-lockout-icon" aria-hidden="true">⌑</span><span class="life-premium-pill">LIFE PREMIUM</span>
+      <h2 id="life-lockout-title">Unlock <span data-life-locked-name>Premium features</span></h2>
+      <p id="life-lockout-description">This feature is part of OneDock Life Premium. Upgrade to unlock advanced tools and keep everything organised in one place.</p>
+      <div class="life-lockout-actions"><a class="life-primary-button" href="/memberships">Explore Premium</a><button type="button" class="life-secondary-button" data-life-lock-close>Maybe later</button></div>
+    </section>
+  </div>
+  <footer class="life-footer">OneDock Life · Part of the OneDock ecosystem</footer>
+</div>
+<script src="/life-route.js?v=life-route-csp-fix1" defer></script>
+<script src="/life-integrations.js?v=1" defer></script></body>
+</html>

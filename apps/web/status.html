@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>System Status | OneDock</title>
+<link rel="stylesheet" href="/status.css?v=20261222">
+</head>
+<body>
+<!-- zunko-navigation -->
+<main id="main" class="status-page">
+  <header class="status-heading">
+    <div><p class="status-eyebrow">ONEDOCK HEALTH CENTRE</p><h1>System Status</h1><p>Run a live check of OneDock services and features available to your account.</p></div>
+    <button id="run-checks" class="status-run" type="button">↻ Run all checks</button>
+  </header>
+  <section class="status-overview" aria-live="polite">
+    <div class="status-overview-mark" id="overall-mark">—</div>
+    <div class="status-overview-copy"><strong id="overall-title">Ready to check</strong><p id="overall-detail">Run a check to see the current state of OneDock.</p><small id="last-checked">Not checked yet</small></div>
+    <div class="status-counts"><span><strong id="passed-count">0</strong> Operational</span><span><strong id="attention-count">0</strong> Needs attention</span><span><strong id="restricted-count">0</strong> Restricted</span></div>
+  </section>
+  <section class="status-section" aria-labelledby="status-list-title">
+    <div class="status-section-heading"><div><p class="status-eyebrow">LIVE DIAGNOSTICS</p><h2 id="status-list-title">Feature checks</h2></div><span id="check-progress" role="status">Waiting to start</span></div>
+    <div id="status-list" class="status-list">
+      <p class="status-empty">Select “Run all checks” to test your OneDock workspace.</p>
+    </div>
+  </section>
+  <p class="status-footnote">Checks run from your signed-in browser. A restricted result can mean a feature requires a different plan or permission; it does not necessarily indicate an outage.</p>
+</main>
+<script type="module" src="/status.js?v=20261222"></script>
+</body></html>

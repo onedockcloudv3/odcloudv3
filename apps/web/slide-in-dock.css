@@ -1,0 +1,85 @@
+/* OneDock slide-in navigation dock: replaces the horizontal nav and legacy mini rail. */
+body.zunko-workspace{padding-left:0!important}
+body.zunko-workspace .zunko-site-header{position:relative!important;z-index:2100!important;isolation:isolate}
+body.zunko-workspace .zunko-site-header-inner>.od-top-nav,
+body.zunko-workspace .zunko-site-header-inner>.od-mobile-nav,
+body.zunko-workspace .zunko-site-header-inner>.od-top-utilities,
+body.zunko-workspace .zunko-site-header-inner>.zunko-mobile-menu{display:none!important}
+body.zunko-workspace .zunko-site-header-inner>.zunko-main-menu-toggle{
+  display:inline-flex!important;align-items:center;justify-content:center;gap:9px;
+  min-width:104px;height:44px;padding:0 15px;margin-left:auto;
+  border:1px solid rgba(66,163,255,.65);border-radius:13px;
+  background:linear-gradient(135deg,#147fe8,#4b4be2 58%,#733fe0);
+  color:#fff!important;font:700 14px/1 system-ui,sans-serif;
+  box-shadow:0 8px 24px rgba(27,105,230,.25),inset 0 1px rgba(255,255,255,.2);
+  cursor:pointer;position:relative;z-index:2201;
+}
+body.zunko-workspace .zunko-main-menu-toggle svg{width:19px;height:19px;flex:none}
+body.zunko-workspace .zunko-main-menu-toggle::after{content:"Menu";display:inline}
+body.zunko-workspace .zunko-global-rail{
+  position:fixed!important;inset:0 auto 0 0!important;
+  width:min(360px,88vw)!important;max-width:calc(100vw - 42px)!important;
+  height:100dvh!important;max-height:100dvh!important;
+  box-sizing:border-box!important;overflow-x:hidden!important;overflow-y:auto!important;
+  display:flex!important;flex-direction:column!important;
+  padding:22px 16px max(24px,env(safe-area-inset-bottom))!important;
+  border:1px solid rgba(82,161,255,.35)!important;border-left:0!important;
+  border-radius:0 24px 24px 0!important;
+  background:linear-gradient(155deg,rgba(10,25,51,.985),rgba(5,12,29,.99) 65%,rgba(21,22,61,.99))!important;
+  color:#f5f8ff!important;
+  box-shadow:24px 0 70px rgba(0,0,0,.48),inset -1px 0 rgba(120,180,255,.12),0 0 36px rgba(31,117,255,.16)!important;
+  backdrop-filter:blur(28px) saturate(155%);-webkit-backdrop-filter:blur(28px) saturate(155%);
+  transform:translate3d(-105%,0,0)!important;visibility:hidden!important;
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s!important;
+  z-index:2001!important;
+}
+body.zunko-workspace.zunko-rail-expanded .zunko-global-rail:not([hidden]){
+  transform:translate3d(0,0,0)!important;visibility:visible!important;
+}
+body.zunko-workspace.zunko-rail-expanded::before{
+  content:"";position:fixed;inset:0;z-index:1999;
+  background:rgba(2,7,18,.58);backdrop-filter:blur(3px);pointer-events:none;
+}
+body.zunko-workspace .zunko-global-rail :is(a,summary,button){color:#f3f7ff!important}
+body.zunko-workspace .zunko-global-rail .zunko-nav-link,
+body.zunko-workspace .zunko-global-rail .zunko-rail-group>summary{
+  min-height:46px!important;border-radius:12px!important;padding:10px 12px!important;
+  border:1px solid transparent;transition:background .16s,border-color .16s,transform .16s;
+}
+body.zunko-workspace .zunko-global-rail .zunko-nav-link:hover,
+body.zunko-workspace .zunko-global-rail .zunko-rail-group>summary:hover,
+body.zunko-workspace .zunko-global-rail .zunko-nav-link[aria-current=page]{
+  background:rgba(39,132,255,.19)!important;border-color:rgba(75,159,255,.22)!important;
+  color:#fff!important;transform:translateX(2px);
+}
+body.zunko-workspace .zunko-global-rail .zunko-rail-group[open]>summary{background:rgba(39,132,255,.14)!important}
+body.zunko-workspace .zunko-global-rail .zunko-rail-group nav{padding:5px 0 8px 10px}
+body.zunko-workspace .zunko-global-rail .zunko-rail-storage{
+  margin-top:auto!important;padding:14px!important;border:1px solid rgba(92,157,236,.2)!important;
+  border-radius:16px!important;background:rgba(255,255,255,.045)!important;
+}
+@media(max-width:1040px){
+ body.zunko-workspace{padding-left:0!important}
+ body.zunko-workspace .zunko-global-rail{width:min(360px,88vw)!important}
+ body.zunko-workspace .zunko-site-header-inner>.zunko-main-menu-toggle{display:inline-flex!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body.zunko-workspace .zunko-global-rail,body.zunko-workspace .zunko-main-menu-toggle{transition:none!important}
+}
+
+/* Keep the navigation drawer above the persistent Music player and interactive. */
+body.zunko-workspace .zunko-global-rail{
+  pointer-events:auto!important;
+  z-index:2147483000!important;
+}
+body.zunko-workspace.zunko-rail-expanded .zunko-global-rail:not([hidden]),
+body.zunko-workspace.zunko-rail-expanded .zunko-global-rail:not([hidden]) *{
+  pointer-events:auto!important;
+}
+body.zunko-workspace.zunko-rail-expanded #music-player{
+  pointer-events:none!important;
+}
+body.zunko-workspace.zunko-rail-expanded .zunko-main-menu-toggle{
+  pointer-events:auto!important;
+  z-index:2147483001!important;
+}

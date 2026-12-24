@@ -1,0 +1,44 @@
+{
+  "name": "zunko-music",
+  "version": "0.2.5",
+  "description": "OneDock Music for Windows",
+  "author": "Digital Origin Studios",
+  "private": true,
+  "type": "module",
+  "main": "main.mjs",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.digitaloriginstudios.zunko.music",
+    "productName": "OneDock Music",
+    "files": [
+      "main.mjs",
+      "music-preload.cjs",
+      "local.html",
+      "local.css",
+      "local.js",
+      "local-preload.cjs",
+      "onedock-light.svg",
+      "onedock-dark.svg"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "artifactName": "OneDock-Music-${version}-${arch}-Setup.${ext}"
+  }
+}

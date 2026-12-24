@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="The latest OneDock news, product announcements and feature updates.">
+<title>OneDock News | Your World. Stored.</title><link rel="icon" href="/onedock-icon.svg">
+<style>
+.news-page{width:min(1120px,calc(100% - 40px));margin:44px auto 76px;color:var(--z-text,#172334)}
+.news-hero{padding:clamp(32px,6vw,64px);border:1px solid var(--z-border,#d8e1ed);border-radius:22px;background:linear-gradient(135deg,#102b50,#155bb0);color:#fff}
+.news-eyebrow{margin:0 0 12px;color:#b9d8ff;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.news-hero h1{margin:0 0 14px;font-size:clamp(34px,5vw,52px);line-height:1.08;letter-spacing:-.03em}
+.news-hero p{max-width:720px;margin:0;color:#e2edff;font-size:clamp(16px,2vw,19px);line-height:1.65}
+.news-section{margin-top:28px;padding:clamp(22px,4vw,36px);border:1px solid var(--z-border,#d8e1ed);border-radius:18px;background:var(--z-surface,#fff)}
+.news-section h2{margin:0 0 10px;font-size:clamp(22px,3vw,28px)}
+.news-section>p{margin:0;color:var(--z-muted,#526174);line-height:1.7}
+.news-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px}
+.news-card{padding:22px;border:1px solid var(--z-border,#d8e1ed);border-radius:16px;background:var(--z-surface,#fff);box-shadow:0 8px 24px #102b500d}
+.news-card-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;color:var(--z-muted,#526174);font-size:12px}
+.news-tag{padding:6px 9px;border-radius:999px;background:#e8f2ff;color:#155bb0;font-weight:750}
+.news-card h3{margin:0 0 10px;font-size:21px;line-height:1.25}
+.news-card p{margin:0;color:var(--z-muted,#526174);line-height:1.65}
+.news-card .news-card-body{margin-top:12px;padding-top:12px;border-top:1px solid var(--z-border,#e3eaf2);font-size:14px}
+.news-empty{grid-column:1/-1;padding:26px;text-align:center;color:var(--z-muted,#526174)}
+.news-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.news-links a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 17px;border-radius:10px;background:#155bb0;color:#fff;text-decoration:none;font-weight:650}
+.news-links a.secondary{border:1px solid var(--z-border,#b8c7d9);background:transparent;color:inherit}
+@media(max-width:850px){.news-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.news-page{width:calc(100% - 28px);margin:26px auto 54px}.news-hero{border-radius:17px}.news-grid{grid-template-columns:1fr}}
+</style></head>
+<body><!-- zunko-navigation -->
+<main class="news-page">
+<section class="news-hero"><p class="news-eyebrow">OneDock Newsroom</p><h1>Latest News &amp; Feature Updates</h1><p>Product announcements, new applications and the latest developments from across OneDock. See what’s coming next and follow our journey as we build your connected digital world.</p></section>
+<section class="news-section" aria-labelledby="news-latest-heading"><h2 id="news-latest-heading">The latest from OneDock</h2><p>Explore announcements and upcoming releases from the OneDock ecosystem.</p><div class="news-grid" data-news-list aria-live="polite"><p class="news-empty">Loading the latest OneDock news…</p></div>
+<div class="news-links"><a href="/features">Explore OneDock features</a><a class="secondary" href="/roadmap">View the roadmap</a></div></section></main>
+<script src="/news.js" defer></script></body></html>

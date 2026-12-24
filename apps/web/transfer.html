@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OneDock Transfer</title>
+  <link rel="icon" href="/onedock-icon.svg">
+  <link rel="stylesheet" href="/brand.css">
+  <link rel="stylesheet" href="/transfer.css?v=transfercontrast80">
+  <link rel="stylesheet" href="/upload-modal.css">
+  <script type="module" src="/transfer.js?v=transfercontrast79"></script>
+</head>
+<body>
+  <!-- zunko-navigation -->
+  <main class="transfer">
+    <header class="transfer-heading">
+      <span class="transfer-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></svg></span>
+      <div><h1>OneDock Transfer</h1><p>Share securely. Set an expiry, protect your link and stay in control.</p></div>
+    </header>
+    <p id="transfer-session" role="status">Connecting to OneDock…</p>
+    <div id="transfer-workspace" hidden>
+      <section class="transfer-panel" aria-labelledby="transfer-allowance-heading">
+        <h2 id="transfer-allowance-heading">Monthly transfer allowance</h2>
+        <p><strong id="transfer-allowance-used">Loading usage…</strong> · <span id="transfer-allowance-limit"></span></p>
+        <progress id="transfer-allowance-meter" max="1" value="0" aria-label="Monthly transfer usage"></progress>
+        <p class="transfer-muted">Uploads and downloads share this allowance. It resets monthly; cloud storage is separate.</p>
+      </section>
+      <div class="transfer-grid">
+        <section class="transfer-panel" aria-labelledby="source-heading">
+          <h2 id="source-heading"><span class="step-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/></svg></span>Choose a file</h2>
+          <button type="button" id="upload-transfer-file" class="transfer-upload-cta" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5"/></svg><span><strong>Upload file</strong><small>Save to My Drive, then send</small></span></button>
+          <p class="transfer-source-label">Or choose an existing file</p>
+          <div class="transfer-sources" role="group" aria-label="File source">
+            <button type="button" data-source="drive" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/></svg><span>Drive</span></button>
+            <button type="button" data-source="photos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>Photos</span></button>
+            <button type="button" data-source="music" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="16" rx="3" ry="2"/></svg><span>Music</span></button>
+          </div>
+          <form id="source-search" role="search">
+            <input id="source-query" aria-label="Search files by name" maxlength="200" type="search" placeholder="Search by filename">
+            <button type="submit"><svg class="transfer-action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 21l-6-6 M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0"/></svg> Search</button>
+          </form>
+          <div id="local-source" hidden>
+            <label for="local-file"><svg class="transfer-action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5"/></svg> Choose another file from this device</label>
+            <input id="local-file" type="file"><button type="button" id="retry-local-upload" hidden>Retry upload to My Drive</button>
+            <p class="transfer-muted">Up to 1 GB, within your Drive storage allowance. Local uploads are saved to My Drive.</p>
+          </div>
+          <p id="source-status" role="status"></p>
+          <ul id="source-files" aria-label="Available files"></ul>
+          <nav id="source-pages" class="transfer-actions" aria-label="File pages" hidden>
+            <button id="source-previous" type="button"><svg class="transfer-action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg> Previous</button><span id="source-page"></span><button id="source-next" type="button"><svg class="transfer-action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg> Next</button>
+          </nav>
+        </section>
+        <section class="transfer-panel" aria-labelledby="options-heading">
+          <h2 id="options-heading"><span class="step-icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></svg></span>Send the file</h2>
+          <p id="selected-file" class="transfer-picked">Choose a file to continue.</p>
+          <form id="transfer-form">
+            <label for="expiry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Link expires after</label>
+            <select id="expiry"><option value="1">1 hour</option><option value="24" selected>1 day</option><option value="72">3 days</option><option value="168">7 days</option><option value="720">30 days</option></select>
+            <label for="recipient"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>Recipient email (optional)</label>
+            <input id="recipient" type="email" maxlength="254" placeholder="name@example.com">
+            <label for="link-password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Link password (optional)</label>
+            <input id="link-password" type="password" minlength="8" maxlength="128" autocomplete="new-password">
+            <label for="download-limit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download limit (optional)</label>
+            <input id="download-limit" type="number" min="1" max="100000" placeholder="Unlimited">
+            <button id="create-transfer" type="submit" class="transfer-primary" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></svg> Create transfer</button>
+          </form>
+          <p id="creation-status" role="status"></p>
+          <section id="transfer-result" hidden aria-label="Transfer link">
+            <label for="result-url"><svg class="transfer-action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2m3 6a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg> Transfer link</label>
+            <div class="transfer-actions"><input id="result-url" readonly><button id="copy-result" type="button"><svg class="transfer-action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8h13v13H8z M16 8V3H3v13h5"/></svg> Copy link</button></div>
+            <p id="result-expiry" class="transfer-muted"></p>
+          </section>
+        </section>
+      </div>
+      <section class="transfer-panel transfers" aria-labelledby="active-heading">
+        <h2 id="active-heading"><span class="step-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2m3 6a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg></span>Active transfers</h2>
+        <p id="transfers-status" role="status"></p>
+        <ul id="active-transfers"></ul>
+        <nav id="transfer-pages" class="transfer-actions" aria-label="Transfer pages" hidden>
+          <button id="transfer-previous" type="button"><svg class="transfer-action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg> Previous</button><span id="transfer-page"></span><button id="transfer-next" type="button"><svg class="transfer-action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg> Next</button>
+        </nav>
+      </section>
+    </div>
+    <dialog id="transfer-uploader" class="upload-modal" aria-labelledby="transfer-upload-title">
+      <div class="upload-progress-heading"><h2 id="transfer-upload-title">Uploading to Drive</h2><button id="minimise-transfer-upload" type="button">Minimise</button><button id="abort-transfer-upload" type="button" data-zunko-close="true" class="zunko-dialog-close" aria-label="Cancel upload" title="Cancel upload"><svg class="transfer-action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <p id="transfer-upload-name" class="upload-filename"></p>
+      <div class="upload-current"><progress id="transfer-upload-meter" aria-label="File upload progress" max="100"></progress><p id="transfer-upload-status" class="upload-stage" role="status"></p></div>
+    </dialog>
+  </main>
+</body>
+</html>

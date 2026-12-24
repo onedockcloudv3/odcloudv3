@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS music_admin_jobs(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), kind text NOT NULL, state text NOT NULL DEFAULT 'queued', cursor_id uuid, scanned integer NOT NULL DEFAULT 0, issues integer NOT NULL DEFAULT 0, error text, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS music_admin_diagnostics(file_id uuid PRIMARY KEY REFERENCES files(id) ON DELETE CASCADE, version_id uuid, status text NOT NULL, detail text NOT NULL, checked_at timestamptz NOT NULL DEFAULT now());

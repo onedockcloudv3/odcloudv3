@@ -1,0 +1,82 @@
+name: OneDock Apps for Windows
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'apps/music-desktop/**'
+      - 'apps/desktop/**'
+      - 'apps/office-desktop/**'
+      - 'apps/windows-installer/**'
+      - '.github/workflows/windows-suite.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build Music installer
+        working-directory: apps/music-desktop
+        shell: pwsh
+        run: |
+          npm install --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run dist:win
+      - name: Build Sync installer
+        working-directory: apps/desktop
+        shell: pwsh
+        run: |
+          npm install --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run dist:win
+      - name: Build Office installer
+        working-directory: apps/office-desktop
+        shell: pwsh
+        run: |
+          npm install --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run dist:win
+      - name: Build the app selector
+        shell: pwsh
+        run: |
+          choco install nsis --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $nsis = Join-Path ${env:ProgramFiles(x86)} 'NSIS\makensis.exe'
+          $music = @(Get-ChildItem apps/music-desktop/dist/OneDock-Music-*-x64-Setup.exe)
+          $sync = @(Get-ChildItem apps/desktop/dist/OneDock-Sync-*-x64-Setup.exe)
+          $office = @(Get-ChildItem apps/office-desktop/dist/OneDock-Office-*-x64-Setup.exe)
+          if ($music.Count -ne 1 -or $sync.Count -ne 1 -or $office.Count -ne 1) { throw 'Expected one x64 installer for each app.' }
+          Push-Location apps/windows-installer
+          try {
+            & $nsis "/DMUSIC_SETUP=$($music[0].FullName)" "/DSYNC_SETUP=$($sync[0].FullName)" "/DOFFICE_SETUP=$($office[0].FullName)" ZunkoApps.nsi
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally { Pop-Location }
+          $output = New-Item -ItemType Directory -Path windows-test-build
+          Copy-Item @($music[0].FullName, $sync[0].FullName, $office[0].FullName, 'apps/windows-installer/OneDock-Apps-x64-Setup.exe') $output.FullName
+      - name: Verify unattended installation
+        shell: pwsh
+        run: |
+          $setup = Resolve-Path windows-test-build/OneDock-Apps-x64-Setup.exe
+          $process = Start-Process -FilePath $setup.Path -ArgumentList '/S' -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Suite installer exited with code $($process.ExitCode)." }
+          foreach ($name in @('OneDock Music.exe', 'OneDock Sync.exe', 'OneDock Office Suite.exe')) {
+            if (-not (Get-ChildItem "$env:LOCALAPPDATA\Programs" -Filter $name -Recurse -File)) {
+              throw "Installed executable missing: $name"
+            }
+          }
+          Get-ChildItem windows-test-build/*.exe | Sort-Object Name | ForEach-Object {
+            "$((Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLowerInvariant())  $($_.Name)"
+          } | Set-Content -Encoding ascii windows-test-build/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: onedock-apps-windows-x64-unsigned
+          path: windows-test-build/
+          if-no-files-found: error

@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OneDock Admin</title>
+<link rel="icon" href="/onedock-icon.svg">
+<link rel="stylesheet" href="/brand.css">
+<link rel="stylesheet" href="/admin.css?v=ad-rail2">
+<script type="module" src="/admin.js?v=ad90"></script>
+<script type="module" src="/news-admin.js?v=1"></script>
+</head>
+<body>
+
+<main class="admin">
+  <h1>OneDock Admin</h1>
+  <a href="/home">← Back to OneDock</a>
+  <p id="access-status" role="status">Checking administrator access…</p>
+  <section id="admin-login" class="admin-login" aria-labelledby="admin-login-title">
+    <h2 id="admin-login-title">Sign in to OneDock Admin</h2>
+    <p>Use your OneDock account credentials. Administrator access is checked after sign-in.</p>
+    <form id="admin-login-form">
+      <label for="admin-login-email">Email address</label>
+      <input id="admin-login-email" name="identifier" type="email" autocomplete="username" required maxlength="254">
+      <label for="admin-login-password">Password</label>
+      <input id="admin-login-password" name="password" type="password" autocomplete="current-password" required>
+      <button id="admin-login-submit" type="submit">Sign in</button>
+      <p id="admin-login-message" role="status" aria-live="polite"></p>
+    </form>
+    <p><a href="/account?mode=forgot&amp;next=%2Fadmin">Forgot password?</a></p>
+  </section>
+  <div id="console" hidden>
+    <nav class="admin-nav" aria-label="Admin sections">
+      <button type="button" data-view="overview" aria-pressed="true">Overview</button>
+      <button type="button" data-view="flow" aria-pressed="false">Flow</button>
+      <button type="button" data-view="accounts" aria-pressed="false">Accounts</button>
+      <button type="button" data-view="homepage" aria-pressed="false">Homepage</button>
+      <button type="button" data-view="dashboard" aria-pressed="false">Dashboard</button>
+      <button type="button" data-view="branding" aria-pressed="false">Branding</button>
+      <button type="button" data-view="matrix" aria-pressed="false">Features</button><button type="button" data-view="subscriptions" aria-pressed="false">Subscriptions</button><button type="button" data-view="deletions" aria-pressed="false">Deletion requests</button><button type="button" data-view="navigation" aria-pressed="false">Navigation</button><button type="button" data-view="ad-rail" aria-pressed="false">Advertising</button><button type="button" data-view="services" aria-pressed="false">Applications</button>
+      <button type="button" data-view="convert" aria-pressed="false">Convert</button><button type="button" data-view="music" aria-pressed="false">Music</button><button type="button" data-view="infrastructure" aria-pressed="false">Infrastructure</button><button type="button" data-view="storage-admin" aria-pressed="false">Storage administration</button><button type="button" data-view="media-admin" aria-pressed="false">Media administration</button><button type="button" data-view="audit" aria-pressed="false">Audit log</button>
+      <button type="button" data-view="announcements" aria-pressed="false">Announcements</button>
+      <button type="button" data-view="news" aria-pressed="false" hidden>News</button>
+      <button type="button" data-view="analytics" aria-pressed="false">Analytics</button>
+      <button type="button" data-view="permissions" aria-pressed="false">Permissions</button>
+      <button type="button" data-view="history" aria-pressed="false">Change history</button>
+      <select id="admin-more" aria-label="More admin sections"><option value="">More</option></select>
+    </nav>
+    <button id="admin-refresh" type="button">Refresh</button><p id="notice" role="status" aria-live="polite"></p>
+    <section class="operations" id="announcements" hidden></section>
+    <section class="operations" id="news-management" hidden aria-labelledby="news-management-title">
+      <h2 id="news-management-title">News management</h2>
+      <p>Create and publish public news articles, edit existing posts or remove articles from the newsroom.</p>
+      <button type="button" id="news-new">New article</button>
+      <form id="news-article-form" class="admin-card">
+        <input type="hidden" name="id">
+        <label>Article title<input name="title" maxlength="140" required></label>
+        <label>Short summary<textarea name="summary" maxlength="320" rows="2" required></textarea></label>
+        <label>Article content<textarea name="body" maxlength="12000" rows="7" required></textarea></label>
+        <label>Publication status<select name="status"><option value="draft">Draft</option><option value="published">Published</option></select></label>
+        <button type="submit">Save article</button>
+        <button type="reset">Clear form</button>
+      </form>
+      <p id="news-admin-status" role="status" aria-live="polite"></p>
+      <h3>Existing articles</h3><ul id="news-admin-list" class="admin-list"></ul>
+    </section>
+    <section class="operations" id="analytics" hidden></section>
+    <section class="operations" id="permissions" hidden></section>
+    <section class="operations" id="history" hidden></section>
+    <section id="overview" aria-labelledby="overview-title">
+      <h2 id="overview-title">Overview</h2><p id="service-summary" role="status"></p>
+      <dl id="stats" class="admin-grid"></dl>
+      <div id="review" class="review"></div>
+      <div class="admin-card">
+        <h3>Recent admin changes</h3>
+        <ul class="admin-list" id="recent-events"></ul>
+        <button type="button" id="open-audit">View audit log</button>
+      </div>
+      <button type="button" class="flow-shortcut">
+        <svg width="38" height="38" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 14v4m6-10v16M16 4v24M22 10v12M28 14v4"/></svg>
+        <span><strong>Upload to Flow</strong><small>Publish songs and albums</small></span><span aria-hidden="true">→</span>
+      </button>
+    </section>
+    <section id="flow" aria-labelledby="flow-title" hidden>
+      <h2 id="flow-title">Flow uploads</h2>
+      <form id="flow-form">
+        <fieldset disabled>
+          <legend>New release</legend>
+          <div class="flow-pickers">
+            <button type="button" id="pick-tracks">Choose songs</button>
+            <button type="button" id="pick-album">Album folder</button>
+          </div>
+          <input id="flow-files" type="file" multiple hidden accept=".mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac">
+          <input id="flow-folder" type="file" multiple webkitdirectory hidden>
+          <small id="flow-hint">Choose one or more songs, or a folder for a full album.</small>
+          <p>Leave fields blank for automatic tagging. Enter a value to apply it to every selected song.</p>
+          <div class="flow-fields">
+            <label>Artist<input name="artist" maxlength="200" placeholder="Detect from each song"></label>
+            <label>Album<input name="album" maxlength="200" placeholder="Detect from tags or folder"></label>
+            <label>Genre<input name="genre" maxlength="200" placeholder="Detect from tags"></label>
+            <label>Album artist<input name="albumArtist" maxlength="200" placeholder="Optional shared artist"></label>
+          </div>
+          <ul id="flow-queue" class="admin-list" aria-label="Selected songs" hidden></ul>
+          <p>Files use your Drive storage. Publish only music you can share with all signed-in Flow listeners.</p>
+          <button type="submit" id="flow-publish" disabled>Publish to Flow</button>
+        </fieldset>
+        <progress id="flow-progress" aria-label="Upload progress" hidden></progress>
+        <p id="flow-status" role="status"></p>
+      </form>
+      <h3>Published on Flow <span id="flow-count"></span></h3>
+      <input type="search" id="flow-filter" placeholder="Search title, artist, album or genre" aria-label="Search published music">
+      <button type="button" id="flow-repair">Fix missing details</button>
+      <p id="repair-result" role="status"></p>
+      <ul id="flow-library" class="admin-list"></ul>
+    </section>
+    <section id="accounts" aria-labelledby="account-title" hidden>
+      <h2 id="account-title">Accounts</h2>
+      <form id="search" class="controls">
+        <label for="query">Email, username or name</label>
+        <input id="query" type="search" maxlength="254" autocomplete="off">
+        <button type="submit">Search</button>
+      </form>
+      <div class="controls"><label>Status <select id="account-status"><option value="all">All</option><option value="active">Active</option><option value="suspended">Suspended</option><option value="unverified">Unverified</option></select></label><label>Sort by <select id="account-sort"><option value="email">Email</option><option value="newest">Newest first</option><option value="storage">Most storage used</option></select></label><div id="bulk-users"></div></div><div class="controls"><p id="account-count" role="status"></p><button type="button" id="account-load-all">Load all matching accounts</button></div><ul id="account-list" class="admin-list"></ul>
+      <nav class="controls" aria-label="Account pages" id="account-pages" hidden>
+        <button id="account-prev" type="button">Previous</button><span id="account-page"></span><button id="account-next" type="button">Next</button>
+      </nav>
+      <section id="account-detail" class="admin-card" hidden aria-labelledby="detail-heading">
+        <h3 id="detail-heading" tabindex="-1">Account details</h3>
+        <div id="account-controls"></div>
+      </section>
+    </section>
+    <section id="homepage" hidden></section>
+    <section id="dashboard" hidden></section>
+    <section id="branding" hidden></section>
+    <section id="matrix" hidden>
+      <h2>Features</h2>
+      <p>Set monthly allowances for metered features. Default uses the site policy. Site-wide blocks take priority, followed by individual settings and then plan rules. Overlapping bundles use the most generous explicit rule.</p>
+      <div class="controls">
+        <label>Application <select id="matrix-app"></select></label>
+        <input type="search" id="matrix-query" placeholder="Find a feature" aria-label="Find a feature">
+        <button id="matrix-save" disabled>Save changes</button>
+        <small id="matrix-status" role="status"></small>
+      </div>
+      <div id="matrix-grid" tabindex="0" aria-label="Scrollable features and tiers"></div>
+    </section>
+    <section id="ad-rail" hidden>
+      <h2>Advertising management</h2>
+      <p>Control the advert shown in the desktop side rail across OneDock. Configure its placement, audience, appearance and creative below. The side rail appears on screens 1024 px and wider; it is hidden on phones and tablets.</p>
+      <p><strong>Publishing workflow:</strong> choose placement and audience, upload an image, check the preview, then publish. The advert is not shown until you enable it and publish your changes.</p>
+      <div class="admin-card">
+        <form id="ad-form" novalidate>
+          <fieldset class="ad-pages"><legend>1. Where should the advert appear?</legend><p>Choose all eligible pages or select individual pages.</p><div class="controls" id="ad-pages">
+            <label><input type="checkbox" value="all"> All eligible pages</label>
+            <label><input type="checkbox" value="home"> Home</label><label><input type="checkbox" value="drive"> Drive</label>
+            <label><input type="checkbox" value="music"> Music</label><label><input type="checkbox" value="photos"> Photos</label>
+            <label><input type="checkbox" value="videos"> Videos</label><label><input type="checkbox" value="radio"> Radio</label>
+            <label><input type="checkbox" value="office"> Office</label><label><input type="checkbox" value="life"> Life</label>
+            <label><input type="checkbox" value="family"> Family</label><label><input type="checkbox" value="business"> Business</label>
+            <label><input type="checkbox" value="vault"> Vault</label><label><input type="checkbox" value="transfer"> Transfer</label>
+          </div></fieldset>
+          <fieldset class="ad-settings"><legend>2. Who should see it?</legend><div class="controls">
+            <label><input type="checkbox" id="ad-enabled"> Enable advertising space</label>
+            <label>Who sees it <select id="ad-audience"><option value="all">Everyone</option><option value="signed-out">Signed-out visitors only</option><option value="signed-in">Signed-in members only</option></select></label>
+            <label>Width <select id="ad-width"><option value="160">Slim · 160 px</option><option value="200">Standard · 200 px</option><option value="300">Wide · 300 px</option></select></label>
+          </div></fieldset>
+          <fieldset class="ad-creative"><legend>3. Advert content and destination</legend><p>Set the label, destination link and accessible image description.</p><div class="controls">
+            <label>Label above the ad <input id="ad-label" maxlength="24" value="Advertisement"></label>
+            <label>Link (https:// or a /path) <input id="ad-link" maxlength="400" placeholder="https://example.com/offer" size="38"></label>
+            <label>Image description <input id="ad-alt" maxlength="120" placeholder="Describe the ad for screen readers" size="38"></label>
+          </div></fieldset>
+          <fieldset class="ad-upload"><legend>4. Advertising image</legend><p>PNG, JPEG, WebP or GIF · maximum 2 MiB. The preview appears here before you publish.</p><div class="controls">
+            <label>Choose advert image <input type="file" id="ad-file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+            <button type="button" id="ad-remove">Remove image</button>
+          </div>
+          <div id="ad-preview" aria-live="polite"><small>No image uploaded yet.</small></div>
+          </fieldset>
+          <fieldset class="ad-publish"><legend>5. Review and publish</legend><p>Save your image and settings. Changes go live on the next page load for matching visitors.</p><div class="controls">
+            <button type="submit" id="ad-save" disabled>Save and publish advertising</button>
+            <small id="ad-status" role="status"></small>
+          </div></fieldset>
+        </form>
+      </div>
+    </section>
+    <section id="navigation" hidden>
+      <h2>Frontend navigation</h2>
+      <p>Drag the grip or use the arrows to reorder links within each group. Hiding a link leaves direct access unchanged. Home and account controls stay available.</p>
+      <div class="admin-card">
+        <div class="controls">
+          <label>Menu preview <select id="menu-preview-mode"><option value="desktop">Desktop</option><option value="mobile">Mobile</option></select></label>
+          <small>All tiers shown. Disabled applications are hidden on the site.</small>
+        </div>
+        <div id="menu-preview"></div>
+      </div>
+      <div class="controls" id="menu-tools">
+        <button id="menu-save" disabled>Publish menu</button>
+        <button id="menu-add">Add link</button>
+        <button id="menu-reset">Restore defaults</button>
+        <small id="menu-status" role="status"></small>
+      </div>
+      <form class="controls" id="group-form">
+        <input aria-label="New group name" placeholder="New group name" id="group-name" maxlength="24" required>
+        <button>Add group</button>
+        <small>Choose the group under Edit link. Only groups with links are saved.</small>
+      </form>
+      <ul id="menu-editor" class="admin-list"></ul>
+    </section>
+    <section id="services" aria-labelledby="services-title" hidden>
+      <h2 id="services-title">Applications and features</h2>
+      <p>Maintenance shows a public notice. Disabled applications disappear from the shared menu and reject requests. Drive also provides file access for Photos, Music and Videos.</p>
+      <div class="controls">
+        <input type="search" id="app-query" placeholder="Find an application" aria-label="Find an application">
+        <select id="app-filter" aria-label="Filter by status"><option value="">All states</option><option value="enabled">Enabled</option><option value="maintenance">Maintenance</option><option value="disabled">Disabled</option></select>
+        <small id="app-summary" role="status"></small>
+      </div>
+      <ul id="service-list" class="admin-list"></ul>
+    </section>
+    <section id="subscriptions" hidden><h2>Subscription management</h2><div id="subscription-content"></div></section><section id="deletions" hidden><h2>Account deletion review</h2><p>Requests are recorded for review; no data is permanently deleted here.</p><ul id="deletion-list" class="admin-list"></ul></section><section id="convert" hidden><h2>Convert administration</h2><p>Reported browser conversions this UTC month. Anonymous use is not tracked; these figures are estimates, not billable usage.</p><dl id="convert-stats" class="admin-grid"></dl><h3>Service controls</h3><ul id="convert-flags" class="admin-list"></ul><p>Conversion files are processed locally. Drive saves use normal storage quotas. Existing offline browser sessions cannot be remotely stopped.</p></section><section id="media-admin" hidden><h2>Media administration</h2><p>Photos library health, processing controls, repair diagnostics and thumbnail maintenance.</p><dl id="media-stats" class="admin-grid"></dl><h3>Individual feature controls</h3><ul id="media-features" class="admin-list"></ul><h3>Processing jobs</h3><div id="media-actions" class="controls"></div><ul id="media-jobs" class="admin-list"></ul><h3>Photo formats</h3><ul id="media-formats" class="admin-list"></ul><h3>Broken media and thumbnail diagnostics</h3><ul id="media-issues" class="admin-list"></ul><h3>Historical processing statistics</h3><ul id="media-history" class="admin-list"></ul></section><section id="music" hidden><h2>Music administration</h2><button type="button" class="open-flow">Upload to Flow</button><dl id="music-stats" class="admin-grid"></dl><h3>Music feature controls</h3><ul id="music-flags" class="admin-list"></ul><h3>Background processing and repair</h3><div id="music-actions" class="controls"></div><ul id="music-jobs" class="admin-list"></ul><h3>Audio diagnostics</h3><ul id="music-issues" class="admin-list"></ul></section><section id="audit" aria-labelledby="audit-title" hidden>
+      <h2 id="audit-title">Audit log</h2>
+      <form id="audit-search" class="controls">
+        <label for="audit-query">Action, administrator or account email</label>
+        <input type="search" id="audit-query" maxlength="254">
+        <button>Search</button><button type="button" id="audit-clear">Clear</button>
+      </form>
+      <ul id="audit-list" class="admin-list"></ul>
+      <nav class="controls" aria-label="Audit pages" id="audit-pages" hidden>
+        <button id="audit-prev" type="button">Previous</button><span id="audit-page"></span><button id="audit-next" type="button">Next</button>
+      </nav>
+    </section>
+
+    <section id="infrastructure" aria-labelledby="infrastructure-title" hidden>
+      <div class="infra-heading">
+        <div><h2 id="infrastructure-title">Infrastructure</h2><p>Monitor platform health and manage the services that support OneDock.</p></div>
+        <button type="button" id="infra-refresh">Refresh infrastructure</button>
+      </div>
+      <h3>Platform overview</h3>
+      <p class="infra-help">A quick snapshot of database capacity, activity and platform services.</p>
+      <dl id="infra-stats" class="admin-grid infra-summary"></dl>
+      <section class="infra-panel" aria-labelledby="infra-controls-title">
+        <div class="infra-panel-heading"><div><h3 id="infra-controls-title">Infrastructure controls</h3><p>Manage which infrastructure capabilities are available and the membership tier required.</p></div><span id="infra-toggle-count" class="infra-count"></span></div>
+        <div class="controls infra-filter"><label>Find a control<input type="search" id="infra-toggle-search" placeholder="Search infrastructure controls"></label><label>Show<select id="infra-toggle-filter"><option value="all">All controls</option><option value="enabled">Enabled only</option><option value="disabled">Disabled only</option></select></label></div>
+        <div id="infra-toggles" class="infra-toggle-grid"></div>
+      </section>
+      <section class="infra-panel" aria-labelledby="infra-worker-title">
+        <div class="infra-panel-heading"><div><h3 id="infra-worker-title">Background processing</h3><p>Control music processing and review recent job activity.</p></div><span id="infra-worker-status" class="infra-status"></span></div>
+        <div id="infra-worker"></div>
+        <ul id="infra-jobs" class="admin-list"></ul>
+      </section>
+      <section class="infra-panel" aria-labelledby="infra-integrity-title">
+        <div class="infra-panel-heading"><div><h3 id="infra-integrity-title">Storage integrity</h3><p>Check for missing file versions and storage objects that are no longer referenced.</p></div><button type="button" id="infra-scan">Run integrity scan</button></div>
+        <p id="infra-scan-result" role="status" aria-live="polite"></p>
+        <ul id="infra-findings" class="admin-list"></ul>
+      </section>
+      <details class="infra-details">
+        <summary>Database diagnostics</summary>
+        <p class="infra-help">Technical table activity statistics. These are monitoring figures, not a list of errors.</p>
+        <ul id="infra-tables" class="admin-list"></ul>
+      </details>
+      <details class="infra-details">
+        <summary>Integrations and enterprise services</summary>
+        <p id="infra-advanced" role="status"></p>
+      </details>
+    </section>
+    <section id="storage-admin" aria-labelledby="storage-admin-title" hidden>
+      <h2 id="storage-admin-title">Storage administration</h2>
+      <p>Manage storage provider readiness and review capacity, usage and quota reconciliation. Provider credentials are read only from server-side environment variables and are never displayed here.</p>
+      <h3>Storage provider configuration</h3>
+      <p>Configure either or both S3-compatible providers in the API service environment. This panel reports configuration completeness; it does not change the live storage routing or move existing objects.</p>
+      <div id="storage-provider-config" class="admin-grid"></div>
+      <p id="storage-provider-note" role="status" aria-live="polite"></p>
+      <dl id="storage-admin-stats" class="admin-grid"></dl>
+      <h3>Storage by provider</h3>
+      <ul id="storage-providers" class="admin-list"></ul>
+      <h3>Largest storage users</h3>
+      <ul id="storage-largest" class="admin-list"></ul>
+      <p id="storage-quota-drift" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+</main>
+</body>
+</html>
