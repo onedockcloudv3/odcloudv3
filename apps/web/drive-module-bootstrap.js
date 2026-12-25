@@ -8,5 +8,5 @@
       message.textContent = "Drive could not start: " + detail;
     }
   };
-  import("/drive.js?v=music-library-first-page-20261221-4").catch(report);
+  import("/drive.js?v=music-rebuild-20261225-1").catch(report);
 })();
