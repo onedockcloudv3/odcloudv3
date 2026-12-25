@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Book an appointment | OneDock</title>
+<link rel="icon" href="/onedock-icon.svg">
+<link rel="stylesheet" href="/brand.css">
+<link rel="stylesheet" href="/booking.css?v=1">
+<script src="/book.js?v=1" type="module"></script>
+</head>
+<body>
+<!-- zunko-navigation -->
+<main class="booking-page">
+<section class="booking-hero">
+<p class="booking-eyebrow">BOOKING</p>
+<h1 id="book-title">Book an appointment</h1>
+<p id="book-intro">Choose a service, a person and a time.</p>
+</section>
+<p id="book-status" role="status"></p>
+<form id="book-form" class="booking-panel" hidden>
+<label>Service<select id="book-service" required></select></label>
+<label>Staff<select id="book-staff" required></select></label>
+<label>Date<input id="book-date" type="date" required></label>
+<label>Time<select id="book-slot" required></select></label>
+<label>Your name<input id="book-name" maxlength="80" required></label>
+<label>Email<input id="book-email" type="email" required></label>
+<button type="submit">Confirm booking</button>
+</form>
+<section id="book-done" class="booking-panel" hidden>
+<h2>Booked</h2>
+<p id="book-result"></p>
+</section>
+</main>
+</body>
+</html>

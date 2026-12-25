@@ -6,7 +6,7 @@ const builtins = [
   ["/drive","Drive"], ["/office","Office Suite"], ["/sign","Sign"], ["/sync","Backup & Sync"],
   ["/photos","Photos"], ["/connect","Connect"], ["/drive?view=music","Music"], ["/drive?view=videos","Videos"], ["/dj","DJ Studio"], ["/life","Life"],
   ["/tools","Tools"], ["/convert","Convert"], ["/transfer","Transfer"],
-  ["/radio","Radio"], ["/vault","Vault"], ["/addons","Add-ons"], ["/install","Install OneDock"], ["/status","System Status"], ["/business","Business"], ["/family","Family"]
+  ["/radio","Radio"], ["/vault","Vault"], ["/addons","Add-ons"], ["/install","Install OneDock"], ["/status","System Status"], ["/business","Business"], ["/booking","Booking"], ["/family","Family"]
 ];
 export const defaultNavigation = builtins.map(([href,label],index)=>({
   href,label,group:index<10?"Applications":"More",desktop:true,mobile:true,icon:label,badge:label==="Sign"?"Add-on":"",tier:"all"

@@ -16,6 +16,7 @@ import {pageServices,serviceBlock,serviceFlags} from "./admin.ts";
 import {createAccounts,requestSessionHash} from "./accounts.ts";
 import {handleChaseRequest} from "./chase.ts";
 import {handleSignRequest} from "./sign.ts";
+import {handleBookingRequest} from "./booking.ts";
 import {handleLifeRequest} from "./life.ts";
 import {handleSecureConnect} from "./secure-communications.ts";
 import {handleMeetingRequest} from "./meeting-rooms.ts";
@@ -181,10 +182,10 @@ export function createOneDockServer(options?: AccountOptions) {
   const vault = webFile("vault.html");
   const themeScript = webFile("theme.js");
   const homeStyle = webFile("home.css");
-  const pages = accounts && new Map([["/offers", webFile("offers.html")], ["/memberships", webFile("memberships.html")], ["/premium", webFile("premium.html")], ["/business", webFile("business.html")], ["/client-portal",webFile("client-portal.html")], ["/sync", webFile("account.html")], ["/account", webFile("account.html")], ["/storage", webFile("account.html")], ["/addons", webFile("addons.html")], ...["home","pets","estate","motor","finance","travel","heritage","kitchen","sign","vault-shield"].map(slug=>["/addons/"+slug,webFile("addons.html")] as [string,string]), ["/storage/checkout", webFile("account.html")], ["/admin", webFile("admin.html")], ["/drive", webFile("drive.html")], ["/install", webFile("download.html").replace("<!-- signed-office-download -->", officeDownloadLink())]]);
+  const pages = accounts && new Map([["/offers", webFile("offers.html")], ["/memberships", webFile("memberships.html")], ["/premium", webFile("premium.html")], ["/business", webFile("business.html")], ["/booking", webFile("booking.html")], ["/client-portal",webFile("client-portal.html")], ["/sync", webFile("account.html")], ["/account", webFile("account.html")], ["/storage", webFile("account.html")], ["/addons", webFile("addons.html")], ...["home","pets","estate","motor","finance","travel","heritage","kitchen","sign","vault-shield"].map(slug=>["/addons/"+slug,webFile("addons.html")] as [string,string]), ["/storage/checkout", webFile("account.html")], ["/admin", webFile("admin.html")], ["/drive", webFile("drive.html")], ["/install", webFile("download.html").replace("<!-- signed-office-download -->", officeDownloadLink())]]);
   const driveStyle = accounts && webFile("drive.css");
   const themeOverrideStyle = webFile("zunko-theme-overrides.css");
-  const scripts = accounts && new Map([["/business.js", webFile("business.js")], ["/client-portal.js",webFile("client-portal.js")], ["/account.js", webFile("account.js")], ["/admin.js", webFile("admin.js")], ["/admin-operations.js",webFile("admin-operations.js")], ["/presentation-editor.js",webFile("presentation-editor.js")], ["/drive.js", webFile("drive.js")], ["/drive-module-bootstrap.js", webFile("drive-module-bootstrap.js")], ["/drive-route-init.js", webFile("drive-route-init.js")], ["/download.js", webFile("download.js")], ["/contact.js", webFile("contact.js")]]);
+  const scripts = accounts && new Map([["/business.js", webFile("business.js")], ["/booking.js", webFile("booking.js")], ["/book.js", webFile("book.js")], ["/client-portal.js",webFile("client-portal.js")], ["/account.js", webFile("account.js")], ["/admin.js", webFile("admin.js")], ["/admin-operations.js",webFile("admin-operations.js")], ["/presentation-editor.js",webFile("presentation-editor.js")], ["/drive.js", webFile("drive.js")], ["/drive-module-bootstrap.js", webFile("drive-module-bootstrap.js")], ["/drive-route-init.js", webFile("drive-route-init.js")], ["/download.js", webFile("download.js")], ["/contact.js", webFile("contact.js")]]);
 
 if (pages && scripts) {
   pages.set("/home",webFile("dashboard.html"));
@@ -398,6 +399,7 @@ scripts.set("/sign.js",webFile("sign.js"));
     ["/news-admin.js", "text/javascript; charset=utf-8"],
     ["/addons.css", "text/css; charset=utf-8"],
     ["/business.css", "text/css; charset=utf-8"],
+    ["/booking.css", "text/css; charset=utf-8"],
     ["/backup.css", "text/css; charset=utf-8"],
     ["/transfer.css", "text/css; charset=utf-8"],
     ["/upload-modal.css", "text/css; charset=utf-8"],
@@ -659,6 +661,11 @@ scripts.set("/sign.js",webFile("sign.js"));
       void handleLifeRequest(req,res,pathname,{pool:options.pool,origin:options.origin,key:options.key});
       return;
     }
+    if (pathname.startsWith("/api/booking")) {
+      if(!options?.pool){res.statusCode=503;res.end(JSON.stringify({error:"OneDock Booking is unavailable."}));return;}
+      void handleBookingRequest(req,res,pathname,{pool:options.pool,origin:options.origin});
+      return;
+    }
     if (pathname.startsWith("/api/sign/")) {
       if(!options?.pool){res.statusCode=503;res.end(JSON.stringify({error:"OneDock Sign is unavailable."}));return;}
       void handleSignRequest(req,res,pathname,{pool:options.pool,storage:options.storage,origin:options.origin,auditKey:options.key,sendSignInvitation:options.sendSignInvitation});
@@ -675,7 +682,7 @@ scripts.set("/sign.js",webFile("sign.js"));
       void accounts(req, res, pathname);
       return;
     }
-    const page = pathname === "/tools" ? webFile("tools.html") : pathname === "/convert" ? webFile("convert.html") : pathname === "/terms" ? webFile("terms.html") : pathname === "/help" ? webFile("help.html") : pathname === "/contact" ? webFile("contact.html") : pathname === "/about" ? webFile("about.html") : pathname === "/news" ? webFile("news.html") : pathname === "/privacy" ? webFile("privacy.html") : pathname === "/refunds" ? webFile("refunds.html") : pathname === "/vault" ? vault : pages && pages.get(pathname);
+    const page = pathname === "/book" || pathname.startsWith("/book/") ? webFile("book.html") : pathname === "/tools" ? webFile("tools.html") : pathname === "/convert" ? webFile("convert.html") : pathname === "/terms" ? webFile("terms.html") : pathname === "/help" ? webFile("help.html") : pathname === "/contact" ? webFile("contact.html") : pathname === "/about" ? webFile("about.html") : pathname === "/news" ? webFile("news.html") : pathname === "/privacy" ? webFile("privacy.html") : pathname === "/refunds" ? webFile("refunds.html") : pathname === "/vault" ? vault : pages && pages.get(pathname);
     const imageSlot=/^\/site-image\/(logo|favicon|hero)$/.exec(pathname);
     if(req.method==="GET"&&options&&imageSlot){
       try{
