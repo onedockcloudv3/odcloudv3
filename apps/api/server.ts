@@ -397,6 +397,7 @@ scripts.set("/sign.js",webFile("sign.js"));
     ["/help.js", "text/javascript; charset=utf-8"],
     ["/news-admin.js", "text/javascript; charset=utf-8"],
     ["/addons.css", "text/css; charset=utf-8"],
+    ["/business.css", "text/css; charset=utf-8"],
     ["/backup.css", "text/css; charset=utf-8"],
     ["/transfer.css", "text/css; charset=utf-8"],
     ["/upload-modal.css", "text/css; charset=utf-8"],
