@@ -2,6 +2,7 @@ export async function runUploadBatch(entries, upload, onChange) {
   let uploaded = 0;
   let failed = 0;
   let removed = 0;
+  let skipped = 0;
   const pending = entries.values();
 
   async function transfer() {
@@ -17,16 +18,23 @@ export async function runUploadBatch(entries, upload, onChange) {
       const started = performance.now();
       onChange(entry, uploaded, failed);
       try {
-        await upload(entry.file, entry.id, entry.destination, (loaded, total) => {
+        const outcome = await upload(entry.file, entry.id, entry.destination, (loaded, total) => {
           entry.loaded = loaded;
           entry.total = total;
           entry.speed = loaded / Math.max(0.1, (performance.now() - started) / 1000);
           onChange(entry, uploaded, failed);
         }, entry.controller.signal);
-        entry.status = "uploaded";
-        entry.file = null;
-        entry.error = "";
-        uploaded++;
+        if (outcome?.skipped) {
+          entry.status = "skipped";
+          entry.file = null;
+          entry.error = outcome.reason || "Skipped: this song is already in My Music or Flow.";
+          skipped++;
+        } else {
+          entry.status = "uploaded";
+          entry.file = null;
+          entry.error = "";
+          uploaded++;
+        }
       } catch (error) {
         if(entry.cancelAllRequested){entry.status="removed";entry.controller=null;removed++;onChange(entry,uploaded,failed);continue;}
         entry.status = entry.pauseRequested ? "paused" : "failed";
@@ -83,7 +91,7 @@ export function bindUploadQueue({form, dropzone, upload, refresh, getDestination
   const close = document.querySelector("#upload-close");
   const cancelAll=document.querySelector("#upload-cancel-all");
   cancelAll.addEventListener("click",()=>{
-    const entries=[...items.keys()].filter(entry=>entry.status!=="uploaded"&&entry.status!=="removed");
+    const entries=[...items.keys()].filter(entry=>entry.status!=="uploaded"&&entry.status!=="removed"&&entry.status!=="skipped");
     if(!entries.length||!window.confirm("Cancel all unfinished uploads? Completed files will remain in Drive."))return;
     for(const entry of entries){entry.cancelAllRequested=true;if(entry.status==="uploading"){entry.controller?.abort();}else{entry.status="removed";remove(entry);}}
     result.textContent=busy?"Cancelling unfinished uploads…":"All pending uploads cancelled.";
@@ -131,7 +139,7 @@ export function bindUploadQueue({form, dropzone, upload, refresh, getDestination
     retryAll.hidden=busy||![...items.keys()].some(e=>["paused","failed"].includes(e.status));pauseAll.hidden=!busy;
     close.textContent = busy ? (panel.classList.contains("upload-minimised") ? "Expand" : "Minimise") : "Close";
     removePending.hidden = staged === 0;
-    cancelAll.hidden = ![...items.keys()].some(entry=>entry.status!=="uploaded"&&entry.status!=="removed"&&!entry.cancelAllRequested);
+    cancelAll.hidden = ![...items.keys()].some(entry=>entry.status!=="uploaded"&&entry.status!=="removed"&&entry.status!=="skipped"&&!entry.cancelAllRequested);
     start.hidden = busy || staged === 0;
     start.disabled = busy || staged === 0;
 
@@ -201,6 +209,7 @@ export function bindUploadQueue({form, dropzone, upload, refresh, getDestination
         queued: "Ready for " + destinationName,
         uploading: entry.total && entry.loaded >= entry.total ? "Processing on server…" : `${entry.total ? Math.min(100, Math.floor(entry.loaded / entry.total * 100)) : 0}% · ${(entry.speed / 1048576).toFixed(2)} MB/s`,
         uploaded: "Uploaded",
+        skipped: entry.error || "Skipped: this song is already in My Music or Flow.",
         failed: entry.error,
         paused: "Paused — resume to retry transfer",
         removed: "Cancelled",
@@ -212,7 +221,7 @@ export function bindUploadQueue({form, dropzone, upload, refresh, getDestination
       pause.hidden = entry.status !== "uploading";
       retry.textContent = entry.status === "paused" ? "Resume" : "Retry";
       retry.hidden = entry.status !== "failed" && entry.status !== "paused";
-      dismiss.hidden = entry.status === "uploading" || entry.status === "uploaded";
+      dismiss.hidden = entry.status === "uploading" || entry.status === "uploaded" || entry.status === "skipped";
     };
     entry.render();
     list.append(row);
@@ -241,14 +250,16 @@ export function bindUploadQueue({form, dropzone, upload, refresh, getDestination
       const {uploaded, failed, removed} = await runUploadBatch(entries, upload, (entry, done) => {
         entry.render();
         if (entry.status === "failed" || entry.status === "paused") void persist(entry);
-        if (entry.status === "uploaded" || entry.status === "removed") void persist(entry,true);
+        if (entry.status === "uploaded" || entry.status === "removed" || entry.status === "skipped") void persist(entry,true);
         updateBatch(done);
       });
       for (const entry of entries) if ((entry.status === "uploaded" || entry.status==="removed") && items.has(entry)) remove(entry);
-      title.textContent = failed || removed ? "Upload finished" : "Upload complete";
-      result.textContent = [failed ? `${failed} interrupted or failed.` : "", removed ? `${removed} cancelled or removed.` : ""].filter(Boolean).join(" ");
+      const skipped = entries.filter(entry => entry.status === "skipped").length;
+      title.textContent = failed || removed || skipped ? "Upload finished" : "Upload complete";
+      const skippedNotes = entries.filter(entry => entry.status === "skipped").map(entry => entry.error).filter(Boolean);
+      result.textContent = [failed ? `${failed} interrupted or failed.` : "", removed ? `${removed} cancelled or removed.` : "", skipped ? `${skipped} skipped as duplicate${skipped === 1 ? "" : "s"}.` : "", ...skippedNotes].filter(Boolean).join(" ");
       completed = true;
-      if (uploaded) {
+      if (uploaded && !skipped) {
         showSuccess(uploaded);
         // The upload dialog is modal: its backdrop blocks clicks on the refreshed
         // Drive list. Close it as soon as transfer completion is confirmed, before

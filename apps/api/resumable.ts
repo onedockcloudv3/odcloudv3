@@ -4,6 +4,7 @@ import type {PoolClient} from "pg";
 import type {IncomingMessage} from "node:http";
 import type {Part} from "../../packages/storage/index.ts";
 import {checkUploadQuota, saveFile, maxUploadBytes, type FileStorage} from "./drive-files.ts";
+import {skipDuplicateSongUpload, hashBytes, isAudioFileName} from "./song-duplicates.ts";
 import {DriveError, folderId, findFolder} from "./drive.ts";
 export const partBytes = 8 * 1024 * 1024;
 type Session = {id:string;name:string;folder_id:string|null;bytes:string;fingerprint:string;object_key:string;multipart_id:string;parts:(Part & {sha256?:string})[]};
@@ -58,13 +59,38 @@ export async function resumable(db:PoolClient, storage:FileStorage, owner:string
   if(session.parts.some(part=>!part.sha256 || !/^[a-f0-9]{64}$/.test(part.sha256)))throw new DriveError(409,"Older upload checkpoint cannot be verified. Cancel and restart upload.");
   const verified=createHash("sha256").update(Buffer.concat(session.parts.map(part=>Buffer.from(part.sha256!,"hex")))).digest("hex");
   if(verified!==session.fingerprint)throw new DriveError(409,"File integrity verification failed. Cancel and restart upload.");
-  const result=await saveFile(db,storage,owner,{id,name:session.name,parent:session.folder_id,size},{key:session.object_key,fingerprint:session.fingerprint},{});
+  let contentSha256:string|undefined;
+  let audioBytes:Uint8Array|undefined;
+  let completedEarly=false;
+  if(isAudioFileName(session.name) && storage.download){
+    try{
+      await storage.complete(session.object_key,session.multipart_id,session.parts);
+      completedEarly=true;
+    }catch(error){
+      if(!storage.size || await storage.size(session.object_key).catch(()=>-1)!==size)throw error;
+      completedEarly=true;
+    }
+    try{
+      audioBytes=await storage.download(session.object_key);
+      contentSha256=hashBytes(audioBytes);
+    }catch{audioBytes=undefined;}
+  }
+  const duplicate=await skipDuplicateSongUpload(db,owner,{id,name:session.name,size},{contentSha256,bytes:audioBytes});
+  if(duplicate){
+    if(completedEarly)await storage.remove(session.object_key).catch(()=>{});
+    else await storage.abort(session.object_key,session.multipart_id).catch(()=>{});
+    await db.query("DELETE FROM drive_upload_sessions WHERE owner_id=$1 AND id=$2",[owner,id]);
+    return duplicate;
+  }
+  const result=await saveFile(db,storage,owner,{id,name:session.name,parent:session.folder_id,size},{key:session.object_key,fingerprint:session.fingerprint,contentSha256},{});
   if(result.created){
     await enforceConfiguredAccess(db,owner,"drive.upload");
     if(size>0)await enforceConfiguredAccess(db,owner,"transfer.bytes",size);
-    try{await storage.complete(session.object_key,session.multipart_id,session.parts);}
-    catch(error){
-      if(!storage.size || await storage.size(session.object_key).catch(()=>-1)!==size)throw error;
+    if(!completedEarly){
+      try{await storage.complete(session.object_key,session.multipart_id,session.parts);}
+      catch(error){
+        if(!storage.size || await storage.size(session.object_key).catch(()=>-1)!==size)throw error;
+      }
     }
     if(storage.size && await storage.size(session.object_key)!==size)throw new DriveError(409,"Completed object size mismatch.");
   }else{

@@ -429,7 +429,7 @@ function downloadLastRecording(){
  say("Mix downloaded as "+lastRecording.name);
 }
 $("save-mix-file").addEventListener("click",downloadLastRecording);
-$("save-mix-drive").addEventListener("click",async()=>{if(!lastRecording){say("Record and stop a mix first.");return}const button=$("save-mix-drive");button.disabled=true;button.textContent="Saving to Drive…";try{await uploadResumable(lastRecording,crypto.randomUUID(),null,(loaded,total)=>{button.textContent="Saving "+Math.floor(loaded/Math.max(1,total)*100)+"%";});say("Mix saved to the root of OneDock Drive: "+lastRecording.name);button.textContent="✓ Saved to Drive";}catch(error){say("Could not save mix to Drive: "+error.message);button.textContent="Save to Drive";}finally{button.disabled=false;}});
+$("save-mix-drive").addEventListener("click",async()=>{if(!lastRecording){say("Record and stop a mix first.");return}const button=$("save-mix-drive");button.disabled=true;button.textContent="Saving to Drive…";try{const saved=await uploadResumable(lastRecording,crypto.randomUUID(),null,(loaded,total)=>{button.textContent="Saving "+Math.floor(loaded/Math.max(1,total)*100)+"%";});if(saved?.skipped){say(saved.reason||"Skipped: this song is already in My Music or Flow.");button.textContent="Save to Drive";return;}say("Mix saved to the root of OneDock Drive: "+lastRecording.name);button.textContent="✓ Saved to Drive";}catch(error){say("Could not save mix to Drive: "+error.message);button.textContent="Save to Drive";}finally{button.disabled=false;}});
 $("record-mix").addEventListener("click",()=>{
  ensureAudio();
  const button=$("record-mix");

@@ -143,6 +143,10 @@ async function uploadLocal(item) {
         "Content-Type": "application/octet-stream",
         "X-Zunko-File-Name": encodeURIComponent(file.name),
       }, {progress, signal, saving: () => progress(1, 1)});
+    if (result.skipped) {
+      if (result.file?.id) return result.file.id;
+      throw Error(result.reason || "Skipped: this song is already in Flow or My Music.");
+    }
     if (!result.file?.id) throw Error("Drive did not confirm the file was saved.");
     return result.file.id;
   } finally {

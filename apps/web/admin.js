@@ -594,17 +594,20 @@ flowForm.onsubmit = async event=>{
       try {
         item.genre=flowForm.elements.genre.value.trim();
         item.albumArtist=flowForm.elements.albumArtist.value.trim();
-        await publishTrack(item,flowForm.elements.artist.value.trim(),flowForm.elements.album.value.trim(),
+        const published=await publishTrack(item,flowForm.elements.artist.value.trim(),flowForm.elements.album.value.trim(),
           (loaded,size)=>{progress.value=index+loaded/size;});
+        if(published?.skipped){item.error=published.reason||"Skipped: this song is already in Flow or My Music.";item.skipped=true;}
       } catch(error) {
         item.error = (item.saved?"Saved in Drive. ":"")+error.message;
         failures.push(item);
       }
       progress.value = index+1;
     }
+    const skippedItems = queue.filter(item=>item.skipped);
     queue = failures;
     renderQueue();
-    flowStatus.textContent = "Published "+(total-failures.length)+" of "+total+" songs."+
+    flowStatus.textContent = "Published "+(total-failures.length-skippedItems.length)+" of "+total+" songs."+
+      (skippedItems.length?" "+skippedItems.length+" skipped: "+skippedItems.map(item=>item.file.name+" — "+item.error).join(" · "):"")+
       (failures.length?" Retry the remaining songs.":"");
     if (!failures.length) flowForm.reset();
     await refreshFlow();
