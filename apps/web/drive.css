@@ -1804,3 +1804,13 @@ body:has(.drive-life-page #drive-browser) #drive-nav[data-file-drop]{
 .player-art,.music-cover{display:grid;place-items:center;width:52px;height:52px;border-radius:10px;overflow:hidden;background:#17345f;color:#9fd0ff}
 .player-art img,.music-cover img{width:100%;height:100%;object-fit:cover}
 .music-queue-panel input[type=search]{width:100%;margin:8px 0;padding:8px 10px;border:1px solid #294a70;border-radius:8px;background:#0b1b35;color:#f4f8ff}
+
+.music-top-list{display:grid;gap:6px}
+.music-top-row{display:grid;grid-template-columns:28px minmax(0,1fr);gap:2px 10px;align-items:center;text-align:left;padding:8px 10px;border:1px solid var(--z-border,#294a70);border-radius:10px;background:var(--z-surface,#10243f);color:var(--z-text,#f4f8ff)}
+.music-top-rank{grid-row:1 / span 2;font-weight:800;color:#9fd0ff}
+.music-top-row small{color:var(--z-muted,#9fb4cd)}
+.player-lyrics-panel{margin-top:8px;padding:12px 14px;border-top:1px solid #294a70;max-height:180px;overflow:auto}
+.player-lyrics-panel h3{margin:0 0 6px;font-size:.95rem}
+.player-lyrics-panel p{margin:0;white-space:pre-wrap;color:#c5d7ed}
+.player-lyrics,.player-share{width:auto!important;padding:0 8px!important;font-size:.75rem}
+

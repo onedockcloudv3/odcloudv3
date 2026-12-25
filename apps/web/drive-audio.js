@@ -132,6 +132,15 @@ export function musicPlayer({focusFallback}) {
   const playerSvg = (path, fill = "none") => `<svg viewBox="0 0 24 24" width="18" height="18" fill="${fill}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
   close.innerHTML=playerSvg("M18 6 6 18M6 6l12 12");close.setAttribute("aria-label","Close music player");close.title="Close music player";
   const favourite=document.createElement("button");favourite.type="button";favourite.className="player-favourite";favourite.hidden=true;favourite.title="Add to Favourites";favourite.setAttribute("aria-label","Add to Favourites");favourite.setAttribute("aria-pressed","false");mute.before(favourite);
+  const lyricsButton=document.createElement("button");lyricsButton.type="button";lyricsButton.className="player-lyrics";lyricsButton.title="Lyrics and notes";lyricsButton.setAttribute("aria-label","Lyrics and notes");lyricsButton.textContent="Lyrics";
+  const shareButton=document.createElement("button");shareButton.type="button";shareButton.className="player-share";shareButton.title="Copy track link";shareButton.setAttribute("aria-label","Copy track link");shareButton.textContent="Share";
+  const lyricsPanel=document.createElement("section");lyricsPanel.className="player-lyrics-panel";lyricsPanel.hidden=true;lyricsPanel.setAttribute("aria-label","Lyrics and notes");
+  mute.before(lyricsButton,shareButton);panel.append(lyricsPanel);
+  function trackNote(){const m=current?.audio_metadata||{};return [m.lyrics,m.unsynced_lyrics,m.comment,current?.comment].find(v=>typeof v==="string"&&v.trim())||"";}
+  function paintLyrics(){const note=trackNote();lyricsPanel.replaceChildren();const h=document.createElement("h3");h.textContent=note?"Lyrics and notes":"No lyrics for this track";const p=document.createElement("p");p.textContent=note||"This track has no embedded lyrics or notes.";lyricsPanel.append(h,p);lyricsButton.setAttribute("aria-pressed",String(!lyricsPanel.hidden));}
+  lyricsButton.onclick=()=>{lyricsPanel.hidden=!lyricsPanel.hidden;paintLyrics();};
+  shareButton.onclick=async()=>{if(!current)return;const artist=current.artist||current.audio_metadata?.artist||"OneDock";const text=`Now playing on OneDock: ${artist} — ${current.name}`;try{await navigator.clipboard.writeText(text+"\n"+location.href);status.textContent="Track link copied.";}catch{status.textContent=text;}};
+
   let favouriteBusy=false;
   
   
@@ -252,7 +261,7 @@ function updateArtwork(track){artwork.hidden=true;artwork.removeAttribute("src")
   let current;
   const queueStorageKey = "onedock.music.queue.v1";
   function saveQueue(){try{localStorage.setItem(queueStorageKey,JSON.stringify({version:1,items:queue.slice(0,500).map(({id,name,source,artist,artwork_url})=>({id,name,source,artist,artwork_url})),currentId:current?.id||null,shuffleOn,repeatMode,volume:requestedVolume,normaliseOn,playing:Boolean(current)&&!audio.paused}));}catch{}}
-  function restoreQueue(){try{const saved=JSON.parse(localStorage.getItem(queueStorageKey)||"null");if(saved?.version!==1||!Array.isArray(saved.items))return;queue=saved.items.filter(t=>typeof t?.id==="string"&&typeof t?.name==="string").slice(0,500);originalQueue=[...queue];shuffleOn=Boolean(saved.shuffleOn);repeatMode=[0,1,2].includes(saved.repeatMode)?saved.repeatMode:0;requestedVolume=Number.isFinite(saved.volume)?Math.max(0,Math.min(1,saved.volume)):.35;normaliseOn=Boolean(saved.normaliseOn);const track=queue.find(t=>t.id===saved.currentId);if(track){current=track;name.textContent=track.name;name.title=track.name;updateArtwork(track);paintFloatingMetadata(track);drawWave(0);publishSession();audio.src=track.source==="flow-upload"?"/api/account/drive/flow-listen?id="+encodeURIComponent(track.id.slice(5)):track.source==="audius"?audiusStream(track.id.slice(7)):"/api/account/drive/listen?"+new URLSearchParams({id:track.id});audio.pause();restored=false;updateVisibility();updateActions();status.textContent="";if(saved.playing)void audio.play().catch(()=>{status.textContent="Press Play to resume.";});}}catch{}}
+  function restoreQueue(){try{const saved=JSON.parse(localStorage.getItem(queueStorageKey)||"null");if(saved?.version!==1||!Array.isArray(saved.items))return;queue=saved.items.filter(t=>typeof t?.id==="string"&&typeof t?.name==="string").slice(0,500);originalQueue=[...queue];shuffleOn=Boolean(saved.shuffleOn);repeatMode=[0,1,2].includes(saved.repeatMode)?saved.repeatMode:0;requestedVolume=Number.isFinite(saved.volume)?Math.max(0,Math.min(1,saved.volume)):.35;normaliseOn=Boolean(saved.normaliseOn);const track=queue.find(t=>t.id===saved.currentId);if(track){current=track;name.textContent=track.name;name.title=track.name;updateArtwork(track);paintFloatingMetadata(track);drawWave(0);publishSession();paintLyrics();audio.src=track.source==="flow-upload"?"/api/account/drive/flow-listen?id="+encodeURIComponent(track.id.slice(5)):track.source==="audius"?audiusStream(track.id.slice(7)):"/api/account/drive/listen?"+new URLSearchParams({id:track.id});audio.pause();restored=false;updateVisibility();updateActions();status.textContent="";if(saved.playing)void audio.play().catch(()=>{status.textContent="Press Play to resume.";});}}catch{}}
   let attempt = 0;
   let restored = false;
   let lastSaved = -1;
@@ -357,7 +366,7 @@ function updateArtwork(track){artwork.hidden=true;artwork.removeAttribute("src")
     const request = ++attempt;
     if (!current && !audio.hasAttribute("src")) {requestedVolume=0.35;audio.muted=false;}
     current = track;
-    updateArtwork(track);paintFloatingMetadata(track);drawWave(0);publishSession();
+    updateArtwork(track);paintFloatingMetadata(track);drawWave(0);publishSession();paintLyrics();
     applyNormalisation();
     const opening = !audio.hasAttribute("src");
     updateVisibility();
