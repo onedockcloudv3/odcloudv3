@@ -1138,7 +1138,7 @@ export function createAccounts({pool, origin, key, sendLink, storage, sendWelcom
           activeUploads--;
         }
       }
-      const bodyLimit = ["drive/import-playlist","drive/preview-playlist-import","drive/playlist-backup-restore"].includes(action) ? 262144 : action === "drive/music-batch" ? 262144 : action === "office/save" || action === "office/create" ? 524288 : action === "backup/recovery-restore" ? 65536 : 8192;
+      const bodyLimit = ["drive/import-playlist","drive/import-spotify-playlist","drive/preview-playlist-import","drive/playlist-backup-restore"].includes(action) ? 262144 : action === "drive/music-batch" ? 262144 : action === "office/save" || action === "office/create" ? 524288 : action === "backup/recovery-restore" ? 65536 : 8192;
       const body = await readBody(req, bodyLimit);
 
       if(action==="drive/music-batch"){if(req.method!=="POST"||req.headers.origin!==origin)fail(403,"Same-origin request required.");const user=await sessionUser(pool,sessionHash);await requireService(pool,["music","musicMetadata"]);await rateLimit("music-batch",user.id,30,900);if(body.kind!=="tags"&&body.kind!=="rename")fail(400,"Invalid music operation.");const kind=body.kind as "tags"|"rename";return respond(await transaction(async db=>{await db.query("SELECT id FROM users WHERE id=$1 FOR UPDATE",[user.id]);await sessionUser(db,sessionHash);return musicBatch(db,user.id,kind,body.items);}));}

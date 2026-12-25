@@ -8,5 +8,5 @@
       message.textContent = "Drive could not start: " + detail;
     }
   };
-  import("/drive.js?v=music-home-services-1").catch(report);
+  import("/drive.js?v=spotify-import-1").catch(report);
 })();
