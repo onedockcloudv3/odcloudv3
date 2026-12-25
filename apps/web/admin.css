@@ -316,3 +316,8 @@ body:has(.admin #flow:not([hidden])) > .global-upload-launcher {display:none!imp
 #ad-rail .ad-publish{background:color-mix(in srgb,var(--z-accent,#2563eb) 7%,transparent)}
 #ad-rail #ad-save{min-height:42px;font-weight:750}
 @media(max-width:600px){#ad-rail fieldset{padding:12px;margin:12px 0}#ad-rail .ad-settings .controls,#ad-rail .ad-creative .controls{grid-template-columns:1fr}}
+
+#flow-results {margin-top:12px}
+#flow-results h3 {font-size:15px;margin:0 0 6px}
+#flow-results-list {max-height:40vh;overflow:auto}
+#flow-results-list small {color:var(--z-text, inherit);font-weight:600}

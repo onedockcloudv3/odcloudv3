@@ -1,6 +1,6 @@
 import {operations} from "./admin-operations.js?v=ops77";
 import {renderEditor} from "./presentation-editor.js?v=site6";
-import {flowAudioFiles,flowRequest,publishTrack} from "./flow-upload.js";
+import {flowRequest,publishTrack,classifyFlowSelection,flowDisplayName,flowSkipReason,flowFailureReason,flowNotUploadedSummary} from "./flow-upload.js";
 const $ = id => document.getElementById(id);
 const notice = $("notice");
 let grant={owner:false,views:[]};
@@ -418,6 +418,18 @@ for (const shortcut of document.querySelectorAll(".flow-shortcut,.open-flow")) {
 const flowForm = $("flow-form"), controls = flowForm.querySelector("fieldset");
 const flowStatus = $("flow-status"), publish = $("flow-publish"), progress = $("flow-progress");
 let queue = [], catalogue = [], uploading = false, canPublish = false, flowRevision = 0;
+let excluded = [], skippedResults = [], removedResults = [], selectionTotal = 0, publishedCount = 0;
+
+function notUploadedItems() {
+  return [...excluded, ...skippedResults, ...removedResults, ...queue.filter(item=>item.failure).map(item=>({name:flowDisplayName(item.file), category:item.failure.category, reason:item.failure.reason}))];
+}
+
+function renderNotUploaded() {
+  const box = $("flow-results"), list = $("flow-results-list");
+  const items = notUploadedItems();
+  box.hidden = !items.length;
+  list.replaceChildren(...items.map(item=>line(item.name, item.reason || "Not uploaded")));
+}
 
 function renderQueue() {
   const list = $("flow-queue");
@@ -425,13 +437,15 @@ function renderQueue() {
   list.replaceChildren(...queue.map(item=>{
     const remove = button("Remove",()=>{
       queue = queue.filter(entry=>entry!==item);
+      removedResults.push({name:flowDisplayName(item.file), category:"Removed before publishing", reason:"Removed from the upload list before it was published"});
       renderQueue();
     });
     remove.setAttribute("aria-label","Remove "+item.file.name);
-    return line(item.file.name,item.error || (item.file.size/1048576).toFixed(1)+" MB",remove);
+    return line(flowDisplayName(item.file), item.failure?.reason || item.error || (item.file.size/1048576).toFixed(1)+" MB", remove);
   }));
   publish.disabled = !queue.length;
   publish.textContent = queue.length ? "Publish "+queue.length+(queue.length===1?" song":" songs")+" to Flow" : "Publish to Flow";
+  renderNotUploaded();
 }
 if (!("webkitdirectory" in $("flow-folder"))) {
   $("pick-album").hidden = true;
@@ -441,14 +455,24 @@ for (const [trigger,id] of [["pick-tracks","flow-files"],["pick-album","flow-fol
   const picker = $(id);
   $(trigger).onclick = ()=>picker.click();
   picker.onchange = ()=>{
-    const files = flowAudioFiles(picker.files);
-    const skipped = picker.files.length - files.length;
+    const chosen = Array.from(picker.files);
+    const {accepted:files, rejected} = classifyFlowSelection(chosen);
     picker.value = "";
-    if (!files.length) {flowStatus.textContent="No supported audio found. Choose MP3, WAV, AAC, M4A, Ogg, Opus or FLAC.";return;}
-    if (queue.length && !confirm("Replace the current song selection?")) return;
+    if ((queue.length || excluded.length || skippedResults.length) && !confirm("Replace the current song selection?")) return;
+    excluded = rejected;
+    skippedResults = [];
+    removedResults = [];
+    publishedCount = 0;
+    selectionTotal = chosen.length;
     queue = files.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).map(file=>({file}));
-    flowForm.elements.album.placeholder = files[0].webkitRelativePath.split("/").at(-2) || "Detect from tags or folder";
-    flowStatus.textContent = skipped ? "Skipped "+skipped+" unsupported or empty files." : "";
+    if (files.length) flowForm.elements.album.placeholder = files[0].webkitRelativePath.split("/").at(-2) || "Detect from tags or folder";
+    if (!files.length) {
+      flowStatus.textContent = rejected.length
+        ? "No supported audio found. Choose MP3, WAV, AAC, M4A, Ogg, Opus or FLAC. " + flowNotUploadedSummary({published:0,total:selectionTotal,items:rejected,phase:"selected"})
+        : "No files selected.";
+    } else {
+      flowStatus.textContent = rejected.length ? flowNotUploadedSummary({published:files.length,total:selectionTotal,items:rejected,phase:"selected"}) : "";
+    }
     renderQueue();
   };
 }
@@ -591,23 +615,31 @@ flowForm.onsubmit = async event=>{
   try {
     for (const [index,item] of queue.entries()) {
       flowStatus.textContent = (index+1)+" of "+total+" · "+item.file.name;
+      item.failure = null;
+      item.skipped = false;
       try {
         item.genre=flowForm.elements.genre.value.trim();
         item.albumArtist=flowForm.elements.albumArtist.value.trim();
         const published=await publishTrack(item,flowForm.elements.artist.value.trim(),flowForm.elements.album.value.trim(),
           (loaded,size)=>{progress.value=index+loaded/size;});
-        if(published?.skipped){item.error=published.reason||"Skipped: this song is already in Flow or My Music.";item.skipped=true;}
+        if(published?.skipped || item.skipped){
+          const skip = flowSkipReason(published?.skipped ? published : {reason:item.skipReason, duplicateOf:item.duplicateOf});
+          item.skipped = true;
+          item.error = skip.reason;
+          skippedResults.push({name:flowDisplayName(item.file), ...skip});
+        } else publishedCount++;
       } catch(error) {
-        item.error = (item.saved?"Saved in Drive. ":"")+error.message;
+        const failure = flowFailureReason(error, item.saved);
+        item.failure = failure;
+        item.error = (item.saved && failure.category === "Publish error" ? "Saved in Drive. " : "") + failure.reason;
         failures.push(item);
       }
       progress.value = index+1;
     }
-    const skippedItems = queue.filter(item=>item.skipped);
     queue = failures;
     renderQueue();
-    flowStatus.textContent = "Published "+(total-failures.length-skippedItems.length)+" of "+total+" songs."+
-      (skippedItems.length?" "+skippedItems.length+" skipped: "+skippedItems.map(item=>item.file.name+" — "+item.error).join(" · "):"")+
+    const pending = notUploadedItems();
+    flowStatus.textContent = flowNotUploadedSummary({published:publishedCount,total:selectionTotal || total,items:pending})+
       (failures.length?" Retry the remaining songs.":"");
     if (!failures.length) flowForm.reset();
     await refreshFlow();
