@@ -1,3 +1,4 @@
+import {catalogue,audiusStream,flowTrackMatches} from "./audius.js";
 // Brief visual acknowledgement for every DJ button, including dynamically added controls.
 document.addEventListener("click",event=>{
  const button=event.target.closest(".dj-shell button");
@@ -93,13 +94,14 @@ function load(id,input,addToCrate=true){
  if(d.url&&d.url!==track.url&&!crate.some(item=>item.track.url===d.url))URL.revokeObjectURL(d.url);
  d.track=track;d.bpm=null;d.beatOffset=0;d.hotCues=[null,null,null,null];d.cueGain.gain.setTargetAtTime(0,audioContext.currentTime,.01);for(let n=1;n<=4;n++)$("hotcue-"+id+"-"+n).textContent="HOT "+n;for(let n=1;n<=4;n++)$("hotcue-"+id+"-"+n).classList.remove("active");d.keylock=true;d.audio.preservesPitch=true;if("webkitPreservesPitch" in d.audio)d.audio.webkitPreservesPitch=true;if("mozPreservesPitch" in d.audio)d.audio.mozPreservesPitch=true;$("keylock-"+id).classList.add("active");$("keylock-"+id).textContent="KEYLOCK ON";$("keylock-"+id).setAttribute("aria-pressed","true");d.file=track.file||null;d.url=track.file?track.url:null;d.audio.src=track.url||("/api/account/drive/listen?"+new URLSearchParams({id:track.id}));
  d.audio.load();d.loop=false;d.cue=0;
- $("title-"+id).textContent=track.name.replace(/\.[^.]+$/,"");$("detail-"+id).textContent=track.sourceLabel||(track.file?((track.file.type||"Audio file")+" · "+(track.file.size/1048576).toFixed(1)+" MB"):"OneDock Music · Drive");const origin=$("origin-"+id);if(origin){origin.hidden=false;origin.textContent=track.file?"COMPUTER":"DRIVE";origin.className="dj-source-tag "+(track.file?"is-computer":"is-drive");}$("status-"+id).textContent="LOADED";$("status-"+id).classList.add("loaded");refreshNextPreview();
+ $("title-"+id).textContent=track.name.replace(/\.[^.]+$/,"");$("detail-"+id).textContent=track.sourceLabel||(track.file?((track.file.type||"Audio file")+" · "+(track.file.size/1048576).toFixed(1)+" MB"):"OneDock Music · Drive");const origin=$("origin-"+id);if(origin){const kind=trackOrigin(track);origin.hidden=false;origin.textContent=kind==="computer"?"COMPUTER":kind==="flow"?"FLOW":"DRIVE";origin.className="dj-source-tag "+(kind==="computer"?"is-computer":kind==="flow"?"is-flow":"is-drive");}$("status-"+id).textContent="LOADED";$("status-"+id).classList.add("loaded");refreshNextPreview();
  ["play","cue","loop","sync","detect"].forEach(key=>$(key+"-"+id).disabled=false);$("bpm-info-"+id).textContent="Ready to analyse";$("play-"+id).textContent="▶ Play";$("disc-"+id).classList.remove("playing");
  if(addToCrate){if(track.file)addCrate(track.file);else addCrateTrack(track)}say("Loaded "+track.name+" on Deck "+id.toUpperCase()+".");drawWave(id);
 }
 function addCrate(file){const id="local:"+file.name+":"+file.size+":"+file.lastModified;const existing=crate.find(item=>item.track.id===id);if(existing)return existing.track;const track={name:file.name,file,url:URL.createObjectURL(file),id};crate.push({track});renderCrate();$("library-count").textContent=crate.length+" tracks loaded";return track}
 function addCrateTrack(track){if(!track?.id||!track?.name)return;if(!crate.some(item=>item.track.id===track.id)){crate.push({track});renderCrate()}$("library-count").textContent=crate.length+" tracks loaded"}
-function renderCrate(){const visible=crate.filter(item=>crateFilter==="all"||(crateFilter==="computer"?item.track.file:!item.track.file));$("crate-empty").hidden=visible.length>0;$("crate-list").replaceChildren();visible.forEach(item=>{const row=document.createElement("div");row.className="crate-row";const name=document.createElement("strong");name.textContent=item.track.name;const badge=document.createElement("span");badge.className="dj-source-tag "+(item.track.file?"is-computer":"is-drive");badge.textContent=item.track.file?"COMPUTER":"DRIVE";row.append(name,badge);for(const id of ["a","b"]){const button=document.createElement("button");button.type="button";button.textContent=id.toUpperCase();button.className="crate-load"+(decks[id]?.track?.id===item.track.id?" is-hot":"");button.addEventListener("click",()=>load(id,item.track));row.append(button)}$("crate-list").append(row)});refreshNextPreview()
+function trackOrigin(track){if(track?.file)return "computer";if(track?.origin==="flow"||/^(flow|audius):/.test(track?.id||""))return "flow";return "drive"}
+function renderCrate(){const visible=crate.filter(item=>crateFilter==="all"||trackOrigin(item.track)===crateFilter);$("crate-empty").hidden=visible.length>0;$("crate-list").replaceChildren();visible.forEach(item=>{const row=document.createElement("div");row.className="crate-row";const name=document.createElement("strong");name.textContent=item.track.name;const badge=document.createElement("span");const kind=trackOrigin(item.track);badge.className="dj-source-tag "+(kind==="computer"?"is-computer":kind==="flow"?"is-flow":"is-drive");badge.textContent=kind==="computer"?"COMPUTER":kind==="flow"?"FLOW":"DRIVE";row.append(name,badge);for(const id of ["a","b"]){const button=document.createElement("button");button.type="button";button.textContent=id.toUpperCase();button.className="crate-load"+(decks[id]?.track?.id===item.track.id?" is-hot":"");button.addEventListener("click",()=>load(id,item.track));row.append(button)}$("crate-list").append(row)});refreshNextPreview()
 $("library-count").textContent=crate.length+" tracks loaded"}
 function refreshNextPreview(){if(autoMixContinuous)return;const next=$("automix-next");if(!next)return;const queued=decks.b?.track||crate.map(item=>item.track).find(track=>track?.id&&track.id!==decks.a?.track?.id);next.textContent=queued?queued.name.replace(/\.[^.]+$/,""):"Load a track on Deck B"}
 function waitForDeckReady(id,timeoutMs=30000){
@@ -467,26 +469,73 @@ async function libraryRequest(path){
  if(!response.ok)throw Error(data.error||"Could not load your OneDock library.");
  return data;
 }
-let libraryTracks=[],driveLoadTarget=null,crateFilter="all";
+let libraryTracks=[],flowUploads=[],audiusTracks=[],driveLoadTarget=null,crateFilter="all",librarySource="all",flowSearchSequence=0,flowSearchTimer=0,flowError="";
 function normaliseLibraryTrack(file){
  const id=String(file?.id||file?.file_id||"").trim(),name=String(file?.name||file?.filename||"").trim();
  if(!id||!name)return null;
- return{id,name,url:"/api/account/drive/listen?"+new URLSearchParams({id}),sourceLabel:"OneDock Music · Drive",file:null};
+ return{id,name,url:"/api/account/drive/listen?"+new URLSearchParams({id}),sourceLabel:"OneDock Music · Drive",origin:"drive",file:null};
 }
 function libraryTrack(file){return normaliseLibraryTrack(file)}
+function flowDisplayName(title,artist){const name=String(title||"").trim(),by=String(artist||"").trim();return by&&by.toLowerCase()!=="unknown artist"?name+" — "+by:name}
+function normaliseFlowUpload(track){
+ const raw=String(track?.id||"").trim().replace(/^flow:/,"");
+ const title=String(track?.name||track?.title||"").trim();
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(raw)||!title)return null;
+ const artist=String(track?.artist||"").trim();
+ return{id:"flow:"+raw,name:flowDisplayName(title,artist),title,artist,album:String(track?.album||""),albumArtist:String(track?.albumArtist||""),genre:String(track?.genre||""),url:"/api/account/drive/flow-listen?"+new URLSearchParams({id:raw}),sourceLabel:"OneDock Flow"+(artist?" · "+artist:""),source:"flow-upload",origin:"flow",file:null};
+}
+function normaliseAudiusTrack(track){
+ const raw=String(track?.id||track?.track_id||"").trim().replace(/^audius:/,"");
+ const title=String(track?.name||track?.title||"").trim();
+ if(!/^[A-Za-z0-9]{1,64}$/.test(raw)||!title)return null;
+ const artist=String(track?.artist||"").trim();
+ return{id:"audius:"+raw,name:flowDisplayName(title,artist),title,artist,album:String(track?.album||""),genre:String(track?.genre||""),tags:String(track?.tags||""),url:audiusStream(raw),sourceLabel:"OneDock Flow · Audius"+(artist?" · "+artist:""),source:"audius",origin:"flow",file:null};
+}
+function normalisePlaylistFlowTrack(item){
+ if(!item||item.available===false)return null;
+ const trackId=String(item.track_id||"").trim();
+ if(trackId.startsWith("flow:"))return normaliseFlowUpload({id:trackId,name:item.title,artist:item.artist});
+ return normaliseAudiusTrack({id:trackId,name:item.title,artist:item.artist});
+}
+function libraryMatches(){
+ const query=$("library-search").value.trim(),term=query.toLowerCase();
+ const drive=librarySource==="flow"?[]:libraryTracks.filter(track=>track.name.toLowerCase().includes(term));
+ const published=librarySource==="drive"?[]:flowUploads.filter(track=>flowTrackMatches(track,query));
+ const external=librarySource==="drive"?[]:audiusTracks;
+ const seen=new Set(),matches=[];
+ for(const track of [...drive,...published,...external]){if(!track?.id||seen.has(track.id))continue;seen.add(track.id);matches.push(track)}
+ return matches;
+}
 function renderLibraryTracks(){
- const target=$("onedock-tracks"),term=$("library-search").value.trim().toLowerCase();target.replaceChildren();
- const matches=libraryTracks.filter(track=>track.name.toLowerCase().includes(term));
- if(!matches.length){const empty=document.createElement("p");empty.className="dj-library-empty";empty.textContent=libraryTracks.length?"No tracks match your search.":"No playable music tracks were found in your OneDock library.";target.append(empty);return;}
+ const target=$("onedock-tracks"),matches=libraryMatches();target.replaceChildren();
+ const pool=librarySource==="flow"?flowUploads.length+audiusTracks.length:librarySource==="drive"?libraryTracks.length:libraryTracks.length+flowUploads.length+audiusTracks.length;
+ if(!matches.length){const empty=document.createElement("p");empty.className="dj-library-empty";empty.textContent=pool?"No tracks match your search.":librarySource==="flow"?"No Flow tracks are available right now.":"No playable music tracks were found in your OneDock library or Flow.";target.append(empty);return;}
  for(const track of matches.slice(0,250)){
   const row=document.createElement("div");row.className="onedock-track-row";
   const name=document.createElement("strong");name.textContent=track.name;
-  const source=document.createElement("span");source.textContent="OneDock Music";
+  const source=document.createElement("span");source.textContent=track.origin==="flow"?(track.source==="audius"?"Flow · Audius":"OneDock Flow"):"OneDock Music";
   const add=document.createElement("button");add.type="button";add.textContent="＋ Crate";add.addEventListener("click",()=>{addCrateTrack(track);say(track.name+" added to your DJ crate.")});
   const a=document.createElement("button");a.type="button";a.textContent="Deck A";a.addEventListener("click",()=>load("a",track));
   const b=document.createElement("button");b.type="button";b.textContent="Deck B";b.addEventListener("click",()=>load("b",track));
   row.append(name,source,add,a,b);row.addEventListener("click",event=>{if(event.target.closest("button")||!driveLoadTarget)return;load(driveLoadTarget,track);driveLoadTarget=null;const hint=$("drive-load-hint");if(hint)hint.hidden=true;});target.append(row);
  }
+}
+async function refreshFlowCatalogue(query=""){
+ const sequence=++flowSearchSequence;
+ const term=String(query||"").trim();
+ let uploadError="",audiusError="";
+ try{
+  const data=await libraryRequest("flow-uploads");
+  const rows=Array.isArray(data.tracks)?data.tracks:[];
+  if(sequence===flowSearchSequence)flowUploads=rows.map(normaliseFlowUpload).filter(Boolean);
+ }catch(error){if(sequence===flowSearchSequence){flowUploads=[];uploadError=error.message;}}
+ try{
+  const rows=await catalogue({query:term,mode:"trending"});
+  if(sequence===flowSearchSequence)audiusTracks=rows.map(normaliseAudiusTrack).filter(Boolean);
+ }catch(error){if(sequence===flowSearchSequence){audiusTracks=[];audiusError=error.message;}}
+ if(sequence!==flowSearchSequence)return;
+ flowError=[uploadError?"Flow uploads failed: "+uploadError:"",audiusError?"Flow catalogue failed: "+audiusError:""].filter(Boolean).join(" · ");
+ renderLibraryTracks();
 }
 async function refreshOneDockLibrary(){
  const status=$("library-status"),refresh=$("refresh-library");refresh.disabled=true;status.textContent="Connecting to OneDock Music…";
@@ -510,9 +559,10 @@ async function refreshOneDockLibrary(){
   for(const playlist of playlists){const id=String(playlist.id||"").trim(),name=String(playlist.name||"").trim();if(id&&name)select.add(new Option(name+" · "+Number(playlist.track_count||playlist.trackCount||0)+" tracks",id));}
   if([...select.options].some(option=>option.value===previous))select.value=previous;
  }catch(error){playlistError=error.message;}
+ await refreshFlowCatalogue($("library-search").value);
  renderLibraryTracks();
- const notes=[musicError?"Music loading failed: "+musicError:"",playlistError?"Playlist loading failed: "+playlistError:""].filter(Boolean);
- status.textContent=(musicError?"0":libraryTracks.length)+" playable tracks · "+playlistCount+" playlists connected."+(notes.length?" "+notes.join(" · "):"");
+ const notes=[musicError?"Music loading failed: "+musicError:"",playlistError?"Playlist loading failed: "+playlistError:"",flowError].filter(Boolean);
+ status.textContent=(musicError?"0":libraryTracks.length)+" Drive tracks · "+(flowUploads.length+audiusTracks.length)+" Flow tracks · "+playlistCount+" playlists connected."+(notes.length?" "+notes.join(" · "):"");
  refresh.disabled=false;
 }
 
@@ -523,16 +573,21 @@ $("headphone-output").addEventListener("change",async event=>{headphoneSinkId=ev
 $("headphone-refresh").addEventListener("click",refreshHeadphoneOutputs);$("midi-connect").addEventListener("click",connectMidi);void refreshHeadphoneOutputs();
 
 $("refresh-library").addEventListener("click",refreshOneDockLibrary);
-$("library-search").addEventListener("input",renderLibraryTracks);
-$("add-visible-tracks").addEventListener("click",()=>{const term=$("library-search").value.trim().toLowerCase();const matches=libraryTracks.filter(track=>track.name.toLowerCase().includes(term));for(const track of matches)addCrateTrack(track);$("library-status").textContent=matches.length+" tracks added to your DJ set.";say(matches.length+" OneDock tracks added to your crate.");});
+$("library-search").addEventListener("input",()=>{renderLibraryTracks();clearTimeout(flowSearchTimer);flowSearchTimer=setTimeout(()=>{void refreshFlowCatalogue($("library-search").value)},280)});
+$("add-visible-tracks").addEventListener("click",()=>{const matches=libraryMatches();for(const track of matches)addCrateTrack(track);$("library-status").textContent=matches.length+" tracks added to your DJ set.";say(matches.length+" tracks added to your crate.");});
+document.querySelectorAll("[data-library-source]").forEach(button=>button.addEventListener("click",()=>{librarySource=button.dataset.librarySource||"all";document.querySelectorAll("[data-library-source]").forEach(item=>item.classList.toggle("on",item===button));renderLibraryTracks();}));
 $("load-playlist").addEventListener("click",async()=>{
  const id=$("onedock-playlist").value;if(!id){$("library-status").textContent="Choose a playlist first.";return;}
  const button=$("load-playlist");button.disabled=true;const status=$("library-status");
  try{
   const playlist=await libraryRequest("playlist?"+new URLSearchParams({id}));
   const items=Array.isArray(playlist.items)?playlist.items:Array.isArray(playlist.tracks)?playlist.tracks:[];
-  const tracks=items.filter(item=>item.available!==false).map(normaliseLibraryTrack).filter(Boolean);
-  if(!tracks.length){status.textContent="This playlist has no available Drive audio tracks to load.";say(status.textContent);return;}
+  const driveTracks=items.filter(item=>item.available!==false).map(normaliseLibraryTrack).filter(Boolean);
+  const flowTracks=(Array.isArray(playlist.audius)?playlist.audius:[]).map(normalisePlaylistFlowTrack).filter(Boolean);
+  const byId=new Map([...driveTracks,...flowTracks].map(track=>[track.id,track]));
+  const order=[...new Set([...(Array.isArray(playlist.mixed_order)?playlist.mixed_order:[]),...driveTracks.map(track=>track.id),...flowTracks.map(track=>track.id)])];
+  const tracks=order.map(id=>byId.get(id)).filter(Boolean);
+  if(!tracks.length){status.textContent="This playlist has no available Drive or Flow audio tracks to load.";say(status.textContent);return;}
   tracks.forEach(addCrateTrack);load("a",tracks[0],false);if(tracks[1])load("b",tracks[1],false);
   status.textContent=tracks.length+" playlist tracks added. "+tracks[0].name+" loaded on Deck A."+(tracks[1]?" "+tracks[1].name+" loaded on Deck B.":"");
   say("Loaded playlist "+(playlist.name||"")+" onto the decks. "+tracks.length+" available tracks added to the crate.");
@@ -597,10 +652,10 @@ for(const id of ["a","b"]){
 document.querySelectorAll("[data-drive-deck]").forEach(button=>button.addEventListener("click",()=>{
  driveLoadTarget=button.dataset.driveDeck;
  const hint=$("drive-load-hint");
- if(hint){hint.hidden=false;hint.textContent="Choose a Drive track for Deck "+driveLoadTarget.toUpperCase()+".";}
+ if(hint){hint.hidden=false;hint.textContent="Choose a Drive or Flow track for Deck "+driveLoadTarget.toUpperCase()+".";}
  document.querySelector(".dj-source-drive")?.scrollIntoView({behavior:"smooth",block:"nearest"});
  $("library-search").focus();
- say("Search OneDock Drive, then click a track to load Deck "+driveLoadTarget.toUpperCase()+".");
+ say("Search OneDock Drive or Flow, then click a track to load Deck "+driveLoadTarget.toUpperCase()+".");
 }));
 document.querySelectorAll("[data-crate-filter]").forEach(button=>button.addEventListener("click",()=>{
  crateFilter=button.dataset.crateFilter;

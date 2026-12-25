@@ -67,6 +67,8 @@
 .dj-source-tag{font-size:10px;font-weight:800;letter-spacing:.06em;border-radius:999px;padding:3px 6px;white-space:nowrap}
 .dj-source-tag.is-drive{color:#b9ecff;background:#12384a}
 .dj-source-tag.is-computer{color:#d8ccff;background:#2a2150}
+.dj-source-tag.is-flow{color:#d7f8d2;background:#1b3d2a}
+.dj-library-sources{margin:2px 0 4px}
 .crate-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .crate-filters{display:flex;gap:6px}
 .crate-filters button{border-radius:999px;border:1px solid var(--dj-line);background:transparent;color:var(--dj-muted);padding:4px 9px;font-size:11px;font-weight:800;cursor:pointer}

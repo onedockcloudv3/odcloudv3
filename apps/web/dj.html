@@ -31,12 +31,13 @@
       <div class="dj-source-top">
         <div class="dj-source-ico cloud" aria-hidden="true">☁</div>
         <div class="dj-source-copy">
-          <h2>Load from OneDock Drive</h2>
-          <p>Search your cloud library, then send a song to deck A or B.</p>
+          <h2>Load from OneDock Drive and Flow</h2>
+          <p>Search your cloud library and OneDock Flow, then send a song to deck A or B.</p>
         </div>
         <button id="refresh-library" type="button">Refresh</button>
       </div>
-      <label class="dj-drive-search">Search Drive<input id="library-search" type="search" placeholder="Track or artist"></label>
+      <label class="dj-drive-search">Search Drive and Flow<input id="library-search" type="search" placeholder="Track or artist"></label>
+      <div class="crate-filters dj-library-sources" role="group" aria-label="Library source"><button type="button" data-library-source="all" class="on">All</button><button type="button" data-library-source="drive">Drive</button><button type="button" data-library-source="flow">Flow</button></div>
       <div class="dj-drive-tools">
         <label>Playlist<select id="onedock-playlist"><option value="">Choose a playlist</option></select></label>
         <button id="load-playlist" type="button">Add playlist</button>
@@ -52,7 +53,7 @@
   <section class="dj-stage" aria-label="Decks and Automix">
     <article class="dj-deck deck-a" data-deck="a">
       <div class="deck-top"><div><span class="deck-label">DECK 01</span><h2>A · LEFT DECK</h2></div><span class="deck-status" id="status-a">EMPTY</span></div>
-      <div class="deck-track"><div class="deck-art"><span>♫</span></div><div class="deck-track-meta"><strong id="title-a">Load a track</strong><span id="detail-a">Drop a song, or load from computer or Drive</span></div><span id="origin-a" class="dj-source-tag" hidden></span><div class="deck-source-actions"><label class="deck-load">Computer<input id="file-a" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.opus"></label><button class="deck-drive" type="button" data-drive-deck="a">Drive</button></div></div>
+      <div class="deck-track"><div class="deck-art"><span>♫</span></div><div class="deck-track-meta"><strong id="title-a">Load a track</strong><span id="detail-a">Drop a song, or load from computer, Drive or Flow</span></div><span id="origin-a" class="dj-source-tag" hidden></span><div class="deck-source-actions"><label class="deck-load">Computer<input id="file-a" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.opus"></label><button class="deck-drive" type="button" data-drive-deck="a">Drive</button></div></div>
       <div class="deck-disc-wrap"><div class="deck-disc" id="disc-a"><div class="disc-label">OD<span>01</span></div></div><div class="deck-wave"><canvas id="wave-a" width="720" height="74" aria-label="Deck A waveform"></canvas><div class="wave-progress" id="progress-a"></div></div></div>
       <div class="deck-time"><span id="elapsed-a">0:00</span><input id="seek-a" type="range" min="0" max="100" value="0" step=".1" aria-label="Seek deck A"><span id="duration-a">0:00</span></div>
       <div class="deck-stems" aria-label="Deck A stems"><span>STEMS</span><button id="stem-a-vocal" class="stem-btn stem-vocal is-on" type="button" aria-pressed="true">Vocal</button><button id="stem-a-melody" class="stem-btn stem-melody is-on" type="button" aria-pressed="true">Melody</button><button id="stem-a-bass" class="stem-btn stem-bass is-on" type="button" aria-pressed="true">Bass</button><button id="stem-a-drum" class="stem-btn stem-drum is-on" type="button" aria-pressed="true">Drums</button></div><div class="deck-controls"><button class="deck-play" id="play-a" type="button" disabled>▶ Play</button><button id="headphone-a" type="button">🎧 CUE</button><button id="cue-a" type="button" disabled>◎ Cue</button><button id="loop-a" type="button" disabled>↻ Loop 4</button><button id="sync-a" type="button" disabled>⇄ Sync</button></div>
@@ -93,7 +94,7 @@
     </aside>
     <article class="dj-deck deck-b" data-deck="b">
       <div class="deck-top"><div><span class="deck-label">DECK 02</span><h2>B · RIGHT DECK</h2></div><span class="deck-status" id="status-b">EMPTY</span></div>
-      <div class="deck-track"><div class="deck-art"><span>♫</span></div><div class="deck-track-meta"><strong id="title-b">Load a track</strong><span id="detail-b">Drop a song, or load from computer or Drive</span></div><span id="origin-b" class="dj-source-tag" hidden></span><div class="deck-source-actions"><label class="deck-load">Computer<input id="file-b" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.opus"></label><button class="deck-drive" type="button" data-drive-deck="b">Drive</button></div></div>
+      <div class="deck-track"><div class="deck-art"><span>♫</span></div><div class="deck-track-meta"><strong id="title-b">Load a track</strong><span id="detail-b">Drop a song, or load from computer, Drive or Flow</span></div><span id="origin-b" class="dj-source-tag" hidden></span><div class="deck-source-actions"><label class="deck-load">Computer<input id="file-b" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.opus"></label><button class="deck-drive" type="button" data-drive-deck="b">Drive</button></div></div>
       <div class="deck-disc-wrap"><div class="deck-disc" id="disc-b"><div class="disc-label">OD<span>02</span></div></div><div class="deck-wave"><canvas id="wave-b" width="720" height="74" aria-label="Deck B waveform"></canvas><div class="wave-progress" id="progress-b"></div></div></div>
       <div class="deck-time"><span id="elapsed-b">0:00</span><input id="seek-b" type="range" min="0" max="100" value="0" step=".1" aria-label="Seek deck B"><span id="duration-b">0:00</span></div>
       <div class="deck-stems" aria-label="Deck B stems"><span>STEMS</span><button id="stem-b-vocal" class="stem-btn stem-vocal is-on" type="button" aria-pressed="true">Vocal</button><button id="stem-b-melody" class="stem-btn stem-melody is-on" type="button" aria-pressed="true">Melody</button><button id="stem-b-bass" class="stem-btn stem-bass is-on" type="button" aria-pressed="true">Bass</button><button id="stem-b-drum" class="stem-btn stem-drum is-on" type="button" aria-pressed="true">Drums</button></div><div class="deck-controls"><button class="deck-play" id="play-b" type="button" disabled>▶ Play</button><button id="headphone-b" type="button">🎧 CUE</button><button id="cue-b" type="button" disabled>◎ Cue</button><button id="loop-b" type="button" disabled>↻ Loop 4</button><button id="sync-b" type="button" disabled>⇄ Sync</button></div>
@@ -110,8 +111,8 @@
   </section>
 
   <section class="dj-playlist" aria-label="Track crate">
-    <div class="crate-head"><div><p class="dj-eyebrow">YOUR SESSION</p><h2>Ready to mix</h2><p>Computer and Drive in one list. A or B loads that deck.</p></div><div class="crate-filters"><button type="button" data-crate-filter="all" class="on">All</button><button type="button" data-crate-filter="computer">Computer</button><button type="button" data-crate-filter="drive">Drive</button></div></div>
-    <div id="crate-empty" class="crate-empty">Your crate is empty. Drop files above or add tracks from OneDock Drive.</div>
+    <div class="crate-head"><div><p class="dj-eyebrow">YOUR SESSION</p><h2>Ready to mix</h2><p>Computer, Drive and Flow in one list. A or B loads that deck.</p></div><div class="crate-filters"><button type="button" data-crate-filter="all" class="on">All</button><button type="button" data-crate-filter="computer">Computer</button><button type="button" data-crate-filter="drive">Drive</button><button type="button" data-crate-filter="flow">Flow</button></div></div>
+    <div id="crate-empty" class="crate-empty">Your crate is empty. Drop files above or add tracks from OneDock Drive or Flow.</div>
     <div id="crate-list" class="crate-list" aria-live="polite"></div>
   </section>
 
