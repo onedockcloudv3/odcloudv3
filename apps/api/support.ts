@@ -43,8 +43,13 @@ export async function handleSupportRequest(req:IncomingMessage,res:ServerRespons
       const category=String(body.category??"Other");
       const priority=["low","normal","high"].includes(String(body.priority))?String(body.priority):"normal";
       const message=String(body.message??"").trim().slice(0,4000);
-      if(subject.length<4||message.length<8||!categories.includes(category))fail(400,"Enter a subject, category and message.");
-      const {rows:[ticket]}=await options.pool.query("INSERT INTO support_tickets(owner_id,subject,category,priority) VALUES($1,$2,$3,$4) RETURNING id",[user.id,subject,category,priority]);
+      const name=String(body.name??"").trim().slice(0,80);
+      const email=String(body.email??"").trim().toLowerCase().slice(0,120);
+      const app=String(body.app??"General").trim().slice(0,40);
+      const reference=String(body.reference??"").trim().slice(0,80);
+      const contact=["email","ticket"].includes(String(body.contact))?String(body.contact):"ticket";
+      if(subject.length<4||message.length<8||name.length<2||!email.includes("@")||!categories.includes(category))fail(400,"Complete the required ticket fields.");
+      const {rows:[ticket]}=await options.pool.query("INSERT INTO support_tickets(owner_id,subject,category,priority,contact_name,contact_email,app,reference,contact_method) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id",[user.id,subject,category,priority,name,email,app,reference,contact]);
       await options.pool.query("INSERT INTO support_ticket_replies(ticket_id,author_id,body,staff) VALUES($1,$2,$3,false)",[ticket.id,user.id,message]);
       reply(res,201,{id:ticket.id});
       return;

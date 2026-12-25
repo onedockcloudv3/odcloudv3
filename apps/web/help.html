@@ -55,7 +55,12 @@
 
     .help-tickets{margin:8px 0 28px;padding:18px;border:1px solid var(--z-border,#dce5f0);border-radius:16px;background:var(--z-surface,#fff)}
     .ticket-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-    .ticket-panel{display:grid;gap:8px}
+    .ticket-panel{display:grid;gap:12px}
+
+    .ticket-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .ticket-panel label{display:grid;gap:4px;font-size:.82rem;font-weight:700}
+    .ticket-note{margin:0;color:var(--z-muted,#9fb4cd);font-size:.85rem}
+
     .ticket-panel input,.ticket-panel select,.ticket-panel textarea,.ticket-panel button{min-height:40px;border:1px solid var(--z-border,#cbd5e1);border-radius:8px;padding:8px 10px;background:var(--z-bg,#fff);color:var(--z-text,#172334)}
     .ticket-panel textarea{min-height:90px}
     .ticket-panel button{background:#176ed0;color:#fff;font-weight:700;border:0;cursor:pointer}
@@ -92,10 +97,18 @@
       <div class="ticket-layout">
         <form id="ticket-form" class="ticket-panel">
           <h3>New ticket</h3>
-          <label>Subject<input name="subject" maxlength="120" required></label>
-          <label>Category<select name="category"><option>Account</option><option>Billing</option><option>Drive</option><option>Music</option><option>Booking</option><option>Other</option></select></label>
-          <label>Priority<select name="priority"><option value="low">Low</option><option value="normal" selected>Normal</option><option value="high">High</option></select></label>
-          <label>Message<textarea name="message" maxlength="4000" required></textarea></label>
+          <p class="ticket-note">Tell us who you are, what is affected, and what you already tried.</p>
+          <div class="ticket-fields">
+            <label>Your name<input name="name" maxlength="80" autocomplete="name" required></label>
+            <label>Email<input name="email" type="email" maxlength="120" autocomplete="email" required></label>
+            <label>Subject<input name="subject" maxlength="120" required></label>
+            <label>Department<select name="category"><option>Account</option><option>Billing</option><option>Drive</option><option>Music</option><option>Booking</option><option>Other</option></select></label>
+            <label>Related app<select name="app"><option>General</option><option>Drive</option><option>Music</option><option>Photos</option><option>Office</option><option>Sign</option><option>Life</option><option>Booking</option><option>Vault</option></select></label>
+            <label>Priority<select name="priority"><option value="low">Low</option><option value="normal" selected>Normal</option><option value="high">High</option></select></label>
+            <label>Reference<input name="reference" maxlength="80" placeholder="Order, file or invoice number"></label>
+            <label>Reply by<select name="contact"><option value="email">Email</option><option value="ticket">This ticket only</option></select></label>
+          </div>
+          <label>What happened<textarea name="message" maxlength="4000" required placeholder="What you expected, what happened, and any error text."></textarea></label>
           <button type="submit">Open ticket</button>
         </form>
         <div class="ticket-panel">
@@ -279,6 +292,6 @@
     <p class="help-registered-address"><strong>Company address:</strong> OneDock Cloud, 120 Triple Diamond Blvd, Unit E, Suite AAD5JW, North Venice, FL 34275-3641, USA</p>
   </main>
 
-  <script src="/help.js?v=tickets-1" defer></script>
+  <script src="/help.js?v=tickets-pro-1" defer></script>
 </body>
 </html>
