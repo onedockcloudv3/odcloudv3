@@ -56,7 +56,7 @@ jobs:
           if ($music.Count -ne 1 -or $sync.Count -ne 1 -or $office.Count -ne 1) { throw 'Expected one x64 installer for each app.' }
           Push-Location apps/windows-installer
           try {
-            & $nsis "/DMUSIC_SETUP=$($music[0].FullName)" "/DSYNC_SETUP=$($sync[0].FullName)" "/DOFFICE_SETUP=$($office[0].FullName)" ZunkoApps.nsi
+            & $nsis "/DMUSIC_SETUP=$($music[0].FullName)" "/DSYNC_SETUP=$($sync[0].FullName)" "/DOFFICE_SETUP=$($office[0].FullName)" OneDockApps.nsi
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           } finally { Pop-Location }
           $output = New-Item -ItemType Directory -Path windows-test-build
