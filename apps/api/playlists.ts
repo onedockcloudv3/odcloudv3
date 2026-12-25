@@ -50,7 +50,7 @@ async function addFile(db: PoolClient, owner: string, playlist: Playlist, id: st
   [owner, playlist.id, id]);
 }
 
-export async function changePlaylist(db: PoolClient, owner: string, action: string, body: Record<string, unknown>): Promise<{ok:true}|{playlist:Playlist}|{m3u:string}|{report:{name:string;status:string}[]}|{csv:string}|{backup:unknown}|{matched:number;missing:string[];missingCount:number}> {
+export async function changePlaylist(db: PoolClient, owner: string, action: string, body: Record<string, unknown>): Promise<{ok:true}|{playlist:Playlist}|{m3u:string}|{report:{name:string;status:string}[]}|{csv:string}|{backup:unknown}> {
   if(action==="playlist-generate-collections"){await enforceConfiguredAccess(db,owner,"music.playlistSmart");const field=body.field;if(field!=="genre"&&field!=="mood")throw new DriveError(400,"Choose genre or mood.");const {rows}=await db.query<{value:string}>(`SELECT DISTINCT trim(m.tags->>$2) AS value FROM files f JOIN LATERAL (SELECT id FROM file_versions WHERE owner_id=f.owner_id AND file_id=f.id ORDER BY revision DESC NULLS LAST,created_at DESC,id DESC LIMIT 1) v ON true JOIN music_track_metadata m ON m.owner_id=f.owner_id AND m.file_id=f.id AND m.version_id=v.id WHERE f.owner_id=$1 AND f.deleted_at IS NULL AND length(trim(m.tags->>$2)) BETWEEN 1 AND 60 ORDER BY value LIMIT 30`,[owner,field]);for(const row of rows){const name=(field==="genre"?"Genre: ":"Mood: ")+row.value;const exists=await db.query("SELECT 1 FROM media_playlists WHERE owner_id=$1 AND kind='audio' AND lower(name)=lower($2)",[owner,name]);if(exists.rowCount)continue;const count=await db.query("SELECT count(*)::int AS n FROM media_playlists WHERE owner_id=$1 AND kind='audio'",[owner]);if(count.rows[0].n>=maxPlaylists)break;await db.query("INSERT INTO media_playlists(owner_id,kind,name,smart_rule) VALUES($1,'audio',$2,$3::jsonb)",[owner,name,JSON.stringify({match:"all",conditions:[{field,operator:"equals",value:row.value}]})]);}return {ok:true};}
   const pathOf=(v:unknown)=>{if(typeof v!=="string"||v.length>80||v.split("/").some(s=>!s.trim()||s==="."||s==="..")||/[\x00-\x1f\x7f]/.test(v))throw new DriveError(400,"Invalid folder path.");return v.split("/").map(s=>s.trim()).join("/");};
   if(action==="playlist-folder"){const kind=kindOf(body.kind),path=pathOf(body.path);await enforceConfiguredAccess(db,owner,"music.playlistFolders");if(body.operation==="create"){const parts=path.split("/");for(let i=1;i<=parts.length;i++)await db.query("INSERT INTO media_playlist_folders(owner_id,kind,path) VALUES($1,$2,$3) ON CONFLICT DO NOTHING",[owner,kind,parts.slice(0,i).join("/")]);}else if(body.operation==="rename"){const dest=pathOf(body.destination);if(dest===path||dest.startsWith(path+"/"))throw new DriveError(400,"Invalid destination.");await db.query("UPDATE media_playlist_folders SET path=$4||substr(path,length($3)+1) WHERE owner_id=$1 AND kind=$2 AND (path=$3 OR left(path,length($3)+1)=$3||'/')",[owner,kind,path,dest]);await db.query("UPDATE media_playlists SET folder_label=$4||substr(folder_label,length($3)+1) WHERE owner_id=$1 AND kind=$2 AND (folder_label=$3 OR left(folder_label,length($3)+1)=$3||'/')",[owner,kind,path,dest]);}else if(body.operation==="delete"){await db.query("UPDATE media_playlists SET folder_label='' WHERE owner_id=$1 AND kind=$2 AND (folder_label=$3 OR left(folder_label,length($3)+1)=$3||'/')",[owner,kind,path]);await db.query("DELETE FROM media_playlist_folders WHERE owner_id=$1 AND kind=$2 AND (path=$3 OR left(path,length($3)+1)=$3||'/')",[owner,kind,path]);}else throw new DriveError(400,"Invalid folder operation.");return {ok:true};}
@@ -90,47 +90,6 @@ export async function changePlaylist(db: PoolClient, owner: string, action: stri
     return {ok:true};
   }
   
-async function spotifyTracks(url:string){
-  const id=(url.match(/(?:playlist\/|playlist:)([A-Za-z0-9]{10,})/)||[])[1];
-  if(!id)throw new DriveError(400,"Paste a Spotify playlist link.");
-  const client=process.env.SPOTIFY_CLIENT_ID, secret=process.env.SPOTIFY_CLIENT_SECRET;
-  if(client&&secret){
-    const token=await fetch("https://accounts.spotify.com/api/token",{method:"POST",headers:{Authorization:"Basic "+Buffer.from(client+":"+secret).toString("base64"),"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=client_credentials"});
-    const auth=await token.json() as {access_token?:string};
-    if(!auth.access_token)throw new DriveError(502,"Spotify did not authorise the import.");
-    const tracks:Array<{title:string;artist:string}>=[];
-    let next=`https://api.spotify.com/v1/playlists/${id}/tracks?limit=100`;
-    while(next&&tracks.length<200){
-      const page=await fetch(next,{headers:{Authorization:"Bearer "+auth.access_token}});
-      const data=await page.json() as {items?:Array<{track?:{name?:string;artists?:Array<{name?:string}>}}>;next?:string};
-      for(const item of data.items||[])if(item.track?.name)tracks.push({title:item.track.name,artist:item.track.artists?.[0]?.name||""});
-      next=data.next||"";
-    }
-    return tracks;
-  }
-  const page=await fetch(`https://open.spotify.com/embed/playlist/${id}`,{headers:{"User-Agent":"OneDock"}});
-  const html=await page.text();
-  const found=[...html.matchAll(/"name":"([^"]{1,120})","artists":\[\{"name":"([^"]{1,120})"/g)].slice(0,200).map(m=>({title:m[1],artist:m[2]}));
-  if(!found.length)throw new DriveError(502,"Spotify playlist could not be read. Add Spotify API keys or paste a public playlist link.");
-  return found;
-}
-function loose(value:string){return value.toLowerCase().replace(/\([^)]*\)/g,"").replace(/[^a-z0-9]+/g," ").trim();}
-
-  if(action==="import-spotify-playlist"){
-    const tracks=await spotifyTracks(String(body.url||""));
-    const library=await db.query<{id:string;name:string;title:string;artist:string}>("SELECT f.id,f.name,COALESCE(m.tags->>'title',f.name) AS title,COALESCE(m.tags->>'artist','') AS artist FROM files f JOIN LATERAL (SELECT id FROM file_versions WHERE owner_id=f.owner_id AND file_id=f.id ORDER BY revision DESC NULLS LAST,created_at DESC,id DESC LIMIT 1) v ON true LEFT JOIN music_track_metadata m ON m.owner_id=f.owner_id AND m.file_id=f.id AND m.version_id=v.id WHERE f.owner_id=$1 AND f.deleted_at IS NULL",[owner]);
-    const available=await playablePlaylistFiles(db,owner,library.rows.map(r=>r.id),"audio");
-    const ids:string[]=[];const missing:string[]=[];
-    for(const track of tracks){
-      const title=loose(track.title), artist=loose(track.artist);
-      const hit=library.rows.find(row=>available.has(row.id)&&loose(row.title).includes(title)&&(!artist||loose(row.artist).includes(artist)||loose(row.name).includes(artist)));
-      if(hit&&!ids.includes(hit.id))ids.push(hit.id);else missing.push(`${track.artist} - ${track.title}`);
-    }
-    if(!ids.length)throw new DriveError(404,"No Spotify tracks matched files already in OneDock.");
-    const created=await changePlaylist(db,owner,"create-playlist",{kind:"audio",name:String(body.name||"Spotify import").slice(0,80)}) as {playlist:Playlist};
-    for(let i=0;i<ids.length;i+=100)await changePlaylist(db,owner,"add-playlist-file",{id:created.playlist.id,fileIds:ids.slice(i,i+100)});
-    return {matched:ids.length,missing:missing.slice(0,20),missingCount:missing.length};
-  }
 if(action==="import-playlist"||action==="preview-playlist-import"){if(typeof body.m3u!=="string"||body.m3u.length>60000)throw new DriveError(400,"Invalid M3U file.");if(action==="import-playlist")await checkConfiguredAccess(db,owner,"music.playlistImport");const names=body.m3u.replace(/^\uFEFF/,"").split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith("#")).slice(0,200).map(x=>/^[a-z]+:\/\//i.test(x)?x:x.split(/[\\/]/).pop()!);const {rows}=await db.query<{id:string;name:string}>("SELECT id,name FROM files WHERE owner_id=$1 AND deleted_at IS NULL AND name=ANY($2::text[])",[owner,names]);const available=await playablePlaylistFiles(db,owner,rows.map(r=>r.id),playlist.kind);const current=await db.query("SELECT file_id FROM media_playlist_items WHERE owner_id=$1 AND playlist_id=$2",[owner,playlist.id]);const seen=new Set(current.rows.map(x=>x.file_id));const ids:string[]=[];const report=names.map(name=>{const matches=rows.filter(r=>r.name===name&&available.has(r.id));let status="missing";if(matches.length>1)status="ambiguous";else if(matches.length===1){const id=matches[0].id;if(seen.has(id))status="duplicate";else{seen.add(id);ids.push(id);status="ready";}}return {name,status};});if(action==="preview-playlist-import")return {report};if(playlist.smart_rule)throw new DriveError(400,"Choose a manual playlist.");if(!ids.length)throw new DriveError(400,"No new matching tracks.");await enforceConfiguredAccess(db,owner,"music.playlistImport");for(let i=0;i<ids.length;i+=100)await changePlaylist(db,owner,"add-playlist-file",{id:playlist.id,fileIds:ids.slice(i,i+100)});return {report};}
   if(action==="export-playlist"){await enforceConfiguredAccess(db,owner,"music.playlistExport");const details=await playlistDetails(db,owner,playlist.id);const clean=(v:unknown)=>String(v??"").replace(/[\r\n]/g," ");const tracks=details.items.filter(i=>i.available);if(body.format==="csv"){const cell=(v:unknown)=>'"'+clean(v).replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';return {csv:["Filename,Title,Artist,Album,Year",...tracks.map(i=>[i.name,i.tags?.title,i.tags?.artist,i.tags?.album,i.tags?.year].map(cell).join(","))].join("\r\n")};}return {m3u:"#EXTM3U\n"+tracks.map(i=>(body.format==="extended"?"#EXTINF:-1,"+clean([i.tags?.artist,i.tags?.title||i.name].filter(Boolean).join(" - "))+"\n":"")+clean(i.name)).join("\n")+"\n"};}
   if(action==="playlist-mixed-order"){if(playlist.smart_rule||playlist.kind!=="audio"||!Array.isArray(body.order)||body.order.length>400)throw new DriveError(400,"Invalid mixed order.");const details=await playlistDetails(db,owner,playlist.id);const allowed=new Set([...details.items.map(t=>t.id),...details.audius.map(t=>t.track_id.startsWith("flow:")?t.track_id:"audius:"+t.track_id)]);if(body.order.length!==allowed.size||new Set(body.order).size!==allowed.size||body.order.some(x=>!allowed.has(x)))throw new DriveError(400,"Playlist changed; refresh and retry.");await db.query("UPDATE media_playlists SET mixed_order=$3::jsonb WHERE id=$1 AND owner_id=$2",[playlist.id,owner,JSON.stringify(body.order)]);return {ok:true};}
