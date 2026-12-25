@@ -47,6 +47,7 @@ import {changePlaylist, listPlaylists, playlistDetails} from "./playlists.ts";
 import type {IncomingMessage, ServerResponse} from "node:http";
 import type {Pool, PoolClient} from "pg";
 import {readOfficeSource, changeSharing, listSharedLinks, downloadFile, downloadSharedFile, sharedFileDetails, listFiles, listPhotoTrash, listVersions, openFileMedia, mediaContentType, readOfficePreview, manageFile, manageFiles, moveFiles, readUpload, restorePhotoTrash, restoreVersion, revokeTransfer, saveFile, searchFileMedia, storageUsage, uploadDetails} from "./drive-files.ts";
+import {skipDuplicateSongUpload} from "./song-duplicates.ts";
 import type {FileStorage} from "./drive-files.ts";
 import {restorePhotoFolder,changeFolder, DriveError, listFolders, trashFolder, searchDrive, folderId} from "./drive.ts";
 import {
@@ -580,7 +581,7 @@ export function createAccounts({pool, origin, key, sendLink, storage, sendWelcom
       if(action==="companion/drive/usage"&&req.method==="GET"){const owner=await companionOwner(pool,req.headers.authorization,"drive.read");res.setHeader("Cache-Control","private, no-store");return respond(await storageUsage(pool,owner));}
       if(action==="companion/drive/share"&&req.method==="POST"){const owner=await companionOwner(pool,req.headers.authorization,"drive.upload");const body=await readBody(req,8192);const result=await transaction(async db=>{const active=await companionOwner(db,req.headers.authorization,"drive.upload");if(active!==owner)fail(409,"Companion account changed.");const link=await changeSharing(db,owner,field(body,"id"),true,key,{hours:body.hours??168,downloadLimit:body.downloadLimit??null,password:body.password??""},false);if(!link)fail(500,"Share link could not be created.");return {...link,url:origin+"/share#"+link.value};});return respond(result);}
       if(action==="companion/drive/download"&&req.method==="GET"){const owner=await companionOwner(pool,req.headers.authorization,"drive.read");if(!storage)fail(503,"Drive storage is unavailable.");const q=new URLSearchParams(req.url?.split("?")[1]);const url=await downloadFile(pool,storage,owner,q);return respond({url});}
-      if(action==="companion/drive/upload"&&req.method==="POST"){const owner=await companionOwner(pool,req.headers.authorization,"drive.upload");if(!storage)fail(503,"Drive storage is unavailable.");await rateLimit("companion-drive-upload",owner,120,900);const details=uploadDetails(req);const payload=await readUpload(req,storage,owner,details);const result=await transaction(async db=>{const active=await companionOwner(db,req.headers.authorization,"drive.upload");if(active!==owner)fail(409,"Companion account changed.");await checkConfiguredAccess(db,owner,"drive.upload");const saved=await saveFile(db,storage,owner,details,payload,{});await qualifyReferral(db,owner);return saved;});return respond(result);}
+      if(action==="companion/drive/upload"&&req.method==="POST"){const owner=await companionOwner(pool,req.headers.authorization,"drive.upload");if(!storage)fail(503,"Drive storage is unavailable.");await rateLimit("companion-drive-upload",owner,120,900);const details=uploadDetails(req);const payload=await readUpload(req,storage,owner,details);const stagedKey="key" in payload?payload.key:undefined;let kept=false;try{const result=await transaction(async db=>{const active=await companionOwner(db,req.headers.authorization,"drive.upload");if(active!==owner)fail(409,"Companion account changed.");await checkConfiguredAccess(db,owner,"drive.upload");const duplicate=await skipDuplicateSongUpload(db,owner,details,payload);if(duplicate)return duplicate;const saved=await saveFile(db,storage,owner,details,payload,{});kept=saved.created;await qualifyReferral(db,owner);return saved;});if("skipped" in result){res.statusCode=200;return respond(result);}return respond(result);}finally{if(stagedKey&&!kept)await storage.remove(stagedKey).catch(()=>console.error("OneDock upload cleanup failed."));}}
       if(action==="companion/vault/state"&&req.method==="GET"){const owner=await companionOwner(pool,req.headers.authorization,"vault.write");res.setHeader("Cache-Control","private, no-store");return respond({...await vaultState(pool,owner),premium:(await applicationEntitlement(pool,owner,"vault")).premium});}
       if(action==="companion/vault/files"&&req.method==="GET"){const owner=await companionOwner(pool,req.headers.authorization,"vault.write");res.setHeader("Cache-Control","private, no-store");return respond(await vaultList(pool,owner));}
       if(action==="companion/vault/save"&&req.method==="POST"){const owner=await companionOwner(pool,req.headers.authorization,"vault.write");await rateLimit("companion-vault-write",owner,30,60);const query=new URLSearchParams(req.url?.split("?")[1]);const id=folderId(query.get("id"),"file");const upload=await readVaultUpload(req);const result=await transaction(async db=>{const active=await companionOwner(db,req.headers.authorization,"vault.write");if(active!==owner)fail(409,"Companion account changed.");const premium=(await applicationEntitlement(db,owner,"vault")).premium;return storeVaultFile(db,owner,id,upload,storage,premium);});await cleanupVaultObjects(pool,storage);return respond(result);}
@@ -908,8 +909,8 @@ export function createAccounts({pool, origin, key, sendLink, storage, sendWelcom
           if(["edit","repair","suggest"].includes(String(details.action))){
             return respond(await updateFlow(pool,storage,details));
           }
-          await publishFlow(pool,actor.id,details,storage);
-          return respond({ok:true});
+          const published=await publishFlow(pool,actor.id,details,storage);
+          return respond(published ?? {ok:true});
         }
       }
       if(action==="drive/photo-hidden"&&req.method==="GET"){const user=await sessionUser(pool,sessionHash);return respond(await hiddenPhotoIds(pool,user.id));}
@@ -1116,6 +1117,10 @@ export function createAccounts({pool, origin, key, sendLink, storage, sendWelcom
             } else if(companion){await companionOwner(db,req.headers.authorization,"drive.upload");}else await sessionUser(db, sessionHash);
             if(!backupUpload) await checkConfiguredAccess(db,user.id,"drive.upload");
             if(action==="drive/upload"&&syncQuery.get("musicId3")==="1"){const id=folderId(syncQuery.get("replace"));const media=await searchFileMedia(db,user.id,[id]);if(!media.get(id)?.playable)fail(404,"Track unavailable.");await enforceConfiguredAccess(db,user.id,"music.id3");}
+            if (action === "drive/upload" && !backupUpload) {
+              const duplicate = await skipDuplicateSongUpload(db, user.id, details, data);
+              if (duplicate) return duplicate;
+            }
             const saved = backupSet && device
               ? await saveDeviceBackup(db, storage, device, backupSet, req.headers["x-zunko-backup-path"], req.headers["x-zunko-backup-hash"], details, data, staged)
               : await saveFile(db, storage, user.id, details, data, staged);
@@ -1127,8 +1132,13 @@ export function createAccounts({pool, origin, key, sendLink, storage, sendWelcom
           if (!stored && staged.key) {
             await storage.remove(staged.key).catch(() => console.error("OneDock upload cleanup failed."));
           }
-          res.statusCode = result.created ? 201 : 200;
-          return respond({file: result.file});
+          if ("skipped" in result && result.skipped) {
+            res.statusCode = 200;
+            return respond(result);
+          }
+          const savedResult = result as {created: boolean; file: unknown};
+          res.statusCode = savedResult.created ? 201 : 200;
+          return respond({file: savedResult.file});
         } catch (error) {
           if (staged.key && !stored) {
             await storage.remove(staged.key).catch(() => console.error("OneDock upload cleanup failed."));

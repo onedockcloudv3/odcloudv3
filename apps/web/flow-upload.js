@@ -19,7 +19,16 @@ export async function publishTrack(item, artist, album, progress) {
     const result = await uploadBinary("/api/account/drive/upload?upload=" + item.uploadId, item.file, {
       "Content-Type":"application/octet-stream", "X-Zunko-File-Name":encodeURIComponent(item.file.name)
     }, {progress});
-    item.saved = result.file;
+    if (result.skipped) {
+      // Already published to Flow: do not store or publish another copy.
+      if (result.duplicateOf === "flow" || !result.file?.version_id) {
+        item.skipped = true;
+        item.skipReason = result.reason || "Skipped: this song is already in Flow.";
+        return {skipped:true, duplicateOf:result.duplicateOf || "flow", reason:item.skipReason};
+      }
+      // Already in this account's Drive music: publish that existing file instead of uploading a second copy.
+      item.saved = result.file;
+    } else item.saved = result.file;
   }
   const path = (item.file?.webkitRelativePath || "").split("/");
   const hints = {};
@@ -38,5 +47,11 @@ export async function publishTrack(item, artist, album, progress) {
   }
   if(item.genre) hints.genre=item.genre;
   if(item.albumArtist) hints.albumArtist=item.albumArtist;
-  await flowRequest({id:item.saved.id, version:item.saved.version_id, artist, album, ...hints});
+  const published = await flowRequest({id:item.saved.id, version:item.saved.version_id, artist, album, ...hints});
+  if (published?.skipped) {
+    item.skipped = true;
+    item.skipReason = published.reason || "Skipped: this song is already in Flow.";
+    return published;
+  }
+  return published;
 }

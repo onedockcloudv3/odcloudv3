@@ -253,7 +253,7 @@ const credit=document.createElement("small");credit.textContent="Discovery power
      for(const [index,file] of files.entries()){
       message.textContent="Uploading "+(index+1)+" of "+files.length+" · "+file.name;
       const item={file};
-      try{await publishTrack(item,artist.value,album.value.trim());}
+      try{const published=await publishTrack(item,artist.value,album.value.trim());if(published?.skipped)failures.push(file.name+" — "+(published.reason||"Skipped: this song is already in Flow or My Music."));}
       catch(e){failures.push(file.name+(item.saved?" (saved in Drive)":"")+" — "+e.message);}
      }
      if(!failures.length)specialUploads();

@@ -15,7 +15,8 @@ test("publishing checks the owner's exact version and derives the type from Driv
  const calls=[];
  const db={async query(sql,args){calls.push(args);return {rows:[{name:"01 Song.MP3"}]};}};
  await publishFlow(db,owner,{id,version,album:" Album ",artist:"Artist"},{mediaUrl:async()=>{throw Error("Offline");}});
- assert.deepEqual(calls,[[owner,id,version],[version,"Song","Artist","Album","","","01","","",["artist","album"],"audio/mpeg"]]);
+ assert.deepEqual(calls[0],[owner,id,version]);
+ assert.deepEqual(calls.at(-1),[version,"Song","Artist","Album","","","01","","",["artist","album"],"audio/mpeg"]);
  await assert.rejects(publishFlow({query:async()=>({rows:[{name:"movie.mp4"}]})},owner,{id,version}),/audio file/);
 });
 

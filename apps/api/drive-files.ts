@@ -9,6 +9,7 @@ import type {Part, Storage} from "../../packages/storage/index.ts";
 import {digest, token, sealSecret, openSecret, hashPassword, checkPassword} from "./account-crypto.ts";
 import {convertLegacyOffice} from "./legacy-office.ts";
 import {DriveError, drivePage, findFolder, folderId} from "./drive.ts";
+import {findSongDuplicate, songIdentity, isAudioFileName, type SongDuplicate} from "./song-duplicates.ts";
 
 export const maxUploadBytes = 1024 * 1024 * 1024;
 const uploadPartBytes = 8 * 1024 * 1024;
@@ -792,7 +793,11 @@ export async function publishFlow(pool: Pool, owner: string, body: Record<string
   if(!tags.albumArtist)tags.albumArtist=cleanTag(body.folderArtist);
   const manual=musicFields.filter(k=>cleanTag(body[k]));
   for(const k of manual) tags[k]=cleanTag(body[k]);
+  const {rows:[stored]}=await pool.query<{content_sha256:string|null;bytes:string}>("SELECT v.content_sha256,o.bytes FROM file_versions v JOIN storage_objects o ON o.id=v.object_id AND o.owner_id=v.owner_id WHERE v.id=$1",[version]);
+  const duplicate=await findSongDuplicate(pool,owner,songIdentity(file.name,Number(stored?.bytes??file.bytes),stored?.content_sha256,{title:tags.title,artist:tags.artist}),{ignoreVersionId:version});
+  if(duplicate?.duplicateOf==="flow") return {...duplicate, reason:"Skipped: this song is already in Flow ("+(duplicate.existing.name)+")."};
   await pool.query(`INSERT INTO flow_uploads(version_id,title,artist,album,genre,album_artist,track,disc,release_year,manual_fields,media_type)
     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT (version_id) DO NOTHING`,
     [version,...musicFields.map(k=>tags[k]),manual,type]);
+  return {ok:true};
 }
