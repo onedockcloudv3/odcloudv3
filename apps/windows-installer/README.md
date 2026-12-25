@@ -6,6 +6,6 @@ OneDock Music opens the existing OneDock library in an Electron window. It uses 
 
 The **OneDock Apps for Windows** GitHub Actions workflow builds the three packages, embeds them in the combined installer, verifies an unattended install on Windows, and uploads the four executables with checksums. These are unsigned test builds. A production release needs an approved signing identity and signed copies of the child installers and the combined installer.
 
-To add a product, build its x64 installer in the workflow, pass its absolute path to NSIS as a define, and give it a new section in `ZunkoApps.nsi` using the `InstallApp` macro. Include its executable in the unattended verification.
+To add a product, build its x64 installer in the workflow, pass its absolute path to NSIS as a define, and give it a new section in `OneDockApps.nsi` using the `InstallApp` macro. Include its executable in the unattended verification.
 
 OneDock Drive upgrades OneDock Sync in place. The existing app ID and encrypted account configuration are retained for compatibility. Visible app and installer names now use OneDock, while existing local sync data remains in place. Files On-Demand and a virtual drive letter are outside this test build.
