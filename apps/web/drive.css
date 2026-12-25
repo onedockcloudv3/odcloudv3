@@ -1814,3 +1814,7 @@ body:has(.drive-life-page #drive-browser) #drive-nav[data-file-drop]{
 .player-lyrics-panel p{margin:0;white-space:pre-wrap;color:#c5d7ed}
 .player-lyrics,.player-share{width:auto!important;padding:0 8px!important;font-size:.75rem}
 
+.music-service-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.music-service-links a{font-size:.72rem;padding:2px 7px;border-radius:999px;background:#17345f;color:#9fd0ff;text-decoration:none}
+.music-service-links a:hover{background:#1f4f8a;color:#fff}
+
