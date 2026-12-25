@@ -55,6 +55,18 @@ services:
         sync: false
       - key: STRIPE_PRICE_LIFE_PETS_MONTHLY
         sync: false
+      - key: STRIPE_PRICE_LIFE_ESTATE_MONTHLY
+        sync: false
+      - key: STRIPE_PRICE_LIFE_MOTOR_MONTHLY
+        sync: false
+      - key: STRIPE_PRICE_LIFE_FINANCE_MONTHLY
+        sync: false
+      - key: STRIPE_PRICE_LIFE_TRAVEL_MONTHLY
+        sync: false
+      - key: STRIPE_PRICE_LIFE_HERITAGE_MONTHLY
+        sync: false
+      - key: STRIPE_PRICE_LIFE_KITCHEN_MONTHLY
+        sync: false
       - key: STRIPE_PRICE_LIFE_SIGN_MONTHLY
         sync: false
       - key: STRIPE_PRICE_LIFE_COMPLETE_MONTHLY
