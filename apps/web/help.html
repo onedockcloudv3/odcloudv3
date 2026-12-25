@@ -52,6 +52,16 @@
     .help-bottom-cta{margin-top:38px;padding:27px;border:1px solid rgba(64,146,236,.3);border-radius:18px;background:linear-gradient(130deg,rgba(20,96,177,.1),rgba(97,73,210,.07));text-align:center}
     .help-bottom-cta h2{margin:0 0 7px;font-size:22px}.help-bottom-cta p{margin:0 0 16px;color:var(--z-muted,#607086);font-size:14px}
     .help-bottom-cta .help-contact-link{min-width:160px}.help-registered-address{margin:22px 0 0;padding-top:14px;border-top:1px solid var(--z-border,#dce5f0);color:var(--z-muted,#718096);font-size:11px;line-height:1.55;text-align:center}
+
+    .help-tickets{margin:8px 0 28px;padding:18px;border:1px solid var(--z-border,#dce5f0);border-radius:16px;background:var(--z-surface,#fff)}
+    .ticket-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .ticket-panel{display:grid;gap:8px}
+    .ticket-panel input,.ticket-panel select,.ticket-panel textarea,.ticket-panel button{min-height:40px;border:1px solid var(--z-border,#cbd5e1);border-radius:8px;padding:8px 10px;background:var(--z-bg,#fff);color:var(--z-text,#172334)}
+    .ticket-panel textarea{min-height:90px}
+    .ticket-panel button{background:#176ed0;color:#fff;font-weight:700;border:0;cursor:pointer}
+    #ticket-list{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+    #ticket-list button{width:100%;text-align:left}
+    @media(max-width:700px){.ticket-layout{grid-template-columns:1fr}}
     @media(max-width:640px){.help-center{width:calc(100% - 26px);margin:24px auto 58px}.help-hero{padding:28px 21px;border-radius:18px}.help-hero>p{font-size:15px}.help-search-wrap{margin-top:22px}#help-search{height:54px;font-size:15px}.help-contact-strip{align-items:flex-start;flex-direction:column;padding:17px}.help-contact-link{width:100%;box-sizing:border-box}.help-category{padding:13px;border-radius:14px}.help-question{padding:12px 11px;font-size:13px}.help-answer{padding:0 12px 14px 25px;font-size:13px}.help-group{margin-top:28px}}
     @media(prefers-reduced-motion:reduce){.help-faq,.help-chevron,.help-contact-link{transition:none}}
   </style>
@@ -75,6 +85,27 @@
       <a class="help-contact-link" href="/contact">Contact Support <span aria-hidden="true">→</span></a>
     </aside>
 
+    
+    <section class="help-tickets" id="support-tickets" aria-labelledby="tickets-title">
+      <div class="help-group-heading"><span class="help-group-icon" aria-hidden="true">✉</span><div><h2 id="tickets-title">Support tickets</h2><p>Open a ticket, follow replies, and see the status. Sign in so the ticket stays on your account.</p></div></div>
+      <p id="ticket-status" role="status"></p>
+      <div class="ticket-layout">
+        <form id="ticket-form" class="ticket-panel">
+          <h3>New ticket</h3>
+          <label>Subject<input name="subject" maxlength="120" required></label>
+          <label>Category<select name="category"><option>Account</option><option>Billing</option><option>Drive</option><option>Music</option><option>Booking</option><option>Other</option></select></label>
+          <label>Priority<select name="priority"><option value="low">Low</option><option value="normal" selected>Normal</option><option value="high">High</option></select></label>
+          <label>Message<textarea name="message" maxlength="4000" required></textarea></label>
+          <button type="submit">Open ticket</button>
+        </form>
+        <div class="ticket-panel">
+          <h3>Your tickets</h3>
+          <ul id="ticket-list"></ul>
+          <div id="ticket-thread" hidden></div>
+        </div>
+      </div>
+    </section>
+
     <div id="help-faq-content">
 
       <section class="help-group" data-group="getting-started" aria-labelledby="help-start-title">
@@ -82,6 +113,7 @@
         <section class="help-category" data-category="Getting started">
           <h3 class="help-category-title"><span aria-hidden="true">★</span> Getting started</h3>
           <div class="help-faq-list">
+            <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">How do I open a support ticket?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Sign in, then use Support tickets on this page. Choose a category and priority, describe the issue, and send it. You can reply on the same ticket and see whether it is open, waiting, resolved or closed.</p></div></article>
             <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">What is OneDock?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>OneDock is a personal workspace for your files, photos, music, documents and life records. You can store files in Drive, organise photos and music, create documents in Office, keep private records in Vault, and use tools such as Convert and Transfer.</p></div></article>
             <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">How do I sign in and open my apps?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Sign in with the email and password for your OneDock account. After you sign in, use the main menu to open Drive, Photos, Music, Office, Life, Vault and the other apps included with your membership.</p></div></article>
             <article class="help-faq"><button class="help-question" type="button" aria-expanded="false"><span class="help-question-label">Where do I find account settings?</span><span class="help-chevron" aria-hidden="true">⌄</span></button><div class="help-answer" hidden><p>Open <a href="/account">Account</a> from the menu. There you can review your profile, change your password, see storage usage, and manage membership and billing options.</p></div></article>
@@ -247,6 +279,6 @@
     <p class="help-registered-address"><strong>Company address:</strong> OneDock Cloud, 120 Triple Diamond Blvd, Unit E, Suite AAD5JW, North Venice, FL 34275-3641, USA</p>
   </main>
 
-  <script src="/help.js?v=answers-csp1" defer></script>
+  <script src="/help.js?v=tickets-1" defer></script>
 </body>
 </html>

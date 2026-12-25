@@ -17,6 +17,7 @@ import {createAccounts,requestSessionHash} from "./accounts.ts";
 import {handleChaseRequest} from "./chase.ts";
 import {handleSignRequest} from "./sign.ts";
 import {handleBookingRequest} from "./booking.ts";
+import {handleSupportRequest} from "./support.ts";
 import {handleLifeRequest} from "./life.ts";
 import {handleSecureConnect} from "./secure-communications.ts";
 import {handleMeetingRequest} from "./meeting-rooms.ts";
@@ -659,6 +660,11 @@ scripts.set("/sign.js",webFile("sign.js"));
     if (pathname.startsWith("/api/life/")) {
       if(!options?.pool){res.statusCode=503;res.end(JSON.stringify({error:"OneDock Life is unavailable."}));return;}
       void handleLifeRequest(req,res,pathname,{pool:options.pool,origin:options.origin,key:options.key});
+      return;
+    }
+    if (pathname.startsWith("/api/support/")) {
+      if(!options?.pool){res.statusCode=503;res.end(JSON.stringify({error:"Support tickets are unavailable."}));return;}
+      void handleSupportRequest(req,res,pathname,{pool:options.pool,origin:options.origin});
       return;
     }
     if (pathname.startsWith("/api/booking")) {
