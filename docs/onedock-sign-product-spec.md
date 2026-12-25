@@ -19,16 +19,22 @@ OneDock Sign is the OneDock electronic-signature application. It uses the existi
 - Subscription gating (Sign add-on with 3-day trial)
 - Sender UI at `/sign` with overview metrics, request list, templates, audit trail, create/review/send flow
 
-### Field placement (newly added)
-Migration `2004.sql` introduces the `sign_fields` table for normalized (0–1) signature, initials, date, text and checkbox fields with page, position, dimensions and recipient assignment. Backend support for placing and stamping these fields onto the source PDF (instead of only appending a signature page) is the next incremental step.
+### Field placement
+- Migration `2004.sql` creates the `sign_fields` table (normalized 0–1 coordinates for signature, initials, date, text and checkbox fields).
+- `apps/api/sign-fields.ts` provides list/save endpoints and `stampSignFields` (pdf-lib) so fields can be burned into the PDF at signing time instead of only appending a signature page.
+- Interactive placement UI is available from the request review flow (page selector + click-to-place overlay with live normalized coordinates).
+
+### Reminders and expiry
+- Envelopes already store `expires_at`. Migration `2005.sql` adds `reminders_enabled`, `last_reminder_at` and a `sign_reminders` delivery log.
+- `processSignExpiryAndReminders` marks overdue envelopes as expired and returns (or sends) reminder candidates for outstanding signers whose deadline is within 3 days (rate-limited to once per 24 h).
 
 ## Remaining work for full production readiness
 
-1. **Interactive field placement UI** — visual overlay on PDF preview to position fields; stamp them with pdf-lib during signing.
-2. **Automatic reminders** — scheduled job using existing email infrastructure, with quiet hours, stop conditions and delivery history.
-3. **Stronger identity verification** — optional OTP or third-party provider, recording method/result without excess PII.
-4. **Team / workspace roles** — reuse existing business/family group model for shared templates and delegated sending.
-5. **Automated tests** — ownership isolation, token replay, concurrent completion, audit chain, Drive isolation, field stamping.
+1. **Full visual PDF overlay** — wire the placer to a rendered PDF page (pdf.js) for pixel-perfect placement; currently uses a relative page canvas.
+2. **Scheduled job** — call `processSignExpiryAndReminders` from a cron or worker and supply the existing email sender.
+3. **Stronger identity verification** — optional OTP or third-party provider.
+4. **Team / workspace roles** — reuse business/family groups for shared templates.
+5. **Automated tests** — ownership isolation, token replay, concurrent completion, audit chain, field stamping.
 6. **Independent security review** before marketing as production-ready.
 
 ## Security model (current)
@@ -41,4 +47,4 @@ Migration `2004.sql` introduces the `sign_fields` table for normalized (0–1) s
 - Explicit consent required before signature submission
 - Rate limiting on authentication attempts
 
-See the API implementation in `apps/api/sign.ts`, web UI in `apps/web/sign.html` + `sign.js`, and recipient portal in `sign-recipient.html` + `sign-recipient.js`.
+See the API implementation in `apps/api/sign.ts` and `apps/api/sign-fields.ts`, web UI in `apps/web/sign.html` + `sign.js`, and recipient portal in `sign-recipient.html` + `sign-recipient.js`.
