@@ -1798,3 +1798,9 @@ body:has(.drive-life-page #drive-browser) #drive-nav[data-file-drop]{
  body:has(.drive-life-page #drive-browser) .folder-tree-heading{margin-top:5px}
 }
 
+.player-wave-wrap{position:relative;flex:1;min-width:0;height:42px}
+.player-wave{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.player-wave-wrap #track-seek{position:absolute;inset:0;opacity:0;cursor:pointer}
+.player-art,.music-cover{display:grid;place-items:center;width:52px;height:52px;border-radius:10px;overflow:hidden;background:#17345f;color:#9fd0ff}
+.player-art img,.music-cover img{width:100%;height:100%;object-fit:cover}
+.music-queue-panel input[type=search]{width:100%;margin:8px 0;padding:8px 10px;border:1px solid #294a70;border-radius:8px;background:#0b1b35;color:#f4f8ff}

@@ -1,4 +1,4 @@
-import {musicPlayer} from "./drive-audio.js?v=left-persistent-1";
+import {musicPlayer} from "./drive-audio.js?v=sonaar-player-1";
 // Pages framed inside the Drive workspace already have the outer player.
 if(!document.getElementById("music-player")){
   const player=document.createElement("section");
@@ -16,7 +16,7 @@ if(!document.getElementById("music-player")){
           <button id="track-toggle" type="button" aria-label="Play" title="Play">▶</button>
           <button id="track-next" type="button" aria-label="Next track" title="Next track">▶</button>
         </div>
-        <div class="player-timeline"><span id="track-elapsed">0:00</span><input id="track-seek" type="range" min="0" max="0" step="1" value="0" aria-label="Playback position" disabled><span id="track-duration">0:00</span></div>
+        <div class="player-timeline"><span id="track-elapsed">0:00</span><div class="player-wave-wrap"><canvas id="track-wave" class="player-wave" width="640" height="42" aria-hidden="true"></canvas><input id="track-seek" type="range" min="0" max="0" step="1" value="0" aria-label="Playback position" disabled></div><span id="track-duration">0:00</span></div>
       </div>
       <div class="player-options"><button id="track-mute" type="button" aria-label="Mute" title="Mute"><span id="track-volume-icon">◖))</span></button><input id="track-volume" type="range" min="0" max="100" value="100" aria-label="Volume"><button id="close-player" type="button" aria-label="Stop playback" title="Stop playback">×</button></div>
     </div>

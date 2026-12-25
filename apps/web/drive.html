@@ -191,7 +191,10 @@
           </div>
           <div class="player-timeline">
             <span id="track-elapsed" aria-hidden="true">0:00</span>
-            <input id="track-seek" type="range" min="0" max="0" step="1" value="0" aria-label="Playback position" disabled>
+            <div class="player-wave-wrap">
+              <canvas id="track-wave" class="player-wave" width="640" height="42" aria-hidden="true"></canvas>
+              <input id="track-seek" type="range" min="0" max="0" step="1" value="0" aria-label="Playback position" disabled>
+            </div>
             <span id="track-duration" aria-hidden="true">0:00</span>
           </div>
         </div>
