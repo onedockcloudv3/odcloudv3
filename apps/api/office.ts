@@ -202,10 +202,9 @@ export async function officeWrite(db:PoolClient,owner:string,action:string,body:
     if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||/[\\x00-\\x1f\\x7f]/.test(email))throw new DriveError(400,"Enter a valid email address.");
     const {rows:[self]}=await db.query("SELECT email FROM users WHERE id=$1",[owner]);
     if(self?.email?.toLowerCase()===email)throw new DriveError(400,"You already own this document.");
-    const {rows:[target]}=await db.query("SELECT id FROM users WHERE lower(email)=lower($1) AND verified_at IS NOT NULL",[email]);
-    if(target){
-      await db.query("INSERT INTO office_members(document_id,user_id,role) VALUES($1,$2,$3) ON CONFLICT(document_id,user_id) DO UPDATE SET role=EXCLUDED.role",[id,target.id,body.role]);
-      await db.query("UPDATE office_invitations SET status='revoked',updated_at=now() WHERE document_id=$1 AND lower(email)=lower($2) AND status IN ('pending','sent')",[id,email]);
+    const {rows:[existingMember]}=await db.query("SELECT m.user_id FROM office_members m JOIN users u ON u.id=m.user_id WHERE m.document_id=$1 AND lower(u.email)=lower($2)",[id,email]);
+    if(existingMember){
+      await db.query("UPDATE office_members SET role=$3 WHERE document_id=$1 AND user_id=$2",[id,existingMember.user_id,body.role]);
       return {ok:true,member:true,email,role:body.role};
     }
     const raw=randomBytes(32).toString("hex"),hash=createHash("sha256").update(raw).digest("hex");
