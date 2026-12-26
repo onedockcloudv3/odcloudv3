@@ -247,7 +247,6 @@ async function openForm(id) {
   const result = await api("detail", {id});
   current = result.form;
   draft = structuredClone(current.draft);
-  $("forms-home").removeAttribute("aria-current");
   $("title").value = draft.title;
   $("description").value = draft.description;
   $("mode").value = draft.mode;
