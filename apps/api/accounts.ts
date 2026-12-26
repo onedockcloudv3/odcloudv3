@@ -1189,10 +1189,11 @@ export function createAccounts({pool, origin, key, sendLink, storage, sendWelcom
         const user=await sessionUser(pool,sessionHash),value=field(body,"token");
         if(!/^[a-f0-9]{64}$/.test(value))fail(400,"This invitation link is invalid or expired.");
         const tokenHash=digest(value);
+        await pool.query("UPDATE office_invitations SET status='expired',updated_at=now() WHERE token_hash=$1 AND status IN ('pending','sent') AND expires_at<=now()",[tokenHash]);
         const accepted=await transaction(async db=>{
           const {rows:[inv]}=await db.query("SELECT * FROM office_invitations WHERE token_hash=$1 FOR UPDATE",[tokenHash]);
           if(!inv||!["pending","sent"].includes(inv.status))fail(400,"This invitation link is invalid, expired or already used.");
-          if(new Date(inv.expires_at).getTime()<=Date.now()){await db.query("UPDATE office_invitations SET status='expired',updated_at=now() WHERE id=$1",[inv.id]);fail(400,"This invitation has expired.");}
+          if(new Date(inv.expires_at).getTime()<=Date.now())fail(400,"This invitation has expired.");
           if(String(inv.email).toLowerCase()!==user.email.toLowerCase())fail(403,"Sign in with the email address this invitation was sent to.");
           await db.query("INSERT INTO office_members(document_id,user_id,role) VALUES($1,$2,$3) ON CONFLICT(document_id,user_id) DO UPDATE SET role=EXCLUDED.role",[inv.document_id,user.id,inv.role]);
           await db.query("UPDATE office_invitations SET status='accepted',accepted_at=now(),token_hash=token_hash||'revoked',updated_at=now() WHERE id=$1",[inv.id]);
