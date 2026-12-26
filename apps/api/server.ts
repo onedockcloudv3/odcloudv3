@@ -252,6 +252,7 @@ scripts.set("/sign.js",webFile("sign.js"));
     pages.set(route, webFile("docs.html"));
   }
 
+  pages.set("/office/accept", webFile("office-accept.html"));
   pages.set("/office/pdf", webFile("pdf-editor.html"));
   pages.set("/office/forms", webFile("office-forms.html"));
   pages.set("/office/notes", webFile("office-notes.html"));
