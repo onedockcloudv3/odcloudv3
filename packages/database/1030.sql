@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS office_invitations (
   id bigserial PRIMARY KEY,
-  document_id text NOT NULL REFERENCES office_documents(id) ON DELETE CASCADE,
-  invited_by text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  document_id uuid NOT NULL REFERENCES office_documents(id) ON DELETE CASCADE,
+  invited_by uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   email text NOT NULL,
   role text NOT NULL CHECK (role IN ('viewer','commenter','editor')),
   token_hash text NOT NULL UNIQUE,
