@@ -225,3 +225,35 @@ body:has(.drive-life-page #drive-browser) .folder-tree-row :is(a,button):focus-v
 body:has(.drive-life-page #drive-browser) .folder-tree-row [aria-current="page"] {
   color: #ffffff !important;
 }
+
+
+/* Force high-contrast folder labels and disclosure arrows in the Drive tree. */
+body:has(.drive-life-page #drive-browser) #folder-tree,
+body:has(.drive-life-page #drive-browser) #folder-tree *,
+body:has(.drive-life-page #drive-browser) #folder-tree .folder-tree-row,
+body:has(.drive-life-page #drive-browser) #folder-tree .folder-tree-row *,
+body:has(.drive-life-page #drive-browser) #folder-tree .folder-tree-name,
+body:has(.drive-life-page #drive-browser) #folder-tree .folder-tree-label,
+body:has(.drive-life-page #drive-browser) #folder-tree .folder-tree-toggle,
+body:has(.drive-life-page #drive-browser) #folder-tree button,
+body:has(.drive-life-page #drive-browser) #folder-tree a {
+  color: #ffffff !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+body:has(.drive-life-page #drive-browser) #folder-tree svg,
+body:has(.drive-life-page #drive-browser) #folder-tree svg *,
+body:has(.drive-life-page #drive-browser) #folder-tree .folder-chevron,
+body:has(.drive-life-page #drive-browser) #folder-tree .folder-tree-arrow,
+body:has(.drive-life-page #drive-browser) #folder-tree [aria-hidden="true"] {
+  color: #ffffff !important;
+  fill: none !important;
+  stroke: #ffffff !important;
+  opacity: 1 !important;
+}
+body:has(.drive-life-page #drive-browser) #folder-tree .folder-tree-row:hover,
+body:has(.drive-life-page #drive-browser) #folder-tree .folder-tree-row:focus-within,
+body:has(.drive-life-page #drive-browser) #folder-tree [aria-current="page"] {
+  color: #ffffff !important;
+  background: #24466b !important;
+}
