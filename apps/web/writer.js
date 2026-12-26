@@ -164,7 +164,7 @@ async function showShare(){
     row.append(info);
     if(canManage&&["pending","sent","failed","expired"].includes(invite.status)){
       if(["failed","expired"].includes(invite.status))actionButton(row,"Resend",async()=>{try{const response=await api("share",{id:doc.id,email:invite.email,role:invite.role});statusLine.textContent=response.ok===false?response.error:"Invitation email sent.";await renderMembers();}catch(e){statusLine.textContent=e.message;}});
-      actionButton(row,"Revoke",async()=>{try{await api("unshare",{id:doc.id,invitationId:invite.id});statusLine.textContent="Invitation revoked.";await renderMembers();}catch(e){statusLine.textContent=e.message;}});
+      if(["pending","sent"].includes(invite.status))actionButton(row,"Revoke",async()=>{try{await api("unshare",{id:doc.id,invitationId:invite.id});statusLine.textContent="Invitation revoked.";await renderMembers();}catch(e){statusLine.textContent=e.message;}});
     }
     invitations.append(row);
    }
