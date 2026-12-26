@@ -1,9 +1,14 @@
--- OneDock Sign reminders and expiry tracking
--- Supports automatic reminders before envelope expiry and a delivery history.
-
-ALTER TABLE sign_envelopes
-  ADD COLUMN IF NOT EXISTS reminders_enabled boolean NOT NULL DEFAULT true,
-  ADD COLUMN IF NOT EXISTS last_reminder_at timestamptz;
+-- OneDock Sign reminders and expiry tracking.
+-- Sign is an optional module, so only alter its envelope table when installed.
+DO $$
+BEGIN
+  IF to_regclass('public.sign_envelopes') IS NOT NULL THEN
+    ALTER TABLE sign_envelopes
+      ADD COLUMN IF NOT EXISTS reminders_enabled boolean NOT NULL DEFAULT true,
+      ADD COLUMN IF NOT EXISTS last_reminder_at timestamptz;
+  END IF;
+END
+$$;
 
 CREATE TABLE IF NOT EXISTS sign_reminders (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -15,6 +20,7 @@ CREATE TABLE IF NOT EXISTS sign_reminders (
   metadata jsonb NOT NULL DEFAULT '{}'::jsonb
 );
 
-CREATE INDEX IF NOT EXISTS sign_reminders_envelope_idx ON sign_reminders(owner_id, envelope_id, sent_at DESC);
+CREATE INDEX IF NOT EXISTS sign_reminders_envelope_idx
+  ON sign_reminders(owner_id, envelope_id, sent_at DESC);
 
 COMMENT ON TABLE sign_reminders IS 'Delivery history for OneDock Sign reminder and expiry notifications.';
