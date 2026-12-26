@@ -140,7 +140,44 @@ const canEdit=!doc.readOnly&&["owner","editor",undefined].includes(doc.access_ro
 if(!canEdit)canvas.contentEditable="false";
 function actionButton(parent,label,fn){const b=el("button","",label);b.type="button";b.onclick=fn;parent.append(b);return b;}
 async function loadCollaboration(){const result=await api("collaboration",null,"?id="+encodeURIComponent(doc.id));return result;}
-async function showShare(){collaborationDialog.replaceChildren(el("h2","","Share document"));const intro=el("p","","Invite OneDock users and choose what they can do.");collaborationDialog.append(intro);const email=el("input","");email.type="email";email.placeholder="name@example.com";email.setAttribute("aria-label","Collaborator email");const role=el("select","");for(const [value,label] of [["viewer","Can view"],["commenter","Can comment"],["editor","Can edit"]]){const o=el("option","",label);o.value=value;role.append(o);}collaborationDialog.append(email,role);const statusLine=el("p","","");collaborationDialog.append(statusLine);if(canManage){actionButton(collaborationDialog,"Invite",async()=>{try{await api("share",{id:doc.id,email:email.value.trim(),role:role.value});email.value="";statusLine.textContent="Invitation access granted.";await renderMembers();}catch(e){statusLine.textContent=e.message;}});}const members=el("div","writer-change-list");collaborationDialog.append(el("h3","","People with access"),members);async function renderMembers(){members.replaceChildren();try{const result=await api("members",null,"?id="+encodeURIComponent(doc.id));for(const member of result.members||[]){const row=el("div","writer-change-item",member.email+" · "+member.role);if(canManage){const change=el("select","");for(const value of ["viewer","commenter","editor"]) {const option=el("option","",value);option.value=value;option.selected=value===member.role;change.append(option);}change.onchange=async()=>{try{await api("share",{id:doc.id,email:member.email,role:change.value});}catch(e){statusLine.textContent=e.message;}};row.append(change);actionButton(row,"Remove",async()=>{try{await api("unshare",{id:doc.id,userId:member.user_id});await renderMembers();}catch(e){statusLine.textContent=e.message;}});}members.append(row);}}catch(e){members.textContent=e.message;}}await renderMembers();actionButton(collaborationDialog,"Close",()=>collaborationDialog.close());collaborationDialog.showModal();}
+async function showShare(){
+ collaborationDialog.replaceChildren(el("h2","","Share document"),el("p","","Invite anyone by email, including people who have not registered with OneDock. Access is granted only after they accept."));
+ const email=el("input","");email.type="email";email.placeholder="name@example.com";email.setAttribute("aria-label","Collaborator email");
+ const role=el("select","");for(const [value,label] of [["viewer","Can view"],["commenter","Can comment"],["editor","Can edit"]]){const o=el("option","",label);o.value=value;role.append(o);}
+ collaborationDialog.append(email,role);const statusLine=el("p","","");collaborationDialog.append(statusLine);
+ const members=el("div","writer-change-list");collaborationDialog.append(el("h3","","People with access"),members);
+ const invitations=el("div","writer-change-list");collaborationDialog.append(el("h3","","Invitations"),invitations);
+ async function renderMembers(){
+  members.replaceChildren();invitations.replaceChildren();
+  try{
+   const result=await api("members",null,"?id="+encodeURIComponent(doc.id));
+   for(const member of result.members||[]){
+    const row=el("div","writer-change-item",member.email+" · "+member.role);
+    if(canManage){const change=el("select","");for(const value of ["viewer","commenter","editor"]){const option=el("option","",value);option.value=value;option.selected=value===member.role;change.append(option);}change.onchange=async()=>{try{await api("share",{id:doc.id,email:member.email,role:change.value});statusLine.textContent="Permission updated.";await renderMembers();}catch(e){statusLine.textContent=e.message;}};row.append(change);actionButton(row,"Remove",async()=>{try{await api("unshare",{id:doc.id,userId:member.user_id});await renderMembers();}catch(e){statusLine.textContent=e.message;}});}
+    members.append(row);
+   }
+   const labels={sent:"Sent",pending:"Pending",accepted:"Accepted",expired:"Expired",failed:"Failed",revoked:"Revoked"};
+   for(const invite of result.invitations||[]){
+    const row=el("div","writer-change-item");const info=el("div","");info.append(el("strong","",invite.email+" · "+invite.role),el("p","",labels[invite.status]||invite.status));
+    if(invite.delivery_error)info.append(el("small","",invite.delivery_error));
+    if(invite.expires_at)info.append(el("small","","Expires "+new Date(invite.expires_at).toLocaleString()));
+    row.append(info);
+    if(canManage&&["pending","sent","failed","expired"].includes(invite.status)){
+      if(["failed","expired"].includes(invite.status))actionButton(row,"Resend",async()=>{try{const response=await api("share",{id:doc.id,email:invite.email,role:invite.role});statusLine.textContent=response.ok===false?response.error:"Invitation email sent.";await renderMembers();}catch(e){statusLine.textContent=e.message;}});
+      actionButton(row,"Revoke",async()=>{try{await api("unshare",{id:doc.id,invitationId:invite.id});statusLine.textContent="Invitation revoked.";await renderMembers();}catch(e){statusLine.textContent=e.message;}});
+    }
+    invitations.append(row);
+   }
+   if(!members.children.length)members.textContent="No accepted collaborators yet.";
+   if(!invitations.children.length)invitations.textContent="No invitations yet.";
+  }catch(e){members.textContent=e.message;}
+ }
+ if(canManage)actionButton(collaborationDialog,"Send invitation",async()=>{
+  if(!email.value.trim()){statusLine.textContent="Enter an email address.";return;}
+  try{const response=await api("share",{id:doc.id,email:email.value.trim(),role:role.value});if(response.ok===false)statusLine.textContent=response.error||"Email delivery failed.";else statusLine.textContent=response.member?"Access granted to an existing OneDock account.":"Invitation email sent. Access will be granted after acceptance.";email.value="";await renderMembers();}catch(e){statusLine.textContent=e.message;}
+ });
+ await renderMembers();actionButton(collaborationDialog,"Close",()=>collaborationDialog.close());collaborationDialog.showModal();
+}
 async function showComments(){commentsDialog.replaceChildren(el("h2","","Document comments"));const list=el("div","writer-change-list");commentsDialog.append(list);const form=el("textarea","");form.rows=3;form.maxLength=2000;form.placeholder="Write a comment…";commentsDialog.append(form);const statusLine=el("p","","");commentsDialog.append(statusLine);async function refreshComments(){try{const result=await loadCollaboration();list.replaceChildren();for(const comment of result.comments||[]){const item=el("section","writer-change-item");item.append(el("strong","",comment.email+" · "+new Date(comment.created_at).toLocaleString()),el("p","",comment.body));if(comment.resolved_at)item.append(el("small","","Resolved"));else if(["owner","editor","commenter"].includes(doc.access_role||"owner"))actionButton(item,"Resolve",async()=>{try{await api("resolve-comment",{id:doc.id,commentId:comment.id,resolved:true});await refreshComments();}catch(e){statusLine.textContent=e.message;}});list.append(item);}if(!list.children.length)list.textContent="No comments yet.";}catch(e){statusLine.textContent=e.message;}}actionButton(commentsDialog,"Post comment",async()=>{if(!form.value.trim())return;try{await api("comment",{id:doc.id,text:form.value.trim()});form.value="";await refreshComments();}catch(e){statusLine.textContent=e.message;}});actionButton(commentsDialog,"Close",()=>commentsDialog.close());await refreshComments();commentsDialog.showModal();}
 inviteButton.onclick=()=>void showShare();commentsButton.onclick=()=>void showComments();
 let collaborationSource=null,collaborationTimer=null;
