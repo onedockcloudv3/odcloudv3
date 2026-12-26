@@ -269,3 +269,27 @@ body:has(.drive-life-page #drive-browser) #folder-tree .folder-tree-status * {
   opacity: 1 !important;
   font-weight: 600 !important;
 }
+
+
+/* Definitive folder-tree contrast; this file is loaded after drive.css. */
+body.drive-life-page #folder-tree,
+body.drive-life-page #folder-tree li,
+body.drive-life-page #folder-tree .folder-tree-status,
+body.drive-life-page #folder-tree .folder-tree-link,
+body.drive-life-page #folder-tree .folder-tree-link span,
+body.drive-life-page #folder-tree .folder-tree-more,
+body.drive-life-page #folder-tree .folder-tree-toggle {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  opacity: 1 !important;
+}
+body.drive-life-page #folder-tree .folder-chevron {
+  border-color: #fff !important;
+  opacity: 1 !important;
+}
+body.drive-life-page #folder-tree .folder-tree-link:hover,
+body.drive-life-page #folder-tree .folder-tree-link[aria-current="page"],
+body.drive-life-page #folder-tree .folder-tree-row:focus-within {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
