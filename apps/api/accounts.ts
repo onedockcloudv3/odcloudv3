@@ -1194,7 +1194,7 @@ export function createAccounts({pool, origin, key, sendLink, storage, sendWelcom
           if(new Date(inv.expires_at).getTime()<=Date.now()){await db.query("UPDATE office_invitations SET status='expired',updated_at=now() WHERE id=$1",[inv.id]);fail(400,"This invitation has expired.");}
           if(String(inv.email).toLowerCase()!==user.email.toLowerCase())fail(403,"Sign in with the email address this invitation was sent to.");
           await db.query("INSERT INTO office_members(document_id,user_id,role) VALUES($1,$2,$3) ON CONFLICT(document_id,user_id) DO UPDATE SET role=EXCLUDED.role",[inv.document_id,user.id,inv.role]);
-          await db.query("UPDATE office_invitations SET status='accepted',accepted_at=now(),token_hash=encode(gen_random_bytes(32),'hex'),updated_at=now() WHERE id=$1",[inv.id]);
+          await db.query("UPDATE office_invitations SET status='accepted',accepted_at=now(),token_hash=token_hash||'revoked',updated_at=now() WHERE id=$1",[inv.id]);
           const {rows:[document]}=await db.query("SELECT id,title,kind FROM office_documents WHERE id=$1 AND deleted_at IS NULL",[inv.document_id]);
           if(!document)fail(404,"The shared document is no longer available.");
           return {document,role:inv.role};
