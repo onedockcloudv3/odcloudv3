@@ -190,7 +190,7 @@ export async function officeWrite(db:PoolClient,owner:string,action:string,body:
 
     if (action === "unshare") {
       if(body.invitationId!==undefined){
-        await db.query("UPDATE office_invitations SET status='revoked',token_hash=encode(gen_random_bytes(32),'hex'),updated_at=now() WHERE id=$1 AND document_id=$2 AND invited_by=$3 AND status IN ('pending','sent')",[body.invitationId,id,owner]);
+        await db.query("UPDATE office_invitations SET status='revoked',token_hash=token_hash||'revoked',updated_at=now() WHERE id=$1 AND document_id=$2 AND invited_by=$3 AND status IN ('pending','sent')",[body.invitationId,id,owner]);
         return {ok:true};
       }
       await db.query("DELETE FROM office_members WHERE document_id=$1 AND user_id=$2",[id,folderId(body.userId,"user")]);
