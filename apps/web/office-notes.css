@@ -276,3 +276,95 @@ body.notes-page .notes-card .notes-primary { background:#145fba !important; bord
 body.notes-page #note-list li:not(.notes-empty) { background:#fff !important; border:1px solid #cbd6e5 !important; }
 body.notes-page #note-list li>a { color:#14549b !important; }
 body.notes-page .notes-view-tabs a[aria-current], body.notes-page .notes-list a[aria-current] { background:#e5f0fc !important; color:#104d98 !important; }
+
+
+/* Follow the OneDock theme switcher: dark mode uses the shared navy palette. */
+:root[data-theme="dark"] body.notes-page {
+  background: #101827 !important;
+  color: #f5f7fa !important;
+  color-scheme: dark !important;
+}
+:root[data-theme="dark"] body.notes-page .notes-topbar {
+  background: #192538 !important;
+  border-color: #34465f !important;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 20%);
+}
+:root[data-theme="dark"] body.notes-page .notes-brand,
+:root[data-theme="dark"] body.notes-page .notes-intro h1,
+:root[data-theme="dark"] body.notes-page .notes-card h2,
+:root[data-theme="dark"] body.notes-page .notes-card h3,
+:root[data-theme="dark"] body.notes-page .notes-card label,
+:root[data-theme="dark"] body.notes-page .notes-card legend,
+:root[data-theme="dark"] body.notes-page .notes-card {
+  color: #f5f7fa !important;
+}
+:root[data-theme="dark"] body.notes-page .notes-shell {
+  background: #101827 !important;
+  color: #f5f7fa !important;
+}
+:root[data-theme="dark"] body.notes-page .notes-intro {
+  background: #192538 !important;
+  border-color: #34465f !important;
+}
+:root[data-theme="dark"] body.notes-page .notes-intro p,
+:root[data-theme="dark"] body.notes-page .notes-list small,
+:root[data-theme="dark"] body.notes-page .notes-files small,
+:root[data-theme="dark"] body.notes-page .notes-status,
+:root[data-theme="dark"] body.notes-page #notes-welcome p {
+  color: #b7c3d3 !important;
+}
+:root[data-theme="dark"] body.notes-page .notes-card,
+:root[data-theme="dark"] body.notes-page .notes-picker {
+  background: #1c293d !important;
+  color: #f5f7fa !important;
+  border-color: #34465f !important;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 18%);
+}
+:root[data-theme="dark"] body.notes-page .notes-card :is(input, textarea, select),
+:root[data-theme="dark"] body.notes-page .notes-picker input {
+  background: #101827 !important;
+  color: #f5f7fa !important;
+  border-color: #526780 !important;
+  color-scheme: dark;
+}
+:root[data-theme="dark"] body.notes-page .notes-card :is(input, textarea, select)::placeholder,
+:root[data-theme="dark"] body.notes-page .notes-picker input::placeholder {
+  color: #b7c3d3 !important;
+}
+:root[data-theme="dark"] body.notes-page .notes-card button,
+:root[data-theme="dark"] body.notes-page .notes-picker button {
+  background: #263750 !important;
+  color: #f5f7fa !important;
+  border-color: #526780 !important;
+}
+:root[data-theme="dark"] body.notes-page .notes-card .notes-primary {
+  background: #1674d1 !important;
+  border-color: #1674d1 !important;
+  color: #fff !important;
+}
+:root[data-theme="dark"] body.notes-page #note-list li:not(.notes-empty) {
+  background: #263750 !important;
+  border-color: #34465f !important;
+}
+:root[data-theme="dark"] body.notes-page #note-list li > a,
+:root[data-theme="dark"] body.notes-page .notes-page a,
+:root[data-theme="dark"] body.notes-page .notes-view-tabs a {
+  color: #8fc5ff !important;
+}
+:root[data-theme="dark"] body.notes-page .notes-view-tabs a[aria-current],
+:root[data-theme="dark"] body.notes-page .notes-list a[aria-current] {
+  background: #263f5c !important;
+  color: #fff !important;
+  box-shadow: inset 3px 0 #1674d1;
+}
+:root[data-theme="dark"] body.notes-page .notes-section {
+  background: #192538 !important;
+  border-color: #34465f !important;
+}
+:root[data-theme="dark"] body.notes-page .notes-editor-group,
+:root[data-theme="dark"] body.notes-page .notes-save-row {
+  border-color: #34465f !important;
+}
+:root[data-theme="dark"] body.notes-page .notes-picker::backdrop {
+  background: rgb(0 0 0 / 68%);
+}
