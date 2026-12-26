@@ -257,3 +257,15 @@ body:has(.drive-life-page #drive-browser) #folder-tree [aria-current="page"] {
   color: #ffffff !important;
   background: #24466b !important;
 }
+
+
+/* Empty/loading messages are direct list items, not folder-row descendants. */
+body:has(.drive-life-page #drive-browser) #folder-tree > li.folder-tree-status,
+body:has(.drive-life-page #drive-browser) #folder-tree li.folder-tree-status,
+body:has(.drive-life-page #drive-browser) #folder-tree .folder-tree-status,
+body:has(.drive-life-page #drive-browser) #folder-tree .folder-tree-status * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: 1 !important;
+  font-weight: 600 !important;
+}
