@@ -158,7 +158,7 @@ export function requestSessionHash(req:IncomingMessage,origin:string) {
   return tokenPattern.test(session)?digest(session):"";
 }
 
-export function createAccounts({pool, origin, key, sendLink, storage, sendWelcome, onError}: AccountOptions) {
+export function createAccounts({pool, origin, key, sendLink, storage, sendWelcome, sendOfficeInvitation, onError}: AccountOptions) {
   let activeUploads = 0;
   const secure = origin.startsWith("https:");
   const cookieName = secure ? "__Host-zunko_session" : "zunko_session";
@@ -1162,11 +1162,44 @@ export function createAccounts({pool, origin, key, sendLink, storage, sendWelcom
         "office/workspace-create","office/workspace-rename","office/workspace-delete","office/workspace-invite","office/workspace-remove-member","office/workspace-add-document","office/workspace-remove-document",
       ].includes(action)) {
         const user = await sessionUser(pool, sessionHash);
-        return respond(await transaction(async db => {
+        const result=await transaction(async db => {
           await db.query("SELECT id FROM users WHERE id=$1 FOR UPDATE", [user.id]);
           await sessionUser(db, sessionHash);
           return officeWrite(db, user.id, action.slice(7), body);
-        }));
+        });
+        if(action==="office/share"&&"token" in result){
+          const invitation=(result as any).invitation,raw=(result as any).token;
+          try{
+            if(!sendOfficeInvitation)throw new Error("Office invitation email is not configured.");
+            const {rows:[sender]}=await pool.query("SELECT COALESCE(display_name,email) AS name FROM users WHERE id=$1",[user.id]);
+            await sendOfficeInvitation(invitation.email,sender?.name||"A OneDock user",(result as any).documentTitle,invitation.role,origin+"/office/accept#token="+raw,new Date(invitation.expires_at).toISOString());
+            await pool.query("UPDATE office_invitations SET status='sent',sent_at=now(),delivery_error=NULL,updated_at=now() WHERE id=$1 AND status='pending'",[invitation.id]);
+            return respond({ok:true,invitation:{...invitation,status:"sent",sent_at:new Date().toISOString()}});
+          }catch(error){
+            const reason=error instanceof Error?error.message:"Email delivery failed.";
+            await pool.query("UPDATE office_invitations SET status='failed',delivery_error=$2,updated_at=now() WHERE id=$1",[invitation.id,reason.slice(0,300)]);
+            return respond({ok:false,invitation:{...invitation,status:"failed"},error:"The invitation was saved, but the email could not be sent. Please try again."});
+          }
+        }
+        return respond(result as object);
+      }
+      if(action==="office/accept"&&req.method==="POST"){
+        if(req.headers.origin!==origin)fail(403,"Same-origin request required.");
+        const user=await sessionUser(pool,sessionHash),value=field(body,"token");
+        if(!/^[a-f0-9]{64}$/.test(value))fail(400,"This invitation link is invalid or expired.");
+        const tokenHash=digest(value);
+        const accepted=await transaction(async db=>{
+          const {rows:[inv]}=await db.query("SELECT * FROM office_invitations WHERE token_hash=$1 FOR UPDATE",[tokenHash]);
+          if(!inv||!["pending","sent"].includes(inv.status))fail(400,"This invitation link is invalid, expired or already used.");
+          if(new Date(inv.expires_at).getTime()<=Date.now()){await db.query("UPDATE office_invitations SET status='expired',updated_at=now() WHERE id=$1",[inv.id]);fail(400,"This invitation has expired.");}
+          if(String(inv.email).toLowerCase()!==user.email.toLowerCase())fail(403,"Sign in with the email address this invitation was sent to.");
+          await db.query("INSERT INTO office_members(document_id,user_id,role) VALUES($1,$2,$3) ON CONFLICT(document_id,user_id) DO UPDATE SET role=EXCLUDED.role",[inv.document_id,user.id,inv.role]);
+          await db.query("UPDATE office_invitations SET status='accepted',accepted_at=now(),token_hash=encode(gen_random_bytes(32),'hex'),updated_at=now() WHERE id=$1",[inv.id]);
+          const {rows:[document]}=await db.query("SELECT id,title,kind FROM office_documents WHERE id=$1 AND deleted_at IS NULL",[inv.document_id]);
+          if(!document)fail(404,"The shared document is no longer available.");
+          return {document,role:inv.role};
+        });
+        res.setHeader("Cache-Control","private, no-store");return respond({ok:true,...accepted});
       }
       if(action==="sync-login"){
         if(req.headers.origin && req.headers.origin!==origin)fail(403,"Request origin is invalid.");
