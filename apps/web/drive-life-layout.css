@@ -209,3 +209,19 @@ html[data-theme=dark] .drive-life-page .file-action-danger:hover{
     display: none !important;
   }
 }
+
+
+/* Keep Drive folder tree labels readable against the dark navigation rail. */
+body:has(.drive-life-page #drive-browser) .folder-tree,
+body:has(.drive-life-page #drive-browser) .folder-tree li,
+body:has(.drive-life-page #drive-browser) .folder-tree-row,
+body:has(.drive-life-page #drive-browser) .folder-tree-row :is(a,button,span),
+body:has(.drive-life-page #drive-browser) .folder-tree-row .folder-tree-name,
+body:has(.drive-life-page #drive-browser) .folder-tree-status {
+  color: #f5f7fa !important;
+}
+body:has(.drive-life-page #drive-browser) .folder-tree-row :is(a,button):hover,
+body:has(.drive-life-page #drive-browser) .folder-tree-row :is(a,button):focus-visible,
+body:has(.drive-life-page #drive-browser) .folder-tree-row [aria-current="page"] {
+  color: #ffffff !important;
+}
