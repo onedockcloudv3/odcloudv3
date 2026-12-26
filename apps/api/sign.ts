@@ -349,7 +349,7 @@ export async function handleSignRequest(req:IncomingMessage,res:ServerResponse,p
    const invitations=await tx(pool,async db=>{
     await db.query("SELECT pg_advisory_xact_lock(hashtext($1))",[owner]);
     if(!premium){
-     const {rows:[usage]}=await db.query("SELECT count(*)::int AS used FROM sign_envelopes WHERE owner_id=$1 AND status IN ('sent','viewed','partially_signed','completed') AND created_at>=date_trunc('month',now()) AND created_at<date_trunc('month',now())+interval '1 month'",[owner]);
+     const {rows:[usage]}=await db.query("SELECT count(*)::int AS used FROM sign_envelopes WHERE owner_id=$1 AND id<>$2 AND status IN ('sent','viewed','partially_signed','completed') AND created_at>=date_trunc('month',now()) AND created_at<date_trunc('month',now())+interval '1 month'",[owner,id]);
      if(Number(usage.used)>=1)fail(402,"Your free OneDock Sign signature has been used this month. Upgrade to OneDock Sign Premium for unlimited signature requests.");
     }
     const {rows:[e]}=await db.query("SELECT id,title,message,status,expires_at FROM sign_envelopes WHERE owner_id=$1 AND id=$2 FOR UPDATE",[owner,id]);
