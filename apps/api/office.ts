@@ -4,6 +4,7 @@ import {applicationEntitlement} from "./entitlements.ts";
 import {stripeRequest} from "./billing.ts";
 import {officeCheckoutConfigured} from "./office-billing.ts";
 import type {Pool,PoolClient} from "pg";
+import {createHash,randomBytes} from "node:crypto";
 import {DriveError,folderId} from "./drive.ts";
 export function officeKind(value:unknown){if(value!=="writer"&&value!=="sheets"&&value!=="slides")throw new DriveError(400,"Invalid office application.");return value;}
 export function officeTitle(value:unknown){if(typeof value!=="string"||!value.trim()||value.trim().length>200||/[\x00-\x1f]/.test(value))throw new DriveError(400,"Enter a document title.");return value.trim();}
@@ -94,6 +95,15 @@ async function enforcePremiumMetadata(db:PoolClient,actor:string,kind:string,bef
 export async function officeRead(db:Pool,owner:string,action:string,q:URLSearchParams){
  if(action==="entitlements"){const paid=await premiumOffice(db,owner);return {accountId:owner,tier:paid?"premium":"standard",plans:[{id:"standard",name:"Standard",monthly:0},{id:"premium",name:"Premium",monthly:399}],currency:"GBP",checkoutEnabled:officeCheckoutConfigured(),features:{historyLimit:paid?100:10,changeTracking:(await configuredAccess(db,owner,"office.changeTracking"))?.allowed??paid,customStyles:(await configuredAccess(db,owner,"office.customStyles"))?.allowed??paid,pivotSummaries:(await configuredAccess(db,owner,"office.pivotSummaries"))?.allowed??paid,accountPalettes:(await configuredAccess(db,owner,"office.accountPalettes"))?.allowed??paid}};}
  if(action==="notifications"){const {rows}=await db.query("SELECT c.id::text,c.document_id,d.title,c.body,c.created_at,u.email FROM office_comment_mentions n JOIN office_comments c ON c.id=n.comment_id JOIN office_documents d ON d.id=c.document_id JOIN users u ON u.id=c.author_id WHERE n.user_id=$1 AND n.read_at IS NULL AND d.deleted_at IS NULL AND (d.owner_id=$1 OR EXISTS(SELECT 1 FROM office_members m WHERE m.document_id=d.id AND m.user_id=$1)) ORDER BY c.id DESC LIMIT 100",[owner]);return {notifications:rows};}
+ if(action==="members"){
+  const id=folderId(q.get("id"),"document");
+  const {rows:[doc]}=await db.query("SELECT id FROM office_documents WHERE id=$1 AND owner_id=$2 AND deleted_at IS NULL",[id,owner]);
+  if(!doc)throw new DriveError(404,"Document not found.");
+  await db.query("UPDATE office_invitations SET status='expired',updated_at=now() WHERE document_id=$1 AND status IN ('pending','sent') AND expires_at<=now()",[id]);
+  const {rows:members}=await db.query("SELECT m.user_id,u.email,m.role FROM office_members m JOIN users u ON u.id=m.user_id WHERE m.document_id=$1 ORDER BY lower(u.email)",[id]);
+  const {rows:invitations}=await db.query("SELECT id::text,email,role,status,delivery_error,created_at,sent_at,expires_at,accepted_at FROM office_invitations WHERE document_id=$1 AND status<>'revoked' ORDER BY created_at DESC",[id]);
+  return {members,invitations};
+ }
  if(action==="shared"){const {rows}=await db.query("SELECT d.id,d.kind,d.title,d.revision,d.updated_at,m.role AS access_role FROM office_members m JOIN office_documents d ON d.id=m.document_id WHERE m.user_id=$1 AND d.deleted_at IS NULL ORDER BY d.updated_at DESC LIMIT 100",[owner]);return {documents:rows,hasMore:false};}if(action==="list"){const kind=q.get("kind")?officeKind(q.get("kind")):null,term=(q.get("q")??"").trim();if(term.length>200)throw new DriveError(400,"Search too long.");const page=Number(q.get("page")??1);if(!Number.isSafeInteger(page)||page<1||page>10000)throw new DriveError(400,"Invalid page.");const {rows}=await db.query("SELECT id,kind,title,revision,starred,deleted_at,updated_at,folder_id,forms_response FROM office_documents WHERE owner_id=$1 AND (deleted_at IS NOT NULL)=$2 AND ($3::text IS NULL OR kind=$3) AND ($4='' OR strpos(lower(title),lower($4))>0) AND (NOT $5::boolean OR starred) ORDER BY updated_at DESC,id LIMIT 51 OFFSET $6",[owner,q.get("trash")==="true",kind,term,q.get("starred")==="true",(page-1)*50]);return {documents:rows.slice(0,50),hasMore:rows.length>50};}
  const id=folderId(q.get("id"),"document");const {rows:[doc]}=await db.query("SELECT d.*,CASE WHEN d.owner_id=$1 THEN 'owner' ELSE COALESCE(m.role,(SELECT wm.role FROM office_workspace_documents wd JOIN office_workspace_members wm ON wm.workspace_id=wd.workspace_id WHERE wd.document_id=d.id AND wm.user_id=$1 LIMIT 1)) END AS access_role FROM office_documents d LEFT JOIN office_members m ON m.document_id=d.id AND m.user_id=$1 WHERE d.id=$2 AND d.deleted_at IS NULL AND (d.owner_id=$1 OR m.user_id=$1 OR EXISTS(SELECT 1 FROM office_workspace_documents wd JOIN office_workspace_members wm ON wm.workspace_id=wd.workspace_id WHERE wd.document_id=d.id AND wm.user_id=$1))",[owner,id]);if(!doc)throw new DriveError(404,"Document not found.");await enabled(db,doc.kind);if(action==="collaboration"){const {rows:presence}=await db.query("SELECT p.user_id,u.email,p.updated_at,p.position,p.revision FROM office_presence p JOIN users u ON u.id=p.user_id WHERE p.document_id=$1 AND p.updated_at>now()-interval '45 seconds' AND (p.user_id=$2 OR p.user_id=$3 OR EXISTS(SELECT 1 FROM office_members m WHERE m.document_id=p.document_id AND m.user_id=p.user_id) OR EXISTS(SELECT 1 FROM office_workspace_documents wd JOIN office_workspace_members wm ON wm.workspace_id=wd.workspace_id WHERE wd.document_id=p.document_id AND wm.user_id=p.user_id)) ORDER BY p.updated_at DESC LIMIT 50",[id,owner,doc.owner_id]);const {rows:comments}=await db.query("SELECT c.id::text,c.parent_id::text,c.author_id,u.email,c.body,c.created_at,c.resolved_at FROM office_comments c JOIN users u ON u.id=c.author_id WHERE c.document_id=$1 ORDER BY c.id DESC LIMIT 100",[id]);const {rows:mentions}=await db.query("SELECT c.id::text,c.body,c.created_at FROM office_comment_mentions n JOIN office_comments c ON c.id=n.comment_id WHERE n.user_id=$1 AND c.document_id=$2 AND n.read_at IS NULL ORDER BY c.id DESC LIMIT 100",[owner,id]);return {presence,comments,mentions,revision:doc.revision,role:doc.access_role};}if(action==="members"){if(doc.access_role!=="owner")throw new DriveError(403,"Owner access required.");const {rows}=await db.query("SELECT m.user_id,m.role,u.email FROM office_members m JOIN users u ON u.id=m.user_id WHERE m.document_id=$1",[id]);return {members:rows};}if(action==="revision"){if(doc.access_role!=="owner")throw new DriveError(403,"Owner access required.");const revision=Number(q.get("revision"));if(!Number.isSafeInteger(revision)||revision<1)throw new DriveError(400,"Invalid revision.");const {rows:[version]}=await db.query("SELECT revision,title,content,created_at FROM (SELECT revision,title,content,created_at FROM office_revisions WHERE owner_id=$1 AND document_id=$2 ORDER BY revision DESC LIMIT $3) recent WHERE revision=$4",[owner,id,await premiumOffice(db,owner)?100:10,revision]);if(!version)throw new DriveError(404,"Revision unavailable.");return {document:{id:doc.id,kind:doc.kind,...version}};}if(action==="history"){if(doc.access_role!=="owner")throw new DriveError(403,"Owner access required.");const {rows}=await db.query("SELECT revision,title,created_at FROM office_revisions WHERE owner_id=$1 AND document_id=$2 ORDER BY revision DESC LIMIT $3",[owner,id,await premiumOffice(db,owner)?100:10]);return {revisions:rows};}return {document:doc.forms_response ? {...doc, access_role:"viewer"} : doc};
 }
@@ -179,33 +189,30 @@ export async function officeWrite(db:PoolClient,owner:string,action:string,body:
     if (doc.deleted_at) throw new DriveError(404, "Document not found.");
 
     if (action === "unshare") {
-      await db.query(
-        "DELETE FROM office_members WHERE document_id = $1 AND user_id = $2",
-        [id, folderId(body.userId, "user")],
-      );
-      return {ok: true};
+      if(body.invitationId!==undefined){
+        await db.query("UPDATE office_invitations SET status='revoked',token_hash=encode(gen_random_bytes(32),'hex'),updated_at=now() WHERE id=$1 AND document_id=$2 AND invited_by=$3 AND status IN ('pending','sent')",[body.invitationId,id,owner]);
+        return {ok:true};
+      }
+      await db.query("DELETE FROM office_members WHERE document_id=$1 AND user_id=$2",[id,folderId(body.userId,"user")]);
+      return {ok:true};
     }
-
     if (typeof body.email !== "string" || body.email.length > 254 ||
-        (!["viewer","commenter","editor"].includes(String(body.role)))) {
-      throw new DriveError(400, "Invalid invitation.");
+        (!["viewer","commenter","editor"].includes(String(body.role)))) throw new DriveError(400,"Invalid invitation.");
+    const email=body.email.trim().toLowerCase();
+    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||/[\\x00-\\x1f\\x7f]/.test(email))throw new DriveError(400,"Enter a valid email address.");
+    const {rows:[self]}=await db.query("SELECT email FROM users WHERE id=$1",[owner]);
+    if(self?.email?.toLowerCase()===email)throw new DriveError(400,"You already own this document.");
+    const {rows:[target]}=await db.query("SELECT id FROM users WHERE lower(email)=lower($1) AND verified_at IS NOT NULL",[email]);
+    if(target){
+      await db.query("INSERT INTO office_members(document_id,user_id,role) VALUES($1,$2,$3) ON CONFLICT(document_id,user_id) DO UPDATE SET role=EXCLUDED.role",[id,target.id,body.role]);
+      await db.query("UPDATE office_invitations SET status='revoked',updated_at=now() WHERE document_id=$1 AND lower(email)=lower($2) AND status IN ('pending','sent')",[id,email]);
+      return {ok:true,member:true,email,role:body.role};
     }
-
-    const {rows: [target]} = await db.query(
-      "SELECT id FROM users WHERE lower(email) = lower($1)",
-      [body.email.trim()],
-    );
-    if (!target || target.id === owner) {
-      throw new DriveError(400, "Choose another registered user.");
-    }
-
-    await db.query(
-      `INSERT INTO office_members (document_id, user_id, role)
-       VALUES ($1, $2, $3)
-       ON CONFLICT (document_id, user_id) DO UPDATE SET role = EXCLUDED.role`,
-      [id, target.id, body.role],
-    );
-    return {ok: true};
+    const raw=randomBytes(32).toString("hex"),hash=createHash("sha256").update(raw).digest("hex");
+    await db.query("UPDATE office_invitations SET status='revoked',updated_at=now() WHERE document_id=$1 AND lower(email)=lower($2) AND status IN ('pending','sent')",[id,email]);
+    const {rows:[invitation]}=await db.query("INSERT INTO office_invitations(document_id,invited_by,email,role,token_hash) VALUES($1,$2,$3,$4,$5) RETURNING id::text,email,role,status,expires_at",[id,owner,email,body.role,hash]);
+    const {rows:[document]}=await db.query("SELECT title FROM office_documents WHERE id=$1",[id]);
+    return {invitation,token:raw,documentTitle:document.title};
   }
 
   if (action === "trash" || action === "restore") {
