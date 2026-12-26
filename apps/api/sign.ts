@@ -224,8 +224,12 @@ export async function handleSignRequest(req:IncomingMessage,res:ServerResponse,p
   if(!policy?.owner_id){reply(res,401,{error:"Sign in to use OneDock Sign."});return true;}
   const owner=policy.owner_id;
   const {rows:[signSub]}=await pool.query("SELECT 1 FROM life_sign_subscriptions WHERE owner_id=$1 AND status IN ('active','trialing') AND (valid_until IS NULL OR valid_until>now()) LIMIT 1",[owner]);
-  if(!signSub){reply(res,403,{error:"OneDock Sign requires an active Sign add-on subscription. Visit Add-ons to start your 3-day trial."});return true;}
+  const premium=!!signSub;
   enforceAccount(policy,"sign",req.method,["sign"]);
+  if(path==="/api/sign/usage"&&req.method==="GET"){
+   const {rows:[usage]}=await pool.query("SELECT count(*)::int AS used FROM sign_envelopes WHERE owner_id=$1 AND status IN ('sent','viewed','partially_signed','completed') AND created_at>=date_trunc('month',now()) AND created_at<date_trunc('month',now())+interval '1 month'",[owner]);
+   reply(res,200,{plan:premium?"premium":"free",used:premium?0:Number(usage.used),limit:premium?null:1,remaining:premium?null:Math.max(0,1-Number(usage.used)),periodEndsAt:premium?null:new Date(new Date().getFullYear(),new Date().getMonth()+1,1).toISOString()});return true;
+  }
   if(req.method!=="GET"&&req.headers.origin&&req.headers.origin!==origin){reply(res,403,{error:"Request origin could not be verified."});return true;}
   if(path==="/api/sign/drive-folders"&&req.method==="GET"){
    enforceAccount(policy,"drive",req.method,["drive"]);
@@ -343,6 +347,11 @@ export async function handleSignRequest(req:IncomingMessage,res:ServerResponse,p
    if(Number(rate.hits)>30)fail(429,"Too many invitation send attempts. Please wait before trying again.");
    const id=sendMatch[1].toLowerCase();
    const invitations=await tx(pool,async db=>{
+    await db.query("SELECT pg_advisory_xact_lock(hashtext($1))",[owner]);
+    if(!premium){
+     const {rows:[usage]}=await db.query("SELECT count(*)::int AS used FROM sign_envelopes WHERE owner_id=$1 AND status IN ('sent','viewed','partially_signed','completed') AND created_at>=date_trunc('month',now()) AND created_at<date_trunc('month',now())+interval '1 month'",[owner]);
+     if(Number(usage.used)>=1)fail(402,"Your free OneDock Sign signature has been used this month. Upgrade to OneDock Sign Premium for unlimited signature requests.");
+    }
     const {rows:[e]}=await db.query("SELECT id,title,message,status,expires_at FROM sign_envelopes WHERE owner_id=$1 AND id=$2 FOR UPDATE",[owner,id]);
     if(!e)fail(404,"Signature request not found.");
     if(!["prepared","sent"].includes(e.status))fail(409,"Prepare the signing request before sending invitations.");
