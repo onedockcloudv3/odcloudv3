@@ -148,6 +148,7 @@ function showEmailForm(action) {
   bindButton("signin", showLogin);
   submit(async fields => {
     if (!registering && next === "/admin") fields.next = "/admin";
+    if (registering && next && destination === "/office/accept" && /^\\/office\\/accept#token=[a-f0-9]{64}$/.test(next)) fields.next = next;
     await request(action, fields);
     const detail = registering
       ? "If this address can be registered, we’ll send a verification link."
