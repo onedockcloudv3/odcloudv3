@@ -152,3 +152,60 @@ html[data-theme=dark] .drive-life-page .file-action-danger:hover{
   background:#4b252c!important;
   color:#ffc1b9!important;
 }
+
+
+/* Final Drive rail override: the legacy responsive rules hid the dedicated nav. */
+@media (min-width: 651px) {
+  body:has(.drive-life-page #drive-browser) .app-shell.life-workspace {
+    display: grid !important;
+    grid-template-columns: 238px minmax(0, 1fr) !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+  body:has(.drive-life-page #drive-browser) .app-shell.life-workspace > aside.life-sidebar {
+    display: flex !important;
+    visibility: visible !important;
+    position: sticky !important;
+    top: 0 !important;
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    overflow-y: auto !important;
+    align-self: start !important;
+  }
+  body:has(.drive-life-page #drive-browser) .life-sidebar .drive-dedicated-nav {
+    display: grid !important;
+    visibility: visible !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  body:has(.drive-life-page #drive-browser) .life-sidebar .workspace-mobile-menu-options {
+    display: contents !important;
+  }
+  body:has(.drive-life-page #drive-browser) .app-shell.life-workspace > main#workspace {
+    display: block !important;
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  body:has(.drive-life-page #drive-browser) #folder-tree-toggle {
+    display: flex !important;
+  }
+  body:has(.drive-life-page #drive-browser) #folder-tree:not([hidden]) {
+    display: block !important;
+    visibility: visible !important;
+    max-height: calc(100dvh - 250px) !important;
+    overflow-y: auto !important;
+  }
+  body:has(.drive-life-page #drive-browser) #folder-tree[hidden] {
+    display: none !important;
+  }
+}
