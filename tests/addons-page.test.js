@@ -39,5 +39,9 @@ test("missing optional Account forms cannot throw while binding submit listeners
   const account=readWeb("account.js");
   assert.match(account,/const target = content\.querySelector\(selector\);\s*if \(!target\) return false;\s*target\.addEventListener\("submit"/);
 });
-
-\ntest("My Add-ons lists only separately purchased Vault Shield, not base app subscriptions",()=>{\n  const js=readWeb("my-addons.js");\n  assert.match(js,/api\\/account\\/vault-shield/);\n  assert.match(js,/shield\\.premium===true&&shield\\.plan===\"shield\"/);\n  assert.doesNotMatch(js,/api\\/account\\/subscriptions|for\\(const x of/);\n});\n
+test("My Add-ons lists only separately purchased Vault Shield, not base app subscriptions",()=>{
+  const js=readWeb("my-addons.js");
+  assert.match(js,/api\\/account\\/vault-shield/);
+  assert.match(js,/shield\\.premium===true&&shield\\.plan==="shield"/);
+  assert.doesNotMatch(js,/api\\/account\\/subscriptions|for\\(const x of/);
+});
