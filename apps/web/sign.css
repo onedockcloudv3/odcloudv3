@@ -11,3 +11,10 @@
 .sign-template-subheading{margin:24px 0 12px}
 .sign-error{color:var(--z-danger,var(--z-text))}
 #sign-template-dialog form{display:flex;flex-direction:column;gap:14px}
+
+.sign-plan-usage{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0 0 18px;padding:14px 17px;border:1px solid var(--z-border,#34465f);border-radius:12px;background:var(--z-surface,#1c293d)}
+.sign-plan-usage strong{display:block;font-size:14px}
+.sign-plan-usage p{margin:3px 0 0;color:var(--z-muted,#b7c3d3);font-size:13px}
+.sign-plan-usage a{flex:none;padding:9px 13px;border-radius:8px;background:var(--z-accent,#1674d1);color:white;text-decoration:none;font-size:13px;font-weight:700}
+.sign-plan-usage a[hidden]{display:none}
+@media(max-width:520px){.sign-plan-usage{align-items:flex-start;flex-direction:column}}
