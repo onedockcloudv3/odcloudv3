@@ -110,7 +110,7 @@ test("Office sharing invitation lifecycle: mail, registration, acceptance, roles
   assert.equal((await call("office/share",{id:documentId,email:editorEmail,role:"editor"},owner)).status,200);
   const editorToken=new URL(officeMail.at(-1)!.link).hash.slice("#token=".length);
   assert.equal((await call("office/accept",{token:editorToken},editor)).status,200);
-  const editorDoc=await call("office/document?id="+documentId,undefined,editor);
+  const editorDoc=await call("office/open?id="+documentId,undefined,editor);
   assert.equal(editorDoc.status,200);
   assert.equal((await call("office/save",{id:documentId,revision:editorDoc.body.document.revision,title:"Edited by editor",content:{type:"doc",content:[]}},editor)).status,200);
 
