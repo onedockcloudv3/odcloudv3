@@ -85,6 +85,7 @@ export type AccountOptions = {
   sendLink: (email: string, purpose: Purpose | "change-email" | "transfer", url: string) => Promise<void>;
   sendWelcome?: (email: string, name: string, username: string) => Promise<void>;
   sendSignInvitation?: (email:string,name:string,title:string,message:string,link:string,expiresAt:string|null) => Promise<void>;
+  sendOfficeInvitation?: (email:string,inviter:string,title:string,role:string,link:string,expiresAt:string) => Promise<void>;
   onError?: (error: unknown) => void;
 };
 
