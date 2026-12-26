@@ -263,6 +263,7 @@ scripts.set("/sign.js",webFile("sign.js"));
     "office-forms",
     "office-notes",
     "office-form-response",
+    "office-accept",
     "docs",
     "office-ui",
     "office-recovery",
