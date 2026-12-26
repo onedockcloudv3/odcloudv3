@@ -6,7 +6,7 @@ const message = document.querySelector("#message");
 const next = new URLSearchParams(location.search).get("next");
 const referralCode = (new URLSearchParams(location.search).get("ref") || "").toUpperCase();
 const officeRoutes = ["/addons", "/sync", "/business", "/admin", "/backup", "/transfer", "/office", "/office/writer", "/office/sheets", "/office/slides", "/office/forms", "/office/notes", "/office/accept", "/api/account/companion/authorize"];
-const destination = next?.split("?")[0];
+const destination = next?.split(/[?#]/)[0];
 const nextView = ["music", "videos", "photos"].includes(next) ? next : null;
 
 const fullName = '<label class="auth-field"><span class="auth-field-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 3.4-6 8-6s7.2 2 8 6"/></svg></span><span class="auth-field-label">Full Name</span><input name="name" autocomplete="name" maxlength="80" required placeholder="Full Name"></label>';
