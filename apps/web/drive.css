@@ -1817,3 +1817,51 @@ body:has(.drive-life-page #drive-browser) #drive-nav[data-file-drop]{
 .music-service-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .music-service-links a{font-size:.72rem;padding:2px 7px;border-radius:999px;background:#17345f;color:#9fd0ff;text-decoration:none}
 .music-service-links a:hover{background:#1f4f8a;color:#fff}
+
+
+/* Docked Drive folder destination panel. */
+body:has(.drive-life-page #drive-browser):not(.music-workspace):not(.videos-workspace):not(.photos-workspace) .life-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow: hidden;
+}
+body:has(.drive-life-page #drive-browser):not(.music-workspace):not(.videos-workspace):not(.photos-workspace) .drive-dedicated-nav {
+  min-height: 0;
+  overflow: hidden;
+}
+body:has(.drive-life-page #drive-browser):not(.music-workspace):not(.videos-workspace):not(.photos-workspace) .folder-tree-hint {
+  margin: 3px 5px 6px;
+  color: #aebed2;
+  font-size: 11px;
+  line-height: 1.45;
+}
+body:has(.drive-life-page #drive-browser):not(.music-workspace):not(.videos-workspace):not(.photos-workspace) .folder-tree {
+  flex: 1 1 auto;
+  min-height: 90px;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+body:has(.drive-life-page #drive-browser):not(.music-workspace):not(.videos-workspace):not(.photos-workspace) .folder-tree-row[data-file-drop] {
+  outline: 2px solid #48a7ff;
+  outline-offset: -2px;
+  background: #24558a;
+  box-shadow: 0 0 0 3px rgb(72 167 255 / 16%);
+}
+body:has(.drive-life-page #drive-browser):not(.music-workspace):not(.videos-workspace):not(.photos-workspace) .folder-tree-row[data-file-drop] .folder-tree-link {
+  color: #fff !important;
+  font-weight: 800;
+}
+@media (max-width: 760px) {
+  body:has(.drive-life-page #drive-browser) .life-sidebar {
+    position: static;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+  body:has(.drive-life-page #drive-browser) .folder-tree-hint {
+    grid-column: 1 / -1;
+  }
+}
