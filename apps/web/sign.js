@@ -1,6 +1,6 @@
 const $=(selector,root=document)=>root.querySelector(selector);
 const $$=(selector,root=document)=>[...root.querySelectorAll(selector)];
-const state={view:"overview",drafts:[],audit:[],template:"",review:null,driveFolder:null,sending:false,loading:true,loadError:"",envelopes:[],templates:[],templatesLoading:false,templateError:""};
+const state={view:"overview",usage:null,drafts:[],audit:[],template:"",review:null,driveFolder:null,sending:false,loading:true,loadError:"",envelopes:[],templates:[],templatesLoading:false,templateError:""};
 const templates=[
  {id:"nda",name:"Non-disclosure agreement",description:"Confidentiality and information sharing",category:"Business",icon:"▤"},
  {id:"service",name:"Service agreement",description:"Scope, fees and delivery terms",category:"Business",icon:"▧"},
@@ -65,7 +65,21 @@ $("#sign-template-form")?.addEventListener("submit",async event=>{
  catch(error){showNotice(error.message);}
  finally{button.disabled=false;}
 });
+async function loadSignUsage(){
+ try{
+  const response=await fetch("/api/sign/usage",{credentials:"same-origin",cache:"no-store"}),data=await response.json();
+  if(!response.ok)throw Error(data.error||"Could not load plan usage.");
+  state.usage=data;
+  const title=$("#sign-plan-title"),copy=$("#sign-plan-copy"),upgrade=$("#sign-upgrade-link");
+  if(title&&copy&&upgrade){
+   title.textContent=data.plan==="premium"?"OneDock Sign Premium":"OneDock Sign Free";
+   copy.textContent=data.plan==="premium"?"Unlimited signature requests included.":data.remaining>0?"You have 1 free signature request this month.":"Your free signature request has been used this month. Upgrade for unlimited requests.";
+   upgrade.hidden=data.plan==="premium";
+  }
+ }catch(error){const copy=$("#sign-plan-copy");if(copy)copy.textContent=error.message;}
+}
 async function loadWorkspaceData(){
+ void loadSignUsage();
  state.loading=true;state.loadError="";renderView();
  try{const response=await fetch("/api/sign/envelopes",{credentials:"same-origin",cache:"no-store"});const data=await response.json();if(!response.ok)throw Error(data?.error||"Could not load your signing workspace.");state.envelopes=Array.isArray(data?.envelopes)?data.envelopes.filter(item=>item&&typeof item==="object"):[];
   const auditResults=await Promise.all(state.envelopes.slice(0,50).map(async envelope=>{try{const r=await fetch("/api/sign/envelopes/"+encodeURIComponent(envelope.id)+"/audit",{credentials:"same-origin",cache:"no-store"});const d=await r.json();return r.ok?(d.events||[]).map(event=>({...event,documentTitle:envelope.title,verified:d.verified===true})):[];}catch{return [];}}));
