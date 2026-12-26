@@ -5,7 +5,7 @@ const content = document.querySelector("#content");
 const message = document.querySelector("#message");
 const next = new URLSearchParams(location.search).get("next");
 const referralCode = (new URLSearchParams(location.search).get("ref") || "").toUpperCase();
-const officeRoutes = ["/addons", "/sync", "/business", "/admin", "/backup", "/transfer", "/office", "/office/writer", "/office/sheets", "/office/slides", "/office/forms", "/office/notes", "/api/account/companion/authorize"];
+const officeRoutes = ["/addons", "/sync", "/business", "/admin", "/backup", "/transfer", "/office", "/office/writer", "/office/sheets", "/office/slides", "/office/forms", "/office/notes", "/office/accept", "/api/account/companion/authorize"];
 const destination = next?.split("?")[0];
 const nextView = ["music", "videos", "photos"].includes(next) ? next : null;
 
