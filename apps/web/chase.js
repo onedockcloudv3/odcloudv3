@@ -1,0 +1,44 @@
+(()=>{
+ if(window.__oneDockChaseLoaded)return;window.__oneDockChaseLoaded=true;
+ const launchers=[...document.querySelectorAll("#onedock-chase-launcher,.chase-launcher")];const button=launchers.shift()||document.createElement("button");for(const duplicate of launchers)duplicate.remove();button.type="button";button.id="onedock-chase-launcher";button.className="chase-launcher";button.setAttribute("aria-label","Chat with Chase");button.innerHTML='<span class="chase-orb" aria-hidden="true">C</span><span>Ask Chase</span>';
+ const panel=document.createElement("section");panel.className="chase-panel";panel.hidden=true;panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","false");panel.setAttribute("aria-label","Chase assistant");
+ panel.innerHTML='<header class="chase-header"><div class="chase-heading"><img class="chase-avatar" src="/Chase%20Welcomes%20You%20to%20OneDock.png" alt="Chase" /><div><strong>Chase</strong><small>Your OneDock assistant</small></div></div><div class="chase-header-actions"><button type="button" class="chase-settings-toggle" aria-expanded="false" aria-controls="chase-preferences" aria-label="Chase preferences" title="Preferences">⚙</button><button type="button" class="chase-close" aria-label="Close Chase">×</button></div></header><div class="chase-preferences" id="chase-preferences" hidden><strong>Chase preferences</strong><label><input type="checkbox" id="chase-thinking-setting" checked> Show thinking animation</label><label><input type="checkbox" id="chase-sound-setting"> Play a sound when Chase replies</label><small>Preferences are saved on this device. Sound is off until you enable it.</small></div><div class="chase-messages" aria-live="polite"><div class="chase-welcome"><img class="chase-welcome-image" src="/Chase%20Welcomes%20You%20to%20OneDock.png" alt="Meet Chase, your OneDock assistant" /><strong>Hi, I\'m Chase.</strong><p>How can I help you with OneDock today?</p></div></div><form class="chase-form"><label class="sr-only" for="chase-message">Message Chase</label><textarea id="chase-message" rows="2" maxlength="4000" placeholder="Ask Chase anything…" required></textarea><button type="submit" aria-label="Send message">Send</button></form><footer class="chase-footnote">I’m here to help. Please don’t share passwords or Vault secrets.</footer>';
+ const backToTop=document.getElementById("onedock-back-to-top")||document.createElement("button");backToTop.type="button";backToTop.id="onedock-back-to-top";backToTop.className="onedock-back-to-top";backToTop.setAttribute("aria-label","Back to top");backToTop.title="Back to top";backToTop.innerHTML='<span aria-hidden="true">↑</span><span>Top</span>';
+ if(!button.isConnected)document.body.append(button);document.body.append(panel);if(!backToTop.isConnected)document.body.append(backToTop);
+ const scrollTargets=()=>[...new Set([document.scrollingElement,document.querySelector("main#workspace"),document.querySelector(".workspace-body"),document.querySelector("main"),document.querySelector(".app-shell")].filter(el=>el&&el.scrollHeight>el.clientHeight+8))];
+ const scrollTop=el=>el===document.scrollingElement?window.scrollY:el.scrollTop;
+ const updateBackToTop=()=>{const targets=scrollTargets();backToTop.hidden=!targets.some(el=>scrollTop(el)>360);};
+ const scrollToTop=el=>{const behavior=window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";if(el===document.scrollingElement)window.scrollTo({top:0,behavior});else el.scrollTo({top:0,behavior});};
+ backToTop.addEventListener("click",()=>{const targets=scrollTargets();const scrolled=targets.filter(el=>scrollTop(el)>0);if(scrolled.length)scrolled.forEach(scrollToTop);else window.scrollTo({top:0,behavior:"smooth"});});
+ window.addEventListener("scroll",updateBackToTop,{passive:true});document.addEventListener("scroll",updateBackToTop,{passive:true,capture:true});window.addEventListener("resize",updateBackToTop,{passive:true});
+ const scrollObserver=new MutationObserver(updateBackToTop);scrollObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style"]});updateBackToTop();
+ const messages=panel.querySelector(".chase-messages"),form=panel.querySelector("form"),input=panel.querySelector("textarea");
+ const preferences=panel.querySelector("#chase-preferences"),settingsToggle=panel.querySelector(".chase-settings-toggle"),thinkingSetting=panel.querySelector("#chase-thinking-setting"),soundSetting=panel.querySelector("#chase-sound-setting");
+ const readPreference=(key,fallback)=>{try{const value=localStorage.getItem(key);return value===null?fallback:value==="true";}catch(_){return fallback;}};
+ const savePreference=(key,value)=>{try{localStorage.setItem(key,String(value));}catch(_){}};
+ thinkingSetting.checked=readPreference("onedock.chase.thinking",true);soundSetting.checked=readPreference("onedock.chase.sound",false);
+ const setThinkingVisible=visible=>{const pending=messages.querySelector(".chase-thinking");if(pending)pending.hidden=!visible;};
+ thinkingSetting.addEventListener("change",()=>{savePreference("onedock.chase.thinking",thinkingSetting.checked);setThinkingVisible(thinkingSetting.checked);});
+ soundSetting.addEventListener("change",()=>savePreference("onedock.chase.sound",soundSetting.checked));
+ settingsToggle.addEventListener("click",()=>{const opening=preferences.hidden;preferences.hidden=!opening;settingsToggle.setAttribute("aria-expanded",String(opening));});
+ let conversationId=null,busy=false;
+ input.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey&&!event.isComposing){event.preventDefault();if(!busy&&input.value.trim())form.requestSubmit();}});
+ const add=(role,text)=>{const item=document.createElement("div");item.className="chase-message chase-"+role;item.textContent=text;messages.append(item);messages.scrollTop=messages.scrollHeight;return item;};
+ const addThinking=()=>{const item=document.createElement("div");item.className="chase-message chase-assistant chase-thinking";item.setAttribute("role","status");item.setAttribute("aria-label","Chase is thinking");item.innerHTML='<span class="chase-thinking-label">Chase is thinking</span><span class="chase-thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span>';item.hidden=!thinkingSetting.checked;messages.append(item);messages.scrollTop=messages.scrollHeight;return item;};
+ const playReplySound=()=>{if(!soundSetting.checked)return;try{const AudioContext=window.AudioContext||window.webkitAudioContext;if(!AudioContext)return;const context=new AudioContext();const now=context.currentTime;[660,880].forEach((frequency,index)=>{const oscillator=context.createOscillator(),gain=context.createGain();oscillator.type="sine";oscillator.frequency.value=frequency;gain.gain.setValueAtTime(0.0001,now+index*.12);gain.gain.exponentialRampToValueAtTime(.055,now+index*.12+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+index*.12+.19);oscillator.connect(gain);gain.connect(context.destination);oscillator.start(now+index*.12);oscillator.stop(now+index*.12+.21);});window.setTimeout(()=>context.close().catch(()=>{}),700);}catch(_){}};
+ const open=()=>{panel.hidden=false;button.setAttribute("aria-expanded","true");input.focus();};
+ const close=()=>{panel.hidden=true;button.setAttribute("aria-expanded","false");button.focus();};
+ button.addEventListener("click",()=>panel.hidden?open():close());panel.querySelector(".chase-close").addEventListener("click",close);
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();if(busy)return;const message=input.value.trim();if(!message)return;
+  busy=true;input.value="";input.disabled=true;form.querySelector("button").disabled=true;add("user",message);const pending=addThinking();
+  try{
+   const response=await fetch("/api/chase/chat",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({message,conversationId})});
+   const data=await response.json();if(!response.ok)throw new Error(data.error||"Chase is unavailable.");
+   conversationId=data.conversationId;pending.textContent=data.reply;pending.classList.remove("chase-thinking");playReplySound();
+  }catch(error){pending.textContent=error.message||"Chase is temporarily unavailable.";pending.classList.remove("chase-thinking");}
+  finally{busy=false;input.disabled=false;form.querySelector("button").disabled=false;input.focus();messages.scrollTop=messages.scrollHeight;}
+ });
+ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden){if(!preferences.hidden){preferences.hidden=true;settingsToggle.setAttribute("aria-expanded","false");}else close();}});
+ fetch("/api/chase/status",{cache:"no-store"}).then(r=>r.json()).then(s=>{if(!s.enabled)button.title="Chase is being prepared";}).catch(()=>{});
+})();

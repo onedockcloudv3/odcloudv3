@@ -1,0 +1,7 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
+test("Life renewals and important dates use encrypted owner-scoped records",()=>{const sql=read("packages/database/1004.sql"),api=read("apps/api/life.ts");for(const table of ["life_renewals","life_important_dates"])assert.ok(sql.includes("CREATE TABLE "+table));assert.match(api,/action==="renewals"/);assert.match(api,/action==="important-dates"/);assert.match(api,/sealSecret\(/);assert.match(api,/openSecret\(/);assert.match(api,/WHERE owner_id=\$1 AND id=\$2/)});
+test("Life renewals and important dates have forms, lists and edit/delete interactions",()=>{const html=read("apps/web/life.html"),js=read("apps/web/life-renewals-dates.js"),server=read("apps/api/server.ts");for(const id of ["renewals","important-dates","life-renewal-form","life-renewal-list","life-important-date-form","life-important-date-list"])assert.ok(html.includes('id="'+id+'"'));assert.match(js,/method:id\?"PUT":"POST"/);assert.match(js,/method:"DELETE"/);assert.match(server,/life-renewals-dates\.js/)});
+test("Renewal reminders and recurring date options are represented in the UI",()=>{const html=read("apps/web/life.html");assert.match(html,/name="reminderDays"/);assert.match(html,/value="yearly"/);assert.match(html,/name="expiryDate"/)});

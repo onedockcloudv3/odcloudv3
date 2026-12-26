@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS admin_deletion_requests(owner_id uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, requested_by uuid REFERENCES users(id) ON DELETE SET NULL, requested_at timestamptz NOT NULL DEFAULT now(), reason text NOT NULL);

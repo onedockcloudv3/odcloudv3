@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS playlist_audius_tracks(playlist_id uuid NOT NULL REFERENCES media_playlists(id) ON DELETE CASCADE,track_id text NOT NULL,title text NOT NULL,artist text NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(playlist_id,track_id));

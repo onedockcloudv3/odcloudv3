@@ -1,0 +1,10 @@
+CREATE TABLE user_profiles(user_id uuid PRIMARY KEY REFERENCES users(id), display_name text);
+CREATE TABLE devices(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), owner_id uuid NOT NULL REFERENCES users(id), name text NOT NULL, UNIQUE(owner_id,id));
+CREATE TABLE sessions(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), owner_id uuid NOT NULL REFERENCES users(id), token_hash text NOT NULL UNIQUE, expires_at timestamptz NOT NULL);
+CREATE TABLE upload_sessions(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), owner_id uuid NOT NULL REFERENCES users(id), object_key text NOT NULL UNIQUE, expected_bytes bigint NOT NULL CHECK(expected_bytes>=0), expires_at timestamptz NOT NULL, UNIQUE(owner_id,id));
+CREATE TABLE upload_parts(owner_id uuid NOT NULL, upload_id uuid NOT NULL, part_number integer NOT NULL CHECK(part_number BETWEEN 1 AND 10000), etag text NOT NULL, PRIMARY KEY(upload_id,part_number), FOREIGN KEY(owner_id,upload_id) REFERENCES upload_sessions(owner_id,id));
+CREATE TABLE share_links(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), owner_id uuid NOT NULL, file_id uuid NOT NULL, token_hash text NOT NULL UNIQUE, expires_at timestamptz, revoked_at timestamptz, FOREIGN KEY(owner_id,file_id) REFERENCES files(owner_id,id));
+CREATE TABLE plans(id text PRIMARY KEY, quota_bytes bigint NOT NULL CHECK(quota_bytes>=0));
+CREATE TABLE subscriptions(owner_id uuid PRIMARY KEY REFERENCES users(id), plan_id text NOT NULL REFERENCES plans(id), status text NOT NULL);
+CREATE TABLE security_events(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, owner_id uuid REFERENCES users(id), kind text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+INSERT INTO feature_flags(key) SELECT unnest(ARRAY['drive','vault','sync','transfer','photos','music','backup','family','business','ai','docs','connect']) ON CONFLICT DO NOTHING;

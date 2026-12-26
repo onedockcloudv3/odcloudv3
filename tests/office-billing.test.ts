@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createHmac} from "node:crypto";
+import {verifyOfficeWebhook} from "../apps/api/office-billing.ts";
+const raw=Buffer.from('{"type":"invoice.paid"}'),secret="test-secret",now=1700000000000,t=String(now/1000);
+const signature=createHmac("sha256",secret).update(t+".").update(raw).digest("hex");
+test("valid Office webhook signature",()=>assert.equal(verifyOfficeWebhook(raw,"t="+t+",v1="+signature,secret,now),true));
+test("reject modified webhook",()=>assert.equal(verifyOfficeWebhook(Buffer.from("{}"),"t="+t+",v1="+signature,secret,now),false));
+test("reject stale webhook",()=>assert.equal(verifyOfficeWebhook(raw,"t="+t+",v1="+signature,secret,now+301000),false));
+test("reject malformed signature",()=>assert.equal(verifyOfficeWebhook(raw,"t="+t+",v1=bad",secret,now),false));

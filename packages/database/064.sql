@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS central_plan_features(service text NOT NULL,plan_key text NOT NULL,feature_key text NOT NULL,allowed boolean NOT NULL DEFAULT true,monthly_limit bigint CHECK(monthly_limit>=0),PRIMARY KEY(service,plan_key,feature_key),FOREIGN KEY(service,plan_key) REFERENCES central_subscription_plans(service,plan_key));
+CREATE TABLE IF NOT EXISTS central_feature_usage(owner_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,feature_key text NOT NULL,period date NOT NULL,used bigint NOT NULL DEFAULT 0 CHECK(used>=0),PRIMARY KEY(owner_id,feature_key,period));

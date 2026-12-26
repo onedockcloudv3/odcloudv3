@@ -1,0 +1,118 @@
+/* OneDock Design System
+ * Canonical semantic tokens and reusable component contracts.
+ * Application-specific styles should consume these tokens rather than define new palettes.
+ */
+:root{
+  color-scheme:light;
+  --od-font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --od-radius-sm:8px;--od-radius-md:12px;--od-radius-lg:18px;
+  --od-space-1:4px;--od-space-2:8px;--od-space-3:12px;--od-space-4:16px;--od-space-5:20px;--od-space-6:24px;--od-space-8:32px;
+  --od-content-max:1600px;--od-sidebar-width:248px;--od-header-height:64px;
+  --od-bg:#f7f9fc;--od-surface:#fff;--od-surface-raised:#fff;--od-surface-muted:#f1f4f8;
+  --od-header:#fff;--od-card:#fff;--od-accent-yellow:#d4a900;
+  --od-text:#172033;--od-text-muted:#526174;--od-text-subtle:#718096;
+  --od-border:#dce3ec;--od-accent:#125bc2;--od-accent-ink:#fff;--od-accent-soft:#e8f0ff;--od-accent-hover:#08469f;
+  --od-success:#16834a;--od-warning:#a45b08;--od-danger:#c43c45;
+  --od-shadow-sm:0 1px 3px #14203912;--od-shadow-md:0 8px 24px #14203916;--od-focus:0 0 0 3px color-mix(in srgb,var(--od-accent) 28%,transparent);
+  /* Legacy compatibility aliases. Migrate app styles to --od-* over time. */
+  --z-bg:var(--od-bg)!important;--z-surface:var(--od-surface)!important;--z-text:var(--od-text)!important;--z-muted:var(--od-text-muted)!important;
+  --z-border:var(--od-border)!important;--z-accent:var(--od-accent)!important;--z-on-accent:var(--od-accent-ink)!important;
+  --z-soft:var(--od-accent-soft)!important;--z-hover:var(--od-accent-hover)!important;--z-row:var(--od-surface-muted)!important;
+  --z-blue:var(--od-accent);--z-line:var(--od-border);--z-radius:var(--od-radius-sm);
+  --ink:var(--od-text);--muted:var(--od-text-muted);--line:var(--od-border);--accent:var(--od-accent);
+  --primary:var(--od-accent);--surface:var(--od-surface);--canvas:var(--od-bg);--paper:var(--od-surface);
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --od-bg:#000f2f;--od-surface:#192538;--od-surface-raised:#1c293d;--od-surface-muted:#24334a;
+  --od-text:#f5f7fa;--od-text-muted:#b7c3d3;--od-text-subtle:#91a0b5;
+  --od-border:#34465f;--od-accent:#1674d1;--od-accent-ink:#ffffff;--od-accent-soft:#203b5b;--od-accent-hover:#398ee8;
+  --od-success:#5bd18b;--od-warning:#ffc36b;--od-danger:#ff7b84;
+  --od-shadow-sm:0 1px 3px #0005;--od-shadow-md:0 10px 28px #0006;
+  --od-header:#000f2f;--od-card:#1c293d;--od-accent-yellow:#ffd500;
+}
+:root[data-theme=contrast]{
+  color-scheme:dark;
+  --od-bg:#000;--od-surface:#000;--od-surface-raised:#080808;--od-surface-muted:#111;
+  --od-text:#fff;--od-text-muted:#f0f0f0;--od-text-subtle:#ddd;
+  --od-border:#fff;--od-accent:#ffeb3b;--od-accent-ink:#000;--od-accent-soft:#252000;--od-accent-hover:#fff176;
+  --od-success:#72ff9a;--od-warning:#ffdf70;--od-danger:#ff8585;
+  --od-shadow-sm:none;--od-shadow-md:none;--od-focus:0 0 0 3px #ffeb3b;
+}
+:root,body{font-family:var(--od-font)}
+body{background:var(--od-bg);color:var(--od-text)}
+:where(button,input,select,textarea){font:inherit}
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:0;box-shadow:var(--od-focus)}
+/* Shared site chrome */
+.zunko-site-header,.zunko-global-rail,.zunko-bottom-nav,.zunko-app-panel,.zunko-mobile-panel{
+  background:var(--od-surface)!important;color:var(--od-text)!important;border-color:var(--od-border)!important;
+}
+.zunko-site-header{min-height:var(--od-header-height);box-shadow:var(--od-shadow-sm)}
+.zunko-site-header .zunko-nav-link,.zunko-global-rail a,.zunko-rail-toggle{
+  color:var(--od-text-muted)!important;border-radius:var(--od-radius-sm);
+}
+.zunko-site-header .zunko-nav-link:hover,.zunko-global-rail a:hover,.zunko-rail-toggle:hover{
+  background:var(--od-accent-soft)!important;color:var(--od-text)!important;
+}
+.zunko-site-header [aria-current=page],.zunko-global-rail a[aria-current=page]{
+  background:var(--od-accent-soft)!important;color:var(--od-accent)!important;
+}
+/* Shared workspace shell and application submenu */
+.app-shell,.photos-workspace,.office-workspace{background:var(--od-bg);color:var(--od-text)}
+.app-shell>.sidebar,.photos-sidebar,.office-sidebar{
+  background:var(--od-surface)!important;color:var(--od-text)!important;border-color:var(--od-border)!important;
+}
+.app-shell .app-header,.photos-workspace .app-header,.office-tools-header{
+  background:var(--od-surface)!important;color:var(--od-text)!important;border-color:var(--od-border)!important;
+}
+.app-shell .workspace-body,.photos-workspace .workspace-body,.office-workspace .workspace-body{
+  color:var(--od-text);
+}
+.app-shell .nav-link,.photos-sidebar :is(a,button),.office-sidebar :is(a,button){
+  color:var(--od-text-muted);
+}
+.app-shell .nav-link:hover,.photos-sidebar :is(a,button):hover,.office-sidebar :is(a,button):hover{
+  background:var(--od-accent-soft);color:var(--od-text);
+}
+.app-shell .nav-link[aria-current],.photos-sidebar [aria-current],.office-sidebar [aria-current]{
+  background:var(--od-accent-soft);color:var(--od-accent);
+}
+/* Shared content primitives */
+:where(.dashboard-panel,.admin-card,.storage-card,.backup-panel,.transfer-panel,.vault-panel,
+       .photo-gallery-panel,.photo-filter-panel,.music-folder-card,.music-discovery-card,
+       .album-card,.video-resume,.video-dashboard-summary,.z-card,.od-card){
+  background:var(--od-surface)!important;color:var(--od-text)!important;border:1px solid var(--od-border);
+  border-radius:var(--od-radius-md);box-shadow:var(--od-shadow-sm);
+}
+:where(.dashboard-panel,.admin-card,.storage-card,.backup-panel,.transfer-panel,.vault-panel,
+       .photo-gallery-panel,.music-folder-card,.music-discovery-card,.album-card,.z-card) :is(small,.muted,.description,.subtitle){
+  color:var(--od-text-muted);
+}
+:where(button,.button,.primary,.primary-link,.z-button--primary,.od-button){
+  border-radius:var(--od-radius-sm);
+}
+:where(.primary,.primary-link,.z-button--primary,.od-button--primary){
+  background:var(--od-accent);color:var(--od-accent-ink);border-color:var(--od-accent);
+}
+:where(input,select,textarea){
+  background:var(--od-surface);color:var(--od-text);border-color:var(--od-border);
+}
+.od-card{padding:var(--od-space-4);min-width:0}
+.od-page-header{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--od-space-4);margin:0 0 var(--od-space-6);color:var(--od-text)}
+.od-page-header__copy{min-width:0}
+.od-page-header h1{margin:0;font-size:clamp(1.5rem,2.2vw,2rem);line-height:1.2;letter-spacing:-.035em}
+.od-page-header p{margin:var(--od-space-2) 0 0;color:var(--od-text-muted)}
+.od-page-header__actions{display:flex;align-items:center;gap:var(--od-space-2);flex-wrap:wrap}
+.od-button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 var(--od-space-4);border:1px solid var(--od-border);background:var(--od-surface);color:var(--od-text);font-weight:650;cursor:pointer}
+.od-button--primary{background:var(--od-accent);color:var(--od-accent-ink);border-color:var(--od-accent)}
+.od-button--danger{background:var(--od-danger);color:#fff;border-color:var(--od-danger)}
+.od-button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:640px){.od-page-header{display:grid}.od-page-header__actions{width:100%}.od-page-header__actions>*{max-width:100%}}
+::selection{background:var(--od-accent-soft);color:var(--od-text)}
+@media(max-width:760px){
+  :root{--od-header-height:56px;--od-space-6:18px}
+  .app-shell>.sidebar{max-width:min(84vw,var(--od-sidebar-width))}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}

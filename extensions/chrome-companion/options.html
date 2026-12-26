@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OneDock Companion Settings</title><link rel="stylesheet" href="popup.css"></head>
+<body><main class="shell">
+<header class="topbar"><div class="brand"><span class="mark">O</span><div><strong>OneDock Companion</strong><small>Extension settings</small></div></div><a href="https://onedock.cloud">OneDock ↗</a></header>
+<section class="intro"><p class="eyebrow">SETUP & SECURITY</p><h1>Connect your extension</h1><p class="muted">Register this installation with OneDock before signing in. The extension ID below must match the API configuration.</p></section>
+<section class="capture"><strong>Chrome extension ID</strong><p id="extensionId" class="muted" style="overflow-wrap:anywhere;margin:8px 0">Reading extension ID…</p><button id="copyId" class="primary action" type="button">Copy extension ID</button><p id="copyStatus" class="muted" role="status"></p></section>
+<section class="intro"><h2>OneDock API setup</h2><p class="muted">In the OneDock API service environment, set <code>CHROME_COMPANION_EXTENSION_ID</code> to the exact ID above, then restart/redeploy the API. Apply database migration <code>packages/database/2000.sql</code> before enabling sign-in.</p></section>
+<p class="muted">Companion captures pages locally, supports right-click capture, and can upload captures to Drive after secure sign-in. Access is limited to Drive folder reading and uploads. Credentials expire after 90 days and can be disconnected from the popup.</p>
+</main><script src="options.js"></script></body></html>

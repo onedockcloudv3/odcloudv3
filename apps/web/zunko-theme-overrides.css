@@ -1,0 +1,826 @@
+/* OneDock site-wide theme contract.
+   Loaded after page styles so local palettes cannot leave light surfaces with
+   dark-theme foregrounds (or dark surfaces with light-theme foregrounds). */
+
+:root{
+  --ink:var(--z-text);
+  --muted:var(--z-muted);
+  --line:var(--z-border);
+  --surface:var(--z-surface);
+  --canvas:var(--z-bg);
+  --sidebar:var(--z-surface);
+  --accent:var(--z-accent);
+  --accent-soft:var(--z-soft);
+  --primary:var(--z-accent);
+  --danger:var(--z-danger);
+  --z-on-warning:#422006;
+  --z-on-success:#fff;
+  --z-on-danger:#fff;
+}
+:root[data-theme=dark]{
+  --z-on-warning:#422006;
+  --z-on-success:#052e16;
+  --z-on-danger:#450a0a;
+}
+:root[data-theme=contrast]{
+  --z-warning:#ffdf00;
+  --z-success:#aaffaa;
+  --z-danger:#ffaaaa;
+  --z-on-warning:#000;
+  --z-on-success:#000;
+  --z-on-danger:#000;
+  --z-on-accent:#000;
+}
+
+/* All app pages inherit the selected palette. */
+html[data-theme] body{
+  background-color:var(--z-bg)!important;
+  color:var(--z-text)!important;
+}
+html[data-theme] body :where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){
+  background-color:var(--z-surface);
+  color:var(--z-text);
+  border-color:var(--z-border);
+}
+html[data-theme] body :where(input,select,textarea)::placeholder{
+  color:var(--z-muted);
+  opacity:1;
+}
+html[data-theme] body :where(button){
+  border-color:var(--z-border);
+}
+html[data-theme] body :where(button:not(.z-button--primary):not(.primary):not(.primary-link):not(.backup-primary):not(.transfer-primary):not(.vault-primary):not(.music-home-action):not(.transfer-upload-cta):not(.forms-primary):not(.office-native-picker):not(.global-upload-launcher):not(.zunko-mobile-upload):not(.vault-upgrade-button):not(.business-option):not(.warning):not(.danger):not([data-variant]):not([data-tone]):not(#open)){
+  color:var(--z-text);
+}
+
+/* Shared card and toolbar surfaces used throughout Drive, Photos, Office,
+   Backup, Transfer, Vault, Music, Videos and account pages. */
+html[data-theme] body :is(
+  .z-card,.admin-card,.backup-panel,.transfer-panel,.vault-panel,
+  .photo-filter-panel,.photo-gallery-panel,.photo-layout-toolbar,.photo-controls,
+  .music-library-toolbar,.video-browse-tools,.office-tools-header,
+  .office-format-panel,.office-ribbon-panel,.office-template-strip,
+  .writer-tools,.sheet-formula,.sheet-chart,.zunko-app-panel,
+  .zunko-mobile-panel,.zunko-appearance-panel,.onedock-activity-drawer
+){
+  background-color:var(--z-surface);
+  color:var(--z-text);
+  border-color:var(--z-border);
+}
+html[data-theme] body :is(
+  .z-card,.admin-card,.backup-panel,.transfer-panel,.vault-panel,
+  .photo-filter-panel,.photo-gallery-panel,.office-tools-header,
+  .office-format-panel,.office-ribbon-panel,.office-template-strip,
+  .writer-tools,.sheet-formula,.sheet-chart
+) :is(h1,h2,h3,h4,strong,legend,label){
+  color:var(--z-text);
+}
+html[data-theme] body :is(
+  .z-card,.admin-card,.backup-panel,.transfer-panel,.vault-panel,
+  .photo-filter-panel,.photo-gallery-panel,.office-tools-header,
+  .office-format-panel,.office-ribbon-panel,.office-template-strip,
+  .writer-tools,.sheet-formula,.sheet-chart
+) :is(small,.muted,.description,.subtitle,.help-text){
+  color:var(--z-muted);
+}
+
+/* Office Forms: remove the fixed pale page palette and pair every surface
+   with the matching foreground in all three themes. */
+html[data-theme] body.forms-page{
+  background:var(--z-bg)!important;
+  color:var(--z-text)!important;
+  --forms-accent:var(--z-accent);
+  --forms-line:var(--z-border);
+  --forms-muted:var(--z-muted);
+}
+html[data-theme] body.forms-page .forms-intro,
+html[data-theme] body.forms-page .forms-card,
+html[data-theme] body.forms-page .forms-templates button,
+html[data-theme] body.forms-page .forms-question{
+  background:var(--z-surface)!important;
+  color:var(--z-text)!important;
+  border-color:var(--z-border)!important;
+  box-shadow:none;
+}
+html[data-theme] body.forms-page .forms-intro h1,
+html[data-theme] body.forms-page .forms-card h2,
+html[data-theme] body.forms-page .forms-templates button strong,
+html[data-theme] body.forms-page .forms-question legend,
+html[data-theme] body.forms-page .forms-shell label{
+  color:var(--z-text)!important;
+}
+html[data-theme] body.forms-page .forms-intro p,
+html[data-theme] body.forms-page .forms-card p,
+html[data-theme] body.forms-page .forms-muted,
+html[data-theme] body.forms-page .forms-list span,
+html[data-theme] body.forms-page .forms-templates button>span:last-child{
+  color:var(--z-muted)!important;
+}
+html[data-theme] body.forms-page .forms-shell button:not(.forms-primary):not(.danger){
+  background:var(--z-surface);
+  color:var(--z-text);
+  border-color:var(--z-border);
+}
+html[data-theme] body.forms-page .forms-shell button:hover:not(:disabled):not(.forms-primary){
+  background:var(--z-soft);
+  color:var(--z-text);
+  border-color:var(--z-accent);
+}
+html[data-theme] body.forms-page .forms-shell .forms-primary{
+  background:var(--z-accent)!important;
+  color:var(--z-on-accent)!important;
+  border-color:var(--z-accent)!important;
+}
+html[data-theme] body.forms-page .forms-shell :is(input,textarea,select):not([type=checkbox],[type=radio]){
+  background:var(--z-surface)!important;
+  color:var(--z-text)!important;
+  border-color:var(--z-border)!important;
+}
+html[data-theme] body.forms-page .forms-shell input[readonly]{
+  background:var(--z-soft)!important;
+  color:var(--z-text)!important;
+}
+html[data-theme] body.forms-page .template-symbol{
+  background:var(--z-soft)!important;
+  color:var(--z-accent)!important;
+}
+html[data-theme] body.forms-page .template-symbol.survey{
+  background:var(--z-warning-soft)!important;
+  color:var(--z-on-warning)!important;
+}
+html[data-theme] body.forms-page .forms-status{color:var(--z-accent)!important}
+html[data-theme] body.forms-page .forms-status[data-error=true]{color:var(--z-danger)!important}
+html[data-theme] body.forms-page .forms-shell a{color:var(--z-accent)}
+
+/* PDF Editor: tool buttons, labels and inputs follow the theme. The PDF
+   canvas itself remains white because it represents the document page. */
+html[data-theme] body .pdf-editor{
+  background:var(--z-bg)!important;
+  color:var(--z-text)!important;
+}
+html[data-theme] body .pdf-editor .pdf-file-bar,
+html[data-theme] body .pdf-editor #tools,
+html[data-theme] body .pdf-editor #status{
+  background:var(--z-surface)!important;
+  color:var(--z-text)!important;
+  border-color:var(--z-border)!important;
+}
+html[data-theme] body .pdf-editor #tools :is(legend,label),
+html[data-theme] body .pdf-editor .pdf-tool-group>strong,
+html[data-theme] body .pdf-editor .pdf-file-bar label{
+  color:var(--z-muted)!important;
+}
+html[data-theme] body .pdf-editor #tools :is(button,select,input:not([type=file])),
+html[data-theme] body .pdf-editor .pdf-file-bar :is(button,select,input:not([type=file])){
+  background:var(--z-surface)!important;
+  color:var(--z-text)!important;
+  border:1px solid var(--z-border)!important;
+}
+html[data-theme] body .pdf-editor #open{
+  background:var(--z-accent)!important;
+  color:var(--z-on-accent)!important;
+  border-color:var(--z-accent)!important;
+}
+html[data-theme] body .pdf-editor :is(button,select,input,textarea):focus-visible{
+  outline:3px solid var(--z-focus)!important;
+  outline-offset:2px;
+}
+html[data-theme] body .pdf-editor .pdf-preview{background:var(--z-soft)!important}
+html[data-theme] body .pdf-editor #canvas{background:#fff!important}
+
+/* Music is a workspace too: its page-specific compact skin must not force
+   a pale canvas or navy track labels when the rest of OneDock is dark. */
+html[data-theme] body.music-workspace .workspace-body,
+html[data-theme] body.music-workspace #files-section,
+html[data-theme] body.music-workspace .music-library-dashboard,
+html[data-theme] body.music-workspace .music-home,
+html[data-theme] body.music-workspace .music-library-toolbar{
+  background:var(--z-bg)!important;
+  color:var(--z-text)!important;
+  border-color:var(--z-border)!important;
+}
+html[data-theme] body.music-workspace .music-dedicated-nav{
+  background:var(--z-surface)!important;
+  color:var(--z-text)!important;
+  border-color:var(--z-border)!important;
+}
+html[data-theme] body.music-workspace .music-dedicated-nav :is(button,a){
+  color:var(--z-muted)!important;
+}
+html[data-theme] body.music-workspace .music-dedicated-nav :is(button[aria-pressed=true],a[aria-current=page]){
+  background:var(--z-soft)!important;
+  color:var(--z-accent)!important;
+}
+html[data-theme] body.music-workspace #files[data-view=music] .file-row{
+  background:var(--z-surface)!important;
+  color:var(--z-text)!important;
+  border-color:var(--z-border)!important;
+}
+html[data-theme] body.music-workspace #files[data-view=music] .file-name{
+  color:var(--z-text)!important;
+}
+html[data-theme] body.music-workspace #files[data-view=music] :is(.file-size,.music-track-artist,.music-track-album){
+  color:var(--z-muted)!important;
+}
+
+
+/* Office home, Writer, Sheets and Slides surfaces. */
+html[data-theme] body:has(>.zunko-app-dock) .office-workspace,
+html[data-theme] body .office-template-strip,
+html[data-theme] body .office-template-strip button,
+html[data-theme] body .writer-tools,
+html[data-theme] body .sheet-formula,
+html[data-theme] body .sheet-chart{
+  background:var(--z-surface);
+  color:var(--z-text);
+  border-color:var(--z-border);
+}
+html[data-theme] body .office-template-strip :is(h1,h2,h3,p,strong,small),
+html[data-theme] body .writer-tools :is(label,span),
+html[data-theme] body .sheet-formula :is(label,span){
+  color:var(--z-text);
+}
+
+/* Semantic button variants. A yellow/amber control always gets dark ink;
+   success/danger controls receive a foreground matched to their fill. */
+html[data-theme] body :is(
+  button,a[role=button],input[type=button],input[type=submit],.z-button
+):is(.warning,.warn,.btn-warning,.button-warning,.is-warning,.vault-upgrade-button,[data-variant=warning],[data-tone=warning]){
+  color:var(--z-on-warning)!important;
+}
+html[data-theme] body :is(
+  button,a[role=button],input[type=button],input[type=submit],.z-button
+):is(.success,.btn-success,.button-success,.is-success,[data-variant=success],[data-tone=success]){
+  color:var(--z-on-success)!important;
+}
+html[data-theme] body :is(
+  button,a[role=button],input[type=button],input[type=submit],.z-button
+):is(.danger,.btn-danger,.button-danger,.is-danger,[data-variant=danger],[data-tone=danger]){
+  color:var(--z-on-danger)!important;
+}
+html[data-theme=contrast] body :is(
+  button,a[role=button],input[type=button],input[type=submit],.z-button
+):is(.warning,.warn,.btn-warning,.button-warning,.is-warning,.vault-upgrade-button,[data-variant=warning],[data-tone=warning]){
+  background:#ffdf00!important;
+  border-color:#ffdf00!important;
+  color:#000!important;
+}
+html[data-theme=contrast] body :is(
+  button,a[role=button],input[type=button],input[type=submit],.z-button
+):is(.success,.btn-success,.button-success,.is-success,[data-variant=success],[data-tone=success]){
+  background:#aaffaa!important;
+  border-color:#aaffaa!important;
+  color:#000!important;
+}
+html[data-theme=contrast] body :is(
+  button,a[role=button],input[type=button],input[type=submit],.z-button
+):is(.danger,.btn-danger,.button-danger,.is-danger,[data-variant=danger],[data-tone=danger]){
+  background:#ffaaaa!important;
+  border-color:#ffaaaa!important;
+  color:#000!important;
+}
+
+/* Status text uses the status hue on its tinted surface. Button variants
+   above use the separate on-colour tokens for solid warning/success/danger fills. */
+html[data-theme] body :is(.notice-warning,.status-warning,.alert-warning){
+  color:var(--z-warning);
+}
+html[data-theme] body :is(.notice-success,.status-success,.alert-success){
+  color:var(--z-success);
+}
+html[data-theme] body :is(.notice-danger,.status-danger,.alert-danger){
+  color:var(--z-danger);
+}
+
+
+/* Business visual system for every dark-mode workspace.
+   System mode resolves to data-theme=dark when the device is dark, so it
+   receives exactly this palette without changing the user's theme setting. */
+:root[data-theme=dark]{
+  --z-bg:#000f2f!important;
+  --z-surface:#1c2634!important;
+  --z-text:#f1f5f9!important;
+  --z-muted:#c4cfdf!important;
+  --z-border:#45566e!important;
+  --z-accent:#ffdf00!important;
+  --z-on-accent:#172033!important;
+  --z-soft:#493817!important;
+  --z-hover:#facc15!important;
+  --z-row:#26364d!important;
+  --z-blue:#60a5fa!important;
+  --z-danger:#fca5a5!important;
+  --z-success:#86efac!important;
+  --z-focus:#ffdf00!important;
+  --z-warning:#fcd34d!important;
+  --z-warning-soft:#49351b!important;
+  --z-success-soft:#153d30!important;
+  --ink:#f1f5f9!important;
+  --muted:#c4cfdf!important;
+  --line:#45566e!important;
+  --surface:#1c2634!important;
+  --canvas:#10151e!important;
+  --sidebar:#1c2634!important;
+  --accent:#ffdf00!important;
+  --accent-soft:#493817!important;
+  --primary:#ffdf00!important;
+  --blue:#60a5fa!important;
+  --danger:#fca5a5!important;
+  color-scheme:dark;
+}
+
+/* Global chrome matches the Business screenshot on every authenticated page. */
+html[data-theme=dark] body,
+html[data-theme=dark] body.zunko-workspace{
+  background:var(--z-bg)!important;
+  color:var(--z-text)!important;
+}
+html[data-theme=dark] .zunko-site-header{background:#000f2f!important;background-color:#000f2f!important;color:var(--z-text)!important;border-color:var(--z-border)!important;box-shadow:none}
+html[data-theme=dark] :is(.zunko-global-rail,.zunko-bottom-nav,
+  .zunko-app-panel,.zunko-mobile-panel,.zunko-app-dock,.onedock-office-sidebar,
+  .zunko-appearance-panel,.zunko-workspace-search,.zunko-mobile-panel){
+  background:var(--z-surface)!important;
+  color:var(--z-text)!important;
+  border-color:var(--z-border)!important;
+  box-shadow:none;
+}
+html[data-theme=dark] .zunko-site-header{
+  --header-ink:var(--z-text)!important;
+  --header-muted:var(--z-muted)!important;
+  --header-blue:var(--z-accent)!important;
+  --header-line:var(--z-border)!important;
+  border-bottom:1px solid var(--z-border)!important;
+}
+html[data-theme=dark] :is(.zunko-global-rail,.onedock-office-sidebar){
+  border-inline-end:1px solid var(--z-border)!important;
+}
+html[data-theme=dark] :is(.zunko-global-rail a,.zunko-rail-toggle,.zunko-site-header .zunko-nav-link,
+  .zunko-mobile-panel a,.zunko-app-panel a,.zunko-bottom-nav a,.zunko-app-dock-link){
+  color:var(--z-text)!important;
+}
+html[data-theme=dark] :is(.zunko-global-rail a,.zunko-site-header .zunko-nav-link,
+  .zunko-mobile-panel a,.zunko-app-panel a,.zunko-bottom-nav a):hover{
+  background:var(--z-soft)!important;
+  color:var(--z-text)!important;
+}
+html[data-theme=dark] :is(.zunko-global-rail a[aria-current],.zunko-site-header .zunko-nav-link[aria-current],
+  .zunko-app-panel a[aria-current],.zunko-mobile-panel a[aria-current],
+  .zunko-bottom-nav a[aria-current],.zunko-app-dock-link[aria-current]){
+  background:var(--z-accent)!important;
+  color:var(--z-on-accent)!important;
+  border-color:var(--z-accent)!important;
+  box-shadow:none!important;
+}
+html[data-theme=dark] :is(.zunko-search-trigger,.zunko-mobile-search,.zunko-rail-toggle,
+  .zunko-site-utilities button,.zunko-mobile-menu>summary,#onedock-chase-launcher,
+  #onedock-back-to-top){
+  background:var(--z-accent)!important;
+  color:var(--z-on-accent)!important;
+  border:1px solid var(--z-accent)!important;
+}
+html[data-theme=dark] :is(.zunko-search-trigger,.zunko-mobile-search,.zunko-rail-toggle,
+  .zunko-site-utilities button,.zunko-mobile-menu>summary,#onedock-chase-launcher,
+  #onedock-back-to-top):hover{
+  background:var(--z-hover)!important;
+  color:var(--z-on-accent)!important;
+  border-color:var(--z-hover)!important;
+}
+
+/* Reusable card language: navy surfaces, fine slate borders, white headings. */
+html[data-theme=dark] body :is(
+  .panel,.card,.z-card,.dashboard-panel,.dashboard-heading,.dashboard-apps a,
+  .admin-card,.admin-grid>div,.settings-card,.settings-group,.workspace-card,
+  .form-card,.subcard,.stat,.metric,.tile-card,.feature-card,.tool-card,
+  .backup-panel,.transfer-panel,.vault-panel,.photo-filter-panel,
+  .photo-gallery-panel,.photo-layout-toolbar,.photo-controls,.music-library-toolbar,
+  .video-browse-tools,.office-format-panel,.office-ribbon-panel,.office-template-strip,
+  .writer-tools,.sheet-formula,.sheet-chart,.forms-card,.forms-question,
+  .forms-templates button,.library-card,.storage-card,.billing-box
+){
+  background:var(--z-surface)!important;
+  color:var(--z-text)!important;
+  border-color:var(--z-border)!important;
+  box-shadow:none;
+}
+html[data-theme=dark] body :is(
+  .panel,.card,.z-card,.dashboard-panel,.dashboard-heading,.admin-card,.admin-grid>div,
+  .settings-card,.settings-group,.workspace-card,.form-card,.subcard,.stat,.metric,
+  .tile-card,.feature-card,.tool-card,.backup-panel,.transfer-panel,.vault-panel,
+  .photo-filter-panel,.photo-gallery-panel,.photo-layout-toolbar,.photo-controls,
+  .music-library-toolbar,.video-browse-tools,.office-format-panel,.office-ribbon-panel,
+  .office-template-strip,.writer-tools,.sheet-formula,.sheet-chart,.forms-card,
+  .forms-question,.library-card,.storage-card,.billing-box
+) :is(h1,h2,h3,h4,h5,strong,legend,label){
+  color:var(--z-text)!important;
+}
+html[data-theme=dark] body :is(
+  .panel,.card,.z-card,.dashboard-panel,.dashboard-heading,.admin-card,.admin-grid>div,
+  .settings-card,.settings-group,.workspace-card,.form-card,.subcard,.stat,.metric,
+  .tile-card,.feature-card,.tool-card,.backup-panel,.transfer-panel,.vault-panel,
+  .photo-filter-panel,.photo-gallery-panel,.photo-layout-toolbar,.photo-controls,
+  .music-library-toolbar,.video-browse-tools,.office-format-panel,.office-ribbon-panel,
+  .office-template-strip,.writer-tools,.sheet-formula,.sheet-chart,.forms-card,
+  .forms-question,.library-card,.storage-card,.billing-box
+) :is(p,small,.muted,.description,.subtitle,.help-text,.secondary-text){
+  color:var(--z-muted)!important;
+}
+
+/* Blue gradient banners mirror OneDock Business, without changing media previews. */
+html[data-theme=dark] body.zunko-workspace main :is(
+  .hero,.dashboard-heading,.page-heading,.video-dashboard-hero,.photo-heading,
+  .backup-heading,.transfer-heading,.vault-heading,.office-tools-header,
+  .feature-banner,.workspace-hero,.settings-hero
+){
+  background:linear-gradient(115deg,#17346f,#244fa5 72%,#2264c5)!important;
+  color:#fff!important;
+  border:1px solid #4775b9!important;
+  border-radius:16px!important;
+}
+html[data-theme=dark] body.zunko-workspace main :is(
+  .hero,.dashboard-heading,.page-heading,.video-dashboard-hero,.photo-heading,
+  .backup-heading,.transfer-heading,.vault-heading,.office-tools-header,
+  .feature-banner,.workspace-hero,.settings-hero
+) :is(h1,h2,h3,h4,strong,p,small,label,a,.muted){
+  color:#fff!important;
+}
+html[data-theme=dark] body.zunko-workspace main :is(
+  .hero,.dashboard-heading,.page-heading,.video-dashboard-hero,.photo-heading,
+  .backup-heading,.transfer-heading,.vault-heading,.office-tools-header,
+  .feature-banner,.workspace-hero,.settings-hero
+) p{
+  color:#e0eaff!important;
+}
+html[data-theme=dark] body.zunko-workspace main :is(
+  .hero,.dashboard-heading,.page-heading,.video-dashboard-hero,.photo-heading,
+  .backup-heading,.transfer-heading,.vault-heading,.office-tools-header
+) a:not(.primary-link){
+  color:#fff!important;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+
+/* Gold primary actions and tabs, with near-black lettering for strong contrast. */
+html[data-theme=dark] body.zunko-workspace :is(
+  .primary,.primary-link,.z-button--primary,.primary-button,.btn-primary,
+  .backup-primary,.transfer-primary,.vault-primary,.forms-primary,
+  .upload-button,.office-native-picker,.dashboard-actions a,
+  .dashboard-features-button,.quick-action,.quick-actions a,
+  .actions button:not(.secondary),.toolbar button:not(.secondary):not(.icon-button),
+  .tabs button,.office-template-strip button,
+  .photo-heading-actions button,.photo-heading-actions .upload-button,
+  .transfer-upload-cta,.vault-upgrade-button,button[type=submit],
+  .zunko-search-trigger,.zunko-mobile-search,.zunko-rail-toggle,
+  .zunko-site-utilities button,#onedock-chase-launcher
+){
+  background:var(--z-accent)!important;
+  color:var(--z-on-accent)!important;
+  border-color:#d4a900!important;
+  font-weight:700;
+}
+html[data-theme=dark] body.zunko-workspace :is(
+  .primary,.primary-link,.z-button--primary,.primary-button,.btn-primary,
+  .backup-primary,.transfer-primary,.vault-primary,.forms-primary,
+  .upload-button,.office-native-picker,.dashboard-actions a,
+  .dashboard-features-button,.quick-action,.quick-actions a,
+  .actions button:not(.secondary),.toolbar button:not(.secondary):not(.icon-button),
+  .tabs button,.office-template-strip button,
+  .photo-heading-actions button,.photo-heading-actions .upload-button,
+  .transfer-upload-cta,.vault-upgrade-button,button[type=submit],
+  .zunko-search-trigger,.zunko-mobile-search,.zunko-rail-toggle,
+  .zunko-site-utilities button,#onedock-chase-launcher
+):hover:not(:disabled){
+  background:var(--z-hover)!important;
+  color:var(--z-on-accent)!important;
+  border-color:#b98b00!important;
+}
+html[data-theme=dark] body.zunko-workspace :is(
+  button.secondary,.secondary,.ghost,.z-button:not(.z-button--primary),
+  .btn-secondary,.photo-context-menu button,.viewer-actions button,
+  #music-player button,.music-player button,.icon-button
+){
+  background:var(--z-surface)!important;
+  color:var(--z-text)!important;
+  border-color:var(--z-border)!important;
+}
+html[data-theme=dark] body.zunko-workspace :is(
+  .danger,.btn-danger,.button-danger,.z-button--danger
+){
+  background:#4b252c!important;
+  color:#ffc1b9!important;
+  border-color:#8f424a!important;
+}
+html[data-theme=dark] body.zunko-workspace :is(
+  .nav-link[aria-current],.sidebar-nav a[aria-current],.sidebar-nav button[aria-current],
+  .photos-sidebar nav [aria-current],.photo-dedicated-nav [aria-current],
+  .video-dedicated-nav [aria-pressed=true],.music-dedicated-nav [aria-pressed=true],
+  .tabs [aria-selected=true],.tabs [aria-pressed=true],[role=tab][aria-selected=true]
+){
+  background:var(--z-accent)!important;
+  color:var(--z-on-accent)!important;
+  border-color:var(--z-accent)!important;
+  box-shadow:none!important;
+}
+
+/* All page forms, tables and list rows use the same dark surface contract. */
+html[data-theme=dark] body.zunko-workspace main :is(
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),
+  select,textarea
+){
+  background:var(--z-bg)!important;
+  color:var(--z-text)!important;
+  border-color:var(--z-border)!important;
+}
+html[data-theme=dark] body.zunko-workspace main :is(input,textarea,select)::placeholder{
+  color:var(--z-muted)!important;
+  opacity:1;
+}
+html[data-theme=dark] body.zunko-workspace main :is(
+  .file-row,.folder-card,.dashboard-row,.member,.list-row,.table-row,
+  .music-listening-row,.video-resume-card,.document-row,.file-list-item
+){
+  background:var(--z-surface)!important;
+  color:var(--z-text)!important;
+  border-color:var(--z-border)!important;
+}
+html[data-theme=dark] body.zunko-workspace main :is(
+  .file-row,.folder-card,.dashboard-row,.member,.list-row,.table-row,
+  .music-listening-row,.video-resume-card,.document-row,.file-list-item
+) :is(strong,h1,h2,h3,p,label){
+  color:var(--z-text)!important;
+}
+html[data-theme=dark] body.zunko-workspace main :is(
+  .file-row,.folder-card,.dashboard-row,.member,.list-row,.table-row,
+  .music-listening-row,.video-resume-card,.document-row,.file-list-item
+) :is(small,.muted,.file-size,.file-meta,.description){
+  color:var(--z-muted)!important;
+}
+html[data-theme=dark] body.zunko-workspace main :is(
+  .file-row:nth-child(even),.dashboard-row:nth-child(even),.table-row:nth-child(even)
+){
+  background:var(--z-row)!important;
+}
+html[data-theme=dark] body.zunko-workspace :is(dialog,.zunko-text-dialog,.zunko-app-panel,
+  .zunko-mobile-panel,.action-menu[open]>div,.menu-content,[role=menu]){
+  background:var(--z-surface)!important;
+  color:var(--z-text)!important;
+  border-color:var(--z-border)!important;
+}
+html[data-theme=dark] body.zunko-workspace :focus-visible{
+  outline-color:var(--z-focus)!important;
+}
+
+
+/* Dashboard: replace its former forced-light workspace override in dark mode.
+   System mode resolves to data-theme=dark when the OS preference is dark. */
+:root[data-theme=dark] .dashboard{
+  --z-bg:#000f2f!important;
+  --z-surface:#1c2634!important;
+  --z-text:#f1f5f9!important;
+  --z-muted:#c4cfdf!important;
+  --z-border:#45566e!important;
+  --z-accent:#ffdf00!important;
+  --z-on-accent:#172033!important;
+  --z-soft:#493817!important;
+  background:var(--z-bg)!important;
+  color:var(--z-text)!important;
+  color-scheme:dark!important;
+}
+:root[data-theme=dark] body:has(.dashboard){
+  background:var(--z-bg)!important;
+  color:var(--z-text)!important;
+}
+:root[data-theme=dark] .dashboard :is(h1,h2,h3,h4,strong,label){
+  color:var(--z-text)!important;
+}
+:root[data-theme=dark] .dashboard .dashboard-heading{
+  background:linear-gradient(115deg,#17346f,#244fa5 72%,#2264c5)!important;
+  color:#fff!important;
+  border:1px solid #4775b9!important;
+  box-shadow:none!important;
+}
+:root[data-theme=dark] .dashboard .dashboard-heading :is(h1,p,small){
+  color:#fff!important;
+}
+:root[data-theme=dark] .dashboard .dashboard-heading p,
+:root[data-theme=dark] .dashboard .dashboard-heading small{
+  color:#e0eaff!important;
+}
+:root[data-theme=dark] .dashboard .dashboard-heading a:not(.dashboard-features-button){
+  color:#fff!important;
+  text-decoration:underline!important;
+  text-underline-offset:3px;
+}
+:root[data-theme=dark] .dashboard :is(.dashboard-heading button,.dashboard-actions a,.dashboard-features-button){
+  background:var(--z-accent)!important;
+  color:var(--z-on-accent)!important;
+  border:1px solid #d4a900!important;
+  font-weight:750!important;
+  box-shadow:none!important;
+}
+:root[data-theme=dark] .dashboard :is(.dashboard-heading button,.dashboard-actions a,.dashboard-features-button):hover,
+:root[data-theme=dark] .dashboard :is(.dashboard-heading button,.dashboard-actions a,.dashboard-features-button):focus-visible{
+  background:#facc15!important;
+  color:#172033!important;
+  border-color:#b98b00!important;
+}
+:root[data-theme=dark] .dashboard .dashboard-apps a[data-app]{
+  background:var(--z-surface)!important;
+  color:var(--z-text)!important;
+  border:1px solid var(--z-border)!important;
+  border-left:4px solid var(--accent)!important;
+  box-shadow:none!important;
+}
+:root[data-theme=dark] .dashboard .dashboard-apps a[data-app] :is(strong,small){
+  color:var(--z-text)!important;
+}
+:root[data-theme=dark] .dashboard .dashboard-apps a[data-app] small{
+  color:var(--z-muted)!important;
+}
+:root[data-theme=dark] .dashboard .dashboard-apps a[data-app]>.dashboard-arrow{
+  stroke:var(--z-accent)!important;
+}
+:root[data-theme=dark] .dashboard .dashboard-apps a[data-app]:is(:hover,:focus-visible){
+  background:var(--z-soft)!important;
+  color:var(--z-text)!important;
+  border-color:var(--z-accent)!important;
+}
+:root[data-theme=dark] .dashboard .dashboard-panel{
+  background:var(--z-surface)!important;
+  color:var(--z-text)!important;
+  border:1px solid var(--z-border)!important;
+  box-shadow:none!important;
+}
+:root[data-theme=dark] .dashboard .dashboard-panel h2{
+  color:var(--z-text)!important;
+  border-bottom:1px solid var(--z-border)!important;
+}
+:root[data-theme=dark] .dashboard .dashboard-panel h2 svg{
+  color:var(--z-accent)!important;
+}
+:root[data-theme=dark] .dashboard .dashboard-panel p,
+:root[data-theme=dark] .dashboard .dashboard-panel small{
+  color:var(--z-muted)!important;
+}
+:root[data-theme=dark] .dashboard .dashboard-panel>a{
+  color:var(--z-accent)!important;
+}
+:root[data-theme=dark] .dashboard .dashboard-row,
+:root[data-theme=dark] .dashboard .dashboard-row:nth-child(2n){
+  background:var(--z-surface)!important;
+  color:var(--z-text)!important;
+  border-color:var(--z-border)!important;
+}
+:root[data-theme=dark] .dashboard .dashboard-row:nth-child(2n){
+  background:#26364d!important;
+}
+:root[data-theme=dark] .dashboard .dashboard-row :is(span,strong){
+  color:var(--z-text)!important;
+}
+:root[data-theme=dark] .dashboard .dashboard-row small{
+  color:var(--z-muted)!important;
+}
+:root[data-theme=dark] .dashboard .dashboard-row:hover{
+  background:var(--z-soft)!important;
+  color:var(--z-text)!important;
+}
+:root[data-theme=dark] .dashboard progress{
+  accent-color:var(--z-accent)!important;
+}
+:root[data-theme=dark] .dashboard-mobile{
+  background:var(--z-surface)!important;
+  color:var(--z-text)!important;
+  border-color:var(--z-border)!important;
+}
+:root[data-theme=dark] .dashboard-mobile a{
+  color:var(--z-text)!important;
+}
+:root[data-theme=dark] .dashboard-mobile a[aria-current]{
+  color:var(--z-accent)!important;
+}
+@media(max-width:700px){
+  :root[data-theme=dark] .dashboard .dashboard-heading{
+    align-items:flex-start;
+  }
+}
+
+
+/* OneDock mobile top-navigation drawer: enforce contrast over legacy theme surfaces. */
+html body .zunko-site-header .od-mobile-panel,
+html body .zunko-site-header .zunko-mobile-panel.od-mobile-panel{
+  background:linear-gradient(155deg,#0b1c36 0%,#030c1c 100%)!important;
+  background-color:#07172d!important;
+  color:#f4f8ff!important;
+  border:1px solid rgba(50,145,255,.58)!important;
+  box-shadow:0 22px 60px rgba(0,0,0,.62),0 0 28px rgba(0,105,255,.18)!important;
+}
+html body .zunko-site-header .od-mobile-panel .od-mobile-panel-heading,
+html body .zunko-site-header .od-mobile-panel .od-mobile-panel-heading strong{
+  color:#f4f8ff!important;
+}
+html body .zunko-site-header .od-mobile-panel .od-mobile-panel-heading span,
+html body .zunko-site-header .od-mobile-panel .od-mobile-group h2{
+  color:#83c5ff!important;
+}
+html body .zunko-site-header .od-mobile-panel a,
+html body .zunko-site-header .od-mobile-panel a.zunko-nav-link,
+html body .zunko-site-header .od-mobile-panel .od-dropdown-link{
+  display:flex!important;
+  align-items:center!important;
+  color:#f4f8ff!important;
+  background:transparent!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+html body .zunko-site-header .od-mobile-panel a:hover,
+html body .zunko-site-header .od-mobile-panel a:focus-visible{
+  color:#fff!important;
+  background:rgba(0,125,255,.22)!important;
+}
+html body .zunko-site-header .od-mobile-panel .od-mobile-home{
+  background:rgba(0,111,255,.2)!important;
+  border:1px solid rgba(46,145,255,.4)!important;
+}
+html body .zunko-site-header .od-mobile-panel .od-menu-icon{
+  color:#48b5ff!important;
+  background:rgba(20,125,255,.2)!important;
+}
+
+
+/* OneDock sitewide dark palette — single source of truth.
+   All shared shell, workspace, card, form and navigation surfaces consume
+   these tokens; yellow is reserved for highlights and status, not primary actions. */
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --od-bg:#000f2f;--od-surface:#192538;--od-surface-raised:#1c293d;--od-surface-muted:#24334a;
+  --od-header:#000f2f;--od-card:#1c293d;--od-border:#34465f;
+  --od-accent:#1674d1;--od-accent-ink:#fff;--od-accent-soft:#203b5b;--od-accent-hover:#398ee8;
+  --od-text:#f5f7fa;--od-text-muted:#b7c3d3;--od-text-subtle:#91a0b5;
+  --od-accent-yellow:#ffd500;
+  --z-bg:#000f2f;--z-surface:#192538;--z-text:#f5f7fa;--z-muted:#b7c3d3;--z-border:#34465f;
+  --z-accent:#1674d1;--z-on-accent:#fff;--z-soft:#203b5b;--z-hover:#398ee8;--z-row:#1c293d;
+  --z-blue:#1674d1;--z-focus:#ffd500;--z-header:#000f2f;--z-card:#1c293d;
+  --ink:#f5f7fa;--muted:#b7c3d3;--line:#34465f;--surface:#192538;--canvas:#000f2f;
+  --sidebar:#192538;--accent:#1674d1;--primary:#1674d1;
+}
+html[data-theme=dark] body{
+  background:#000f2f!important;color:#f5f7fa!important;
+}
+html[data-theme=dark] body :is(
+  .zunko-global-rail,.zunko-bottom-nav,.zunko-app-panel,
+  .zunko-mobile-panel,.zunko-appearance-panel,.app-shell>.sidebar,.photos-sidebar,
+  .office-sidebar,.app-shell .app-header,.photos-workspace .app-header,
+  .office-tools-header,.od-mobile-panel,.od-dropdown-panel
+){
+  background-color:#192538!important;color:#f5f7fa!important;border-color:#34465f!important;
+}
+html[data-theme=dark] body :is(
+  .dashboard-panel,.admin-card,.storage-card,.backup-panel,.transfer-panel,.vault-panel,
+  .photo-gallery-panel,.photo-filter-panel,.music-folder-card,.music-discovery-card,
+  .album-card,.video-resume,.video-dashboard-summary,.z-card,.od-card,
+  .forms-card,.forms-question,.office-format-panel,.office-ribbon-panel,
+  .office-template-strip,.writer-tools,.sheet-formula,.sheet-chart
+){
+  background-color:#1c293d!important;color:#f5f7fa!important;border-color:#34465f!important;
+}
+html[data-theme=dark] body :is(h1,h2,h3,h4,h5,strong,legend,label,.title){
+  color:#f5f7fa;
+}
+html[data-theme=dark] body :is(p,small,.muted,.description,.subtitle,.help-text,.secondary-text){
+  color:#b7c3d3;
+}
+html[data-theme=dark] body :is(a,.link){color:#65aaf0}
+html[data-theme=dark] body :is(a,button):is(:hover,:focus-visible){
+  outline-color:#ffd500;
+}
+html[data-theme=dark] body :is(
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),
+  select,textarea
+){
+  background-color:#192538!important;color:#f5f7fa!important;border-color:#34465f!important;
+}
+html[data-theme=dark] body :is(input,textarea,select)::placeholder{color:#b7c3d3!important;opacity:1}
+html[data-theme=dark] body :is(
+  .primary,.primary-link,.z-button--primary,.od-button--primary,
+  .forms-primary,.backup-primary,.transfer-primary,.vault-primary,
+  .music-home-action,.transfer-upload-cta,.global-upload-launcher
+){
+  background:#1674d1!important;color:#fff!important;border-color:#1674d1!important;
+}
+html[data-theme=dark] body :is(
+  .zunko-site-header .zunko-nav-link,.zunko-global-rail a,.zunko-rail-toggle,
+  .app-shell .nav-link,.photos-sidebar a,.photos-sidebar button,.office-sidebar a,.office-sidebar button
+){color:#b7c3d3!important}
+html[data-theme=dark] body :is(
+  .zunko-site-header .zunko-nav-link:hover,.zunko-global-rail a:hover,
+  .zunko-global-rail a[aria-current=page],.zunko-site-header [aria-current=page],
+  .app-shell .nav-link:hover,.app-shell .nav-link[aria-current]
+){background:#203b5b!important;color:#f5f7fa!important}
+html[data-theme=dark] body :is(.warning,.badge-warning,[data-tone=warning]){
+  border-color:#ffd500!important;
+}
+html[data-theme=dark] body :is(.accent-yellow,.highlight-yellow,.status-warning){
+  color:#ffd500!important;
+}
+html[data-theme=dark] body :is(hr,.divider,.border-separator){border-color:#34465f!important}
+
+/* Main logo plate is #000f2f. Dark page and header match it so the mark blends. */
+html[data-theme=dark] .zunko-site-header{background:#000f2f!important;background-color:#000f2f!important}

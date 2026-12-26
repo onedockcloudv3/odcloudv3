@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notes | OneDock Office</title>
+  <link rel="icon" href="/onedock-icon.svg">
+  <link rel="stylesheet" href="/brand.css">
+  <link rel="stylesheet" href="/office-notes.css?v=office48">
+  <script type="module" src="/office-notes.js?v=keep4"></script>
+</head>
+<body class="notes-page">
+  <!-- zunko-navigation -->
+  <main class="notes-shell">
+    <nav class="notes-breadcrumb" aria-label="Office navigation"><a href="/office">Office Suite</a><span aria-hidden="true">/</span><span aria-current="page">Notes</span></nav>
+    <div class="notes-intro">
+      <h1>Notes</h1>
+      <p>Capture ideas, reminders and lists.</p>
+    </div>
+    <p id="notes-status" class="notes-status" role="status">Loading Notes…</p>
+
+    <div id="workspace" class="notes-layout" hidden>
+      <aside hidden class="notes-card notebooks-panel" aria-labelledby="notebooks-title">
+        <button id="quick-note" class="notes-primary" type="button" disabled>＋ New note</button><h2 id="notebooks-title">Notebooks</h2>
+        <nav aria-label="Notebooks"><ul id="notebooks" class="notes-list"></ul></nav>
+        <nav id="notebook-pages" class="notes-pagination" aria-label="Notebook pages" hidden></nav>
+        <details><summary>＋ Add notebook</summary><form id="create-notebook" class="notes-create">
+          <label>Notebook name<input id="notebook-name" maxlength="200" required></label>
+          <button class="notes-primary" type="submit">Create notebook</button>
+        </form></details>
+      </aside>
+
+      <section id="collection" class="notes-card collection-panel" aria-labelledby="collection-title" hidden>
+        <h2 id="collection-title">My notes</h2>
+        <details hidden class="notebook-settings">
+          <summary>Rename notebook</summary>
+          <form id="rename-notebook" class="notes-create">
+            <label>New notebook name<input id="rename-title" maxlength="200" required></label>
+            <button type="submit">Save name</button>
+          </form>
+        </details>
+        <form id="create-note" class="notes-create">
+          <label class="note-template-label">Note type
+            <select id="note-template">
+              <option value="blank">Blank note</option><option value="meeting">Meeting notes</option>
+              <option value="checklist">Checklist</option><option value="research">Research notes</option>
+            </select>
+          </label>
+          <button class="notes-primary" type="submit">＋ New note</button>
+        </form>
+        <form id="search-notes" class="notes-create">
+          <label><span class="notes-sr-only">Search notes</span><input placeholder="Search your notes…" id="note-search" type="search" maxlength="200"></label>
+          <button type="submit">Search</button>
+        </form>
+        <nav class="notes-view-tabs" aria-label="Note status">
+          <a id="active-notes">Notes</a><a id="trash-notes">Trash</a>
+        </nav>
+        <ul id="note-list" class="notes-list"></ul>
+        <nav id="note-pages" class="notes-pagination" aria-label="Note pages" hidden></nav>
+      </section>
+
+      <section id="notes-welcome" class="notes-card" hidden><h2>Your ideas start here</h2><p>Click New note to capture an idea, or select an existing note.</p></section>
+      <section id="editor-panel" class="notes-card notes-editor" aria-labelledby="editor-title" hidden>
+        <div class="notes-editor-heading">
+          <h2 id="editor-title">Edit note</h2>
+          <a id="back-notebook" class="notes-back">Back to notes</a>
+        </div>
+        <form id="note-editor">
+          <fieldset id="note-fields">
+            <legend class="notes-sr-only">Note content</legend>
+            <label>Title<input id="note-title" maxlength="200" required></label>
+            <div id="note-sections"></div>
+            <button id="add-section" type="button">Add section</button>
+            <section class="notes-editor-group" aria-labelledby="checklist-title">
+              <h3 id="checklist-title">Checklist</h3>
+              <div id="note-tasks"></div>
+              <button id="add-task" type="button">Add item</button>
+            </section>
+            <section class="notes-editor-group" aria-labelledby="files-title">
+              <h3 id="files-title">Linked Drive files</h3>
+              <ul id="linked-files" class="notes-files"></ul>
+              <button id="link-file" type="button">Link a Drive file</button>
+            </section>
+            <div id="edit-actions" class="notes-actions notes-save-row">
+              <button class="notes-primary" type="submit">Save now</button>
+              <button id="trash-note" type="button">Move to Trash</button>
+            </div>
+          </fieldset>
+        </form>
+        <button id="restore-note" class="notes-primary" type="button" hidden>Restore note</button>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="drive-picker" class="notes-picker" aria-labelledby="picker-title">
+    <h2 id="picker-title">Link a Drive file</h2>
+    <form id="search-drive" class="notes-create">
+      <label>File name<input id="drive-query" type="search" maxlength="200"></label>
+      <button type="submit">Search Drive</button>
+    </form>
+    <p id="drive-status" role="status"></p>
+    <ul id="drive-results" class="notes-files"></ul>
+    <div class="notes-actions">
+      <button id="drive-prev" type="button" hidden>Previous</button>
+      <button id="drive-next" type="button" hidden>Next</button>
+      <button id="close-picker" type="button">Close</button>
+    </div>
+  </dialog>
+</body>
+</html>

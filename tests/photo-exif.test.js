@@ -1,0 +1,5 @@
+import test from "node:test";import assert from "node:assert/strict";import {jpegMetadata} from "../apps/web/photo-exif.js";
+test("rejects non JPEG and short buffers",()=>{assert.equal(jpegMetadata(new ArrayBuffer(0)),null);assert.equal(jpegMetadata(new Uint8Array([1,2,3,4]).buffer),null);});
+test("handles truncated JPEG segment",()=>{assert.equal(jpegMetadata(new Uint8Array([255,216,255,225,0,100]).buffer),null);});
+test("handles JPEG without EXIF",()=>{assert.equal(jpegMetadata(new Uint8Array([255,216,255,217]).buffer),null);});
+test("reads little endian camera make",()=>{const b=new Uint8Array(36);const v=new DataView(b.buffer);b.set([255,216,255,225,0,32,69,120,105,102,0,0,73,73,42,0,8,0,0,0]);v.setUint16(20,1,true);v.setUint16(22,0x10f,true);v.setUint16(24,2,true);v.setUint32(26,4,true);b.set([65,66,67,0],30);assert.equal(jpegMetadata(b.buffer).make,"ABC");});

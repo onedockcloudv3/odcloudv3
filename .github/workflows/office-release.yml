@@ -1,0 +1,88 @@
+name: Publish signed OneDock Office for Windows
+
+on:
+  push:
+    tags: ['office-v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: office-windows-production
+  cancel-in-progress: false
+
+jobs:
+  signed-release:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    environment: office-windows-production
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: apps/office-desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Configure signed update channel
+        env:
+          OFFICE_DOWNLOAD_BASE_URL: ${{ vars.OFFICE_DOWNLOAD_BASE_URL }}
+          OFFICE_SIGNING_PUBLISHER: ${{ vars.OFFICE_SIGNING_PUBLISHER }}
+        run: |
+          if (-not $env:OFFICE_DOWNLOAD_BASE_URL -or -not $env:OFFICE_SIGNING_PUBLISHER) {
+            throw 'Configure the Office download base URL and Authenticode publisher.'
+          }
+          $url = [Uri]$env:OFFICE_DOWNLOAD_BASE_URL
+          if (-not $url.IsAbsoluteUri -or $url.Scheme -ne 'https' -or $url.UserInfo -or $url.Query -or $url.Fragment) {
+            throw 'Use an HTTPS Office download URL without credentials, a query, or a fragment.'
+          }
+          $pkg = Get-Content package.json -Raw | ConvertFrom-Json -AsHashtable
+          if ($env:GITHUB_REF_NAME -ne "office-v$($pkg.version)") { throw 'Release tag must match the package version.' }
+          $pkg.build.publish = @(@{provider='generic'; url=($url.AbsoluteUri.TrimEnd('/') + '/')})
+          $pkg.build.forceCodeSigning = $true
+          $pkg.build.win.publisherName = @($env:OFFICE_SIGNING_PUBLISHER)
+          $pkg | ConvertTo-Json -Depth 20 | Set-Content -Encoding utf8 package.json
+      - name: Build signed Windows installer
+        env:
+          CSC_LINK: ${{ secrets.OFFICE_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.OFFICE_CSC_KEY_PASSWORD }}
+        run: |
+          if (-not $env:CSC_LINK) { throw 'An approved Windows signing certificate is required.' }
+          npm install --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run dist:win
+      - name: Verify signature and update metadata
+        env:
+          OFFICE_SIGNING_PUBLISHER: ${{ vars.OFFICE_SIGNING_PUBLISHER }}
+        run: |
+          $setup = @(Get-ChildItem dist/OneDock-Office-*-x64-Setup.exe)
+          if ($setup.Count -ne 1 -or -not (Test-Path dist/latest.yml)) { throw 'Signed installer or update feed missing.' }
+          foreach ($file in @($setup[0].FullName, (Resolve-Path 'dist/win-unpacked/OneDock Office Suite.exe').Path)) {
+            $signature = Get-AuthenticodeSignature $file
+            if ($signature.Status -ne 'Valid' -or -not $signature.TimeStamperCertificate) { throw "Signature or timestamp verification failed for $file." }
+            if ($signature.SignerCertificate.GetNameInfo('SimpleName', $false) -ne $env:OFFICE_SIGNING_PUBLISHER) { throw "Unexpected signing publisher for $file." }
+          }
+          Copy-Item $setup[0].FullName dist/OneDock-Office-Windows-x64-Setup.exe
+          Get-ChildItem dist/*.exe | Sort-Object Name | ForEach-Object {
+            "$((Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLowerInvariant())  $($_.Name)"
+          } | Set-Content -Encoding ascii dist/SHA256SUMS.txt
+      - name: Publish signed files
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.OFFICE_RELEASE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.OFFICE_RELEASE_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          OFFICE_RELEASE_BUCKET: ${{ vars.OFFICE_RELEASE_BUCKET }}
+          OFFICE_RELEASE_ENDPOINT: ${{ vars.OFFICE_RELEASE_ENDPOINT }}
+        run: |
+          if (-not $env:OFFICE_RELEASE_ENDPOINT -or -not $env:OFFICE_RELEASE_BUCKET -or -not $env:AWS_ACCESS_KEY_ID -or -not $env:AWS_SECRET_ACCESS_KEY) {
+            throw 'Configure the Office release storage endpoint, bucket and credentials.'
+          }
+          $destination = "s3://$env:OFFICE_RELEASE_BUCKET/"
+          $files = @(Get-ChildItem dist -File | Where-Object { $_.Name -match '\.(exe|blockmap)$' -or $_.Name -eq 'SHA256SUMS.txt' })
+          foreach ($file in $files) {
+            aws --endpoint-url $env:OFFICE_RELEASE_ENDPOINT s3 cp $file.FullName ($destination + $file.Name)
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          aws --endpoint-url $env:OFFICE_RELEASE_ENDPOINT s3 cp dist/latest.yml ($destination + 'latest.yml') --cache-control 'no-cache'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

@@ -1,0 +1,5 @@
+import {unpackPart} from "./office-zip.js";
+export function imageBytes(src){const m=/^data:image\/(png|jpeg);base64,([A-Za-z0-9+/=]+)$/.exec(src??"");if(!m||m[2].length>160000)return null;try{const bytes=Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0));if(!validImage(bytes,m[1]))return null;return {bytes,ext:m[1]==="jpeg"?"jpg":"png"};}catch{return null;}}
+function validImage(b,type){return type==="png"?b.length>=24&&[137,80,78,71,13,10,26,10].every((v,i)=>b[i]===v):b.length>=4&&b[0]===255&&b[1]===216&&b[2]===255;}
+export async function readImage(buffer,root,target){if(!/^(?:\.\.\/|\/(?:ppt|word)\/)?media\/[A-Za-z0-9_.-]+\.(png|jpe?g)$/i.test(target??""))return null;const path=root+"/media/"+target.split("/").pop(),bytes=await unpackPart(buffer,path,true),type=/\.png$/i.test(path)?"png":"jpeg";if(bytes.length>120000||!validImage(bytes,type))return null;let s="";for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return "data:image/"+type+";base64,"+btoa(s);}
+export const imageDefaults='<Default Extension="png" ContentType="image/png"/><Default Extension="jpg" ContentType="image/jpeg"/>';

@@ -1,0 +1,62 @@
+name: OneDock CI
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        # Use the public AWS mirror to avoid Docker Hub anonymous pull throttling
+        # on GitHub-hosted runners.
+        image: public.ecr.aws/docker/library/postgres:16
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: onedock_test
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Check production dependency advisories
+        run: npm audit --omit=dev --audit-level=high
+      - name: Verify deployment guard
+        run: |
+          grep -q 'autoDeployTrigger: checksPass' render.yaml &&
+          grep -q 'npm audit --omit=dev --audit-level=high' render.yaml
+      - name: Check browser JavaScript syntax
+        run: find apps/web -name '*.js' -type f -print0 | xargs -0 -n1 node --check
+      - run: npm run typecheck
+      - run: npm run migrate && npm run migrate
+        env:
+          DATABASE_URL: postgres://postgres:test@localhost:5432/onedock_test
+      - run: npm test
+        env:
+          ACCOUNT_TEST_DATABASE_URL: postgres://postgres:test@localhost:5432/onedock_test
+  frontend-browser-audit:
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Install browser audit tools
+        run: |
+          npm install --no-save --package-lock=false playwright@1.57.0 @axe-core/playwright@4.11.0
+          npx playwright install --with-deps chromium
+      - name: Audit live public pages in light, dark and high-contrast themes
+        env:
+          ZUNKO_TEST_URL: https://onedock.cloud
+        run: node tests/design-browser-public.mjs
+      - name: Upload frontend audit screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-audit-diagnostics
+          path: artifacts/design-audit/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OneDock Memberships</title>
+<meta name="description" content="Explore OneDock Premium, Family and Business memberships. Find the right OneDock experience for you.">
+<link rel="icon" href="/onedock-icon.svg">
+<link rel="stylesheet" href="/brand.css">
+<style>
+.memberships-page{max-width:1180px;margin:0 auto;padding:42px 22px 90px;color:#f4f8ff}
+.memberships-hero{text-align:center;padding:44px 24px 38px;border:1px solid #28558a;border-radius:24px;background:radial-gradient(ellipse at 50% 0,rgba(0,132,255,.24),transparent 60%),linear-gradient(145deg,#0b1b35,#10294b);box-shadow:0 20px 55px #0003}
+.memberships-eyebrow{margin:0 0 10px;color:#79c7ff;font-size:12px;font-weight:800;letter-spacing:.16em}
+.memberships-hero h1{margin:0;font-size:clamp(34px,5vw,54px);letter-spacing:-.045em}
+.memberships-hero>p:last-child{max-width:680px;margin:14px auto 0;color:#c5d7ed;font-size:17px;line-height:1.65}
+.membership-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px}
+.membership-option{position:relative;display:flex;flex-direction:column;gap:14px;min-width:0;padding:25px;border:1px solid #294a70;border-radius:18px;background:linear-gradient(155deg,#142741,#0c1b31);box-shadow:0 12px 30px #0002}
+.membership-option:nth-child(1){border-top:3px solid #38a8ff}.membership-option:nth-child(2){border-top:3px solid #25c7a0}.membership-option:nth-child(3){border-top:3px solid #d5a64d}
+.membership-symbol{display:grid;place-items:center;width:52px;height:52px;border-radius:15px;background:#173e68;color:#8ed1ff;font-size:27px}
+.membership-option:nth-child(2) .membership-symbol{background:#12483f;color:#78e5c4}.membership-option:nth-child(3) .membership-symbol{background:#4b391a;color:#f4ce78}
+.membership-option h2{margin:0;font-size:24px}.membership-option p{margin:0;color:#b9cbe0;line-height:1.65}
+.membership-points{display:grid;gap:8px;margin:0;padding:0;list-style:none;color:#dce9f8;font-size:14px}
+.membership-points li{display:flex;gap:9px;align-items:flex-start}.membership-points li:before{content:"✓";color:#6fc7ff;font-weight:800}
+.membership-option:nth-child(2) .membership-points li:before{color:#64dfb8}.membership-option:nth-child(3) .membership-points li:before{color:#f2ca70}
+.membership-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:auto;min-height:46px;padding:11px 17px;border-radius:10px;background:#0878e8;color:#fff!important;text-decoration:none;font-weight:750;transition:filter .15s ease,transform .15s ease}
+.membership-option:nth-child(2) .membership-cta{background:#087e69}.membership-option:nth-child(3) .membership-cta{background:#95651b}
+.membership-cta:hover{filter:brightness(1.13);transform:translateY(-1px)}
+.memberships-note{margin:20px 0 0;text-align:center;color:#9fb4cd;font-size:13px}
+@media(max-width:850px){.membership-options{grid-template-columns:1fr;max-width:620px;margin:20px auto 0}.memberships-page{padding:26px 15px 65px}.memberships-hero{padding:34px 18px}}
+</style>
+</head>
+<body>
+<!-- zunko-navigation -->
+<main id="main" class="memberships-page">
+<section class="memberships-hero">
+<p class="memberships-eyebrow">ONE DOCK MEMBERSHIPS</p>
+<h1>Find your OneDock</h1>
+<p>Whether you're building your own digital space, sharing it with the people closest to you, or running a business, there's a membership designed around the way you work and live.</p>
+</section>
+<section class="membership-options" aria-label="OneDock membership types">
+<article class="membership-option">
+<div class="membership-symbol" aria-hidden="true">♛</div>
+<h2>Premium</h2>
+<p>More room and more ways to get the most from your personal OneDock workspace.</p>
+<ul class="membership-points"><li>Personal membership and storage options</li><li>Connected Drive, Photos, Music and more</li><li>Premium features for your digital life</li></ul>
+<a class="membership-cta" href="/premium">Explore Premium <span aria-hidden="true">→</span></a>
+</article>
+<article class="membership-option">
+<div class="membership-symbol" aria-hidden="true">♧</div>
+<h2>Family</h2>
+<p>Bring your household together with shared access and a more connected family space.</p>
+<ul class="membership-points"><li>Membership designed for families</li><li>Keep household members connected</li><li>Shared digital organisation</li></ul>
+<a class="membership-cta" href="/family">Explore Family <span aria-hidden="true">→</span></a>
+</article>
+<article class="membership-option">
+<div class="membership-symbol" aria-hidden="true">▣</div>
+<h2>Business</h2>
+<p>Give your organisation a dedicated space to manage people, work and business activity.</p>
+<ul class="membership-points"><li>Business-focused workspace</li><li>Team and organisation management</li><li>Tools for your business operations</li></ul>
+<a class="membership-cta" href="/business">Explore Business <span aria-hidden="true">→</span></a>
+</article>
+</section>
+<p class="memberships-note">Already a member? Visit your membership page to review the options and manage your account.</p>
+</main>
+</body>
+</html>

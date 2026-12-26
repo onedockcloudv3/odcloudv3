@@ -1,0 +1,81 @@
+body{background:var(--z-bg);color:var(--z-text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.zunko-site-header,.zunko-global-rail,.zunko-app-panel,.zunko-mobile-panel,.zunko-bottom-nav{background:var(--z-surface);color:var(--z-text);border-color:var(--z-border)}
+.zunko-site-header{--header-ink:var(--z-text);--header-muted:var(--z-muted);--header-blue:var(--z-accent);--header-line:var(--z-border)}
+.zunko-nav-link{color:var(--z-text);border-radius:var(--z-radius)}.zunko-nav-link:hover,.zunko-nav-link[aria-current=page]{background:var(--z-soft);color:var(--z-accent)}
+.zunko-nav-svg{width:20px;height:20px;flex:none}.zunko-site-header-inner{min-height:var(--z-header)}
+.zunko-appearance{position:relative}.zunko-appearance>summary{cursor:pointer;list-style:none;padding:8px}.zunko-appearance-panel{position:absolute;right:0;top:100%;z-index:200;min-width:210px;padding:12px;background:var(--z-surface);color:var(--z-text);border:1px solid var(--z-border);border-radius:var(--z-radius);box-shadow:var(--z-shadow);display:grid;gap:8px}
+@media(max-width:700px){.zunko-appearance-panel{max-width:calc(100vw - 24px)}.zunko-nav-link{min-height:44px}}
+
+@media(min-width:1041px){body.zunko-workspace:not(.zunko-rail-expanded){padding-left:64px}body.zunko-workspace.zunko-rail-expanded{padding-left:var(--z-rail)}body.zunko-workspace.zunko-rail-expanded .zunko-global-rail:not([hidden]){width:var(--z-rail)}body.zunko-workspace:not(.zunko-rail-expanded) .zunko-global-rail:not([hidden]){display:flex;width:64px}body.zunko-workspace:has(.desktop-music-nav){padding-left:0}}
+.zunko-global-rail a{color:var(--z-text)}.zunko-global-rail a[aria-current]{background:var(--z-accent);color:var(--z-on-accent)}.zunko-global-rail a:hover:not([aria-current]){background:var(--z-soft);color:var(--z-text)}.zunko-main-menu-toggle{color:var(--z-text);background:var(--z-soft)}.zunko-main-menu-toggle:hover{background:var(--z-border)}.zunko-global-rail,.zunko-site-header,.zunko-mobile-panel,.zunko-app-panel{background:var(--z-surface);color:var(--z-text);border-color:var(--z-border)}
+.zunko-breadcrumb{display:flex;gap:8px;align-items:center;color:var(--z-muted);font-size:.85rem;padding:8px 16px}.zunko-breadcrumb a{color:var(--z-accent)}
+
+body:not(.zunko-rail-expanded) .z-nav-customise{display:none}.z-nav-edit{display:flex;align-items:center;gap:8px;padding:6px 0}.z-nav-edit label{flex:1;display:flex;align-items:center;gap:8px}.z-favourites summary{color:var(--z-muted)}.zunko-breadcrumb{background:var(--z-surface);border-bottom:1px solid var(--z-border)}
+
+/* Shared application chrome: foreground and surface always change together. */
+:is(.zunko-site-header,.app-header,.photo-heading,.photos-heading,.office-tools-header,.backup-heading,.transfer-heading,.vault-heading,.dashboard-heading){background:var(--z-surface);color:var(--z-text);border-color:var(--z-border)}
+:is(.zunko-site-header,.app-header,.photo-heading,.photos-heading,.office-tools-header,.backup-heading,.transfer-heading,.vault-heading,.dashboard-heading) :is(h1,h2,h3){color:var(--z-text)}
+.zunko-site-header{--header-ink:var(--z-text);--header-muted:var(--z-muted);--header-blue:var(--z-accent);--header-line:var(--z-border)}
+:is(.zunko-site-header,.zunko-global-rail,.zunko-app-panel,.zunko-mobile-panel,.zunko-bottom-nav,.zunko-appearance-panel) :is(button,a,summary):hover:not(:disabled):not([aria-current]):not(.global-upload-launcher){background:var(--z-soft)!important;color:var(--z-text)!important}
+:is(.zunko-site-header,.zunko-global-rail,.zunko-app-panel,.zunko-mobile-panel,.zunko-bottom-nav) [aria-current=page]{background:var(--z-accent)!important;color:var(--z-on-accent)!important}
+:is(.zunko-site-header,.zunko-global-rail,.zunko-app-panel,.zunko-mobile-panel,.zunko-bottom-nav) :is(button,a,summary) .zunko-nav-label{color:inherit}
+
+/* OneDock slide-in dock — authoritative workspace chrome override.
+   Kept in the core layout sheet so every authenticated page receives it. */
+body.zunko-workspace{padding-left:0!important}
+body.zunko-workspace .zunko-site-header{position:relative!important;z-index:2100!important;isolation:isolate}
+body.zunko-workspace .zunko-site-header-inner>.od-top-nav,
+body.zunko-workspace .zunko-site-header-inner>.od-mobile-nav,
+body.zunko-workspace .zunko-site-header-inner>.od-top-utilities,
+body.zunko-workspace .zunko-site-header-inner>.zunko-mobile-menu{display:none!important}
+body.zunko-workspace .zunko-site-header-inner>.zunko-main-menu-toggle{display:inline-flex!important;align-items:center;justify-content:center;gap:9px;min-width:104px;height:44px;padding:0 15px;margin-left:auto;border:1px solid rgba(66,163,255,.65);border-radius:13px;background:linear-gradient(135deg,#147fe8,#4b4be2 58%,#733fe0);color:#fff!important;font:700 14px/1 system-ui,sans-serif;box-shadow:0 8px 24px rgba(27,105,230,.25),inset 0 1px rgba(255,255,255,.2);cursor:pointer;position:relative;z-index:2201}
+body.zunko-workspace .zunko-main-menu-toggle::after{content:none!important}body.zunko-workspace .zunko-main-menu-toggle span{display:inline;font:700 14px/1 system-ui,sans-serif}
+body.zunko-workspace .zunko-global-rail{position:fixed!important;inset:0 auto 0 0!important;width:min(360px,88vw)!important;max-width:calc(100vw - 42px)!important;height:100dvh!important;max-height:100dvh!important;box-sizing:border-box!important;overflow-x:hidden!important;overflow-y:auto!important;display:flex!important;flex-direction:column!important;padding:22px 16px max(24px,env(safe-area-inset-bottom))!important;border:1px solid rgba(82,161,255,.35)!important;border-left:0!important;border-radius:0 24px 24px 0!important;background:linear-gradient(155deg,rgba(10,25,51,.985),rgba(5,12,29,.99) 65%,rgba(21,22,61,.99))!important;color:#f5f8ff!important;box-shadow:24px 0 70px rgba(0,0,0,.48),inset -1px 0 rgba(120,180,255,.12),0 0 36px rgba(31,117,255,.16)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transform:translate3d(-105%,0,0)!important;visibility:hidden!important;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s!important;z-index:2001!important}
+body.zunko-workspace.zunko-rail-expanded .zunko-global-rail:not([hidden]){transform:translate3d(0,0,0)!important;visibility:visible!important}
+/* The dock overlays only its own width; keep the rest of the page fully clear. */
+body.zunko-workspace.zunko-rail-expanded::before{content:none!important;display:none!important}
+body.zunko-workspace .zunko-global-rail :is(a,summary,button){color:#f3f7ff!important}
+body.zunko-workspace .zunko-global-rail .zunko-nav-link,body.zunko-workspace .zunko-global-rail .zunko-rail-group>summary{min-height:46px!important;border-radius:12px!important;padding:10px 12px!important;border:1px solid transparent;transition:background .16s,border-color .16s,transform .16s}
+body.zunko-workspace .zunko-global-rail .zunko-nav-link:hover,body.zunko-workspace .zunko-global-rail .zunko-rail-group>summary:hover,body.zunko-workspace .zunko-global-rail .zunko-nav-link[aria-current=page]{background:rgba(39,132,255,.19)!important;border-color:rgba(75,159,255,.22)!important;color:#fff!important;transform:translateX(2px)}
+body.zunko-workspace .zunko-global-rail .zunko-rail-group[open]>summary{background:rgba(39,132,255,.14)!important}
+body.zunko-workspace .zunko-global-rail .zunko-rail-group nav{padding:5px 0 8px 10px}
+body.zunko-workspace .zunko-global-rail .zunko-rail-storage{margin-top:auto!important;padding:14px!important;border:1px solid rgba(92,157,236,.2)!important;border-radius:16px!important;background:rgba(255,255,255,.045)!important}
+@media(prefers-reduced-motion:reduce){body.zunko-workspace .zunko-global-rail,body.zunko-workspace .zunko-main-menu-toggle{transition:none!important}}
+
+/* Anti-flash navigation boot state: apply before site-nav.js hydrates the workspace.
+   The legacy rail must never paint in its old expanded/collapsed layout. */
+html:has(.zunko-global-rail) .zunko-global-rail{
+  position:fixed!important;inset:0 auto 0 0!important;
+  width:min(360px,88vw)!important;max-width:calc(100vw - 42px)!important;
+  height:100dvh!important;max-height:100dvh!important;
+  transform:translate3d(-105%,0,0)!important;visibility:hidden!important;
+  z-index:2001!important;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s!important;
+}
+html:has(.zunko-global-rail) .zunko-site-header-inner>.zunko-main-menu-toggle{display:inline-flex!important}
+html:has(.zunko-global-rail) .zunko-site-header-inner>.od-top-nav,
+html:has(.zunko-global-rail) .zunko-site-header-inner>.od-mobile-nav,
+html:has(.zunko-global-rail) .zunko-site-header-inner>.od-top-utilities,
+html:has(.zunko-global-rail) .zunko-site-header-inner>.zunko-mobile-menu{display:none!important}
+html:has(.zunko-global-rail) body.zunko-workspace.zunko-rail-expanded .zunko-global-rail:not([hidden]){
+  transform:translate3d(0,0,0)!important;visibility:visible!important;
+}
+html:has(.zunko-global-rail) body.zunko-workspace:not(.zunko-rail-expanded) .zunko-global-rail:not([hidden]){
+  transform:translate3d(-105%,0,0)!important;visibility:hidden!important;
+}
+
+/* Visible close control inside the slide-in navigation dock. */
+body.zunko-workspace .zunko-global-rail>.zunko-rail-close{display:flex!important;align-items:center;justify-content:flex-end;gap:9px;align-self:stretch;min-height:44px;margin:0 0 18px;padding:0 10px;border:1px solid rgba(126,174,255,.24);border-radius:12px;background:rgba(255,255,255,.07)!important;color:#f5f8ff!important;font:650 13px/1 system-ui,sans-serif;cursor:pointer}
+body.zunko-workspace .zunko-global-rail>.zunko-rail-close:hover{background:rgba(58,139,255,.2)!important;border-color:rgba(126,174,255,.48)!important}
+body.zunko-workspace .zunko-global-rail>.zunko-rail-close svg{flex:none}
+
+
+/* Dock account accordion — replaces the removed header account navigation. */
+body.zunko-workspace .zunko-global-rail .zunko-account-menu{display:block;width:100%;margin:10px 0 0;padding:8px 0 0;border-top:1px solid rgba(148,163,184,.22)}
+body.zunko-workspace .zunko-global-rail .zunko-account-menu>summary{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 14px;border-radius:12px;list-style:none;cursor:pointer;color:var(--z-text);font-weight:650}
+body.zunko-workspace .zunko-global-rail .zunko-account-menu>summary::-webkit-details-marker{display:none}
+body.zunko-workspace .zunko-global-rail .zunko-account-menu>summary::before{content:"♙";display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--z-soft);font-size:17px}
+body.zunko-workspace .zunko-global-rail .zunko-account-menu>summary::after{content:"⌄";margin-left:auto;font-size:18px;transition:transform .18s ease}
+body.zunko-workspace .zunko-global-rail .zunko-account-menu[open]>summary::after{transform:rotate(180deg)}
+body.zunko-workspace .zunko-global-rail .zunko-account-menu>.zunko-app-panel{position:static!important;display:grid;gap:4px;width:100%;min-width:0;margin:5px 0 0;padding:6px;background:transparent!important;border:0!important;box-shadow:none!important;max-height:none!important;overflow:visible!important}
+body.zunko-workspace .zunko-global-rail .zunko-account-menu>.zunko-app-panel .zunko-nav-link{display:flex;align-items:center;min-height:40px;padding:8px 14px 8px 54px;border-radius:10px;font-size:13px}
+body.zunko-workspace .zunko-global-rail .zunko-account-menu>.zunko-app-panel .zunko-nav-link::before{display:none}

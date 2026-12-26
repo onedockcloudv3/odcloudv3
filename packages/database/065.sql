@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS central_promotions(code text PRIMARY KEY,percent_off integer NOT NULL CHECK(percent_off BETWEEN 1 AND 100),max_redemptions integer CHECK(max_redemptions>0),expires_at timestamptz,stripe_coupon text UNIQUE NOT NULL,stripe_promotion text UNIQUE NOT NULL,active boolean NOT NULL DEFAULT true,created_at timestamptz NOT NULL DEFAULT now());

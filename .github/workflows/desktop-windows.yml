@@ -1,0 +1,237 @@
+name: OneDock Windows release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/desktop/**'
+      - '.github/workflows/desktop-windows.yml'
+      - 'scripts/windows-backup-smoke.mjs'
+    tags:
+      - 'desktop-v*'
+
+permissions:
+  contents: write
+  id-token: write
+  actions: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Compile native Windows Cloud Files provider
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force native/bin | Out-Null
+          cl /nologo /std:c++17 /EHsc /W4 native/cloud-files-provider.cpp /link CldApi.lib /out:native/bin/onedock-cloud-provider.exe
+          if ($LASTEXITCODE -ne 0) { throw "Cloud Files provider compilation failed" }
+
+      - name: Install desktop dependencies
+        run: npm install
+
+      - name: Build unpacked Windows application
+        run: npm run dist:win:dir -- --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Build single OneDock NSIS installer
+        run: npx electron-builder --win nsis --prepackaged dist/win-unpacked --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Build portable OneDock executable
+        run: npx electron-builder --win portable --prepackaged dist/win-unpacked --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Validate Windows installer and portable build
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem dist/*-Setup.exe | Select-Object -First 1
+          if (!$installer) { throw "OneDock installer missing" }
+          $app = Get-ChildItem dist/win-unpacked/*.exe | Where-Object Name -eq 'OneDock.exe' | Select-Object -First 1
+          $portable = Get-ChildItem dist/*-Portable.exe | Select-Object -First 1
+          if (!$app) { throw "Packaged OneDock executable missing" }
+          if (!$portable) { throw "Portable OneDock executable missing" }
+          foreach ($file in @($app, $installer, $portable)) {
+            if (!(Test-Path $file.FullName)) { throw "Windows package missing: $($file.Name)" }
+            $info = (Get-Item $file.FullName).VersionInfo
+            if ($info.ProductName -notmatch '^OneDock') { throw "$($file.Name) has incorrect ProductName metadata: $($info.ProductName)" }
+            if ($info.CompanyName -notmatch 'Digital Origin Studios') { throw "$($file.Name) has incorrect publisher metadata: $($info.CompanyName)" }
+          }
+          $startMenu = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
+          $desktop = [Environment]::GetFolderPath('Desktop')
+          $shortcuts = @(
+            Get-ChildItem $startMenu -Filter 'OneDock.lnk' -File -Recurse -ErrorAction SilentlyContinue
+            Get-ChildItem $desktop -Filter 'OneDock.lnk' -File -ErrorAction SilentlyContinue
+          )
+          if ($shortcuts.Count -lt 2) { throw "Expected both OneDock Start Menu and desktop shortcuts; found $($shortcuts.Count)" }
+          $shell = New-Object -ComObject WScript.Shell
+          foreach ($item in $shortcuts) {
+            $shortcut = $shell.CreateShortcut($item.FullName)
+            if ([IO.Path]::GetFileName($shortcut.TargetPath) -ne 'OneDock.exe') { throw "Shortcut does not target OneDock.exe: $($item.FullName)" }
+            if ($shortcut.IconLocation -notmatch 'OneDock.exe|icon.ico') { throw "Shortcut does not use OneDock icon: $($item.FullName) ($($shortcut.IconLocation))" }
+          }
+          @($installer, $portable) | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($_.Name)"
+          } | Set-Content -Encoding ascii dist/SHA256SUMS.txt
+          Get-Content dist/SHA256SUMS.txt
+
+      - name: Install and launch CI build
+        if: "!startsWith(github.ref, 'refs/tags/')"
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem dist/*-Setup.exe | Select-Object -First 1
+          $target = Join-Path $env:RUNNER_TEMP 'OneDockInstalled'
+          $install = Start-Process -FilePath $installer.FullName -ArgumentList '/S', "/D=$target" -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "Installer returned $($install.ExitCode)" }
+          $exe = Join-Path $target 'OneDock.exe'
+          if (!(Test-Path $exe) -or !(Test-Path (Join-Path $target 'resources/app.asar'))) { throw "Installation files missing" }
+          $app = Start-Process -FilePath $exe -PassThru
+          try {
+            for ($i = 0; $i -lt 30; $i++) {
+              Start-Sleep -Seconds 1
+              $app.Refresh()
+              if ($app.HasExited) { throw "Installed app exited with $($app.ExitCode)" }
+              if ($app.MainWindowHandle -ne 0) { break }
+            }
+            if ($app.MainWindowHandle -eq 0) { throw "Installed app did not open a window" }
+          } finally {
+            if (!$app.HasExited) { Stop-Process -Id $app.Id -ErrorAction SilentlyContinue }
+          }
+
+      - name: Launch portable OneDock build
+        if: "!startsWith(github.ref, 'refs/tags/')"
+        shell: pwsh
+        run: |
+          $portable = Get-ChildItem dist/*-Portable.exe | Select-Object -First 1
+          if (!$portable) { throw "Portable OneDock executable missing" }
+          $app = Start-Process -FilePath $portable.FullName -PassThru
+          try {
+            for ($i = 0; $i -lt 30; $i++) {
+              Start-Sleep -Seconds 1
+              $app.Refresh()
+              if ($app.HasExited) { throw "Portable app exited with $($app.ExitCode)" }
+              if ($app.MainWindowHandle -ne 0) { break }
+            }
+            if ($app.MainWindowHandle -eq 0) { throw "Portable app did not open a window" }
+          } finally {
+            if (!$app.HasExited) { Stop-Process -Id $app.Id -ErrorAction SilentlyContinue }
+          }
+
+      - name: Upload Windows installer and portable build artifacts
+        if: "!startsWith(github.ref, 'refs/tags/')"
+        uses: actions/upload-artifact@v4
+        with:
+          name: OneDock-Windows-${{ github.sha }}
+          path: |
+            apps/desktop/dist/*-Setup.exe
+            apps/desktop/dist/*-Portable.exe
+            apps/desktop/dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Exercise Windows backup and restore
+        shell: pwsh
+        run: |
+          npm ci --prefix ../..
+          if ($LASTEXITCODE -ne 0) { throw "Backend dependency install failed" }
+          $testDeps = Join-Path $env:RUNNER_TEMP 'onedock-validation'
+          npm install --prefix $testDeps --no-save --no-package-lock @electric-sql/pglite@0.6.1
+          if ($LASTEXITCODE -ne 0) { throw "PostgreSQL fixture install failed" }
+          $env:ZUNKO_PGLITE_PATH = Join-Path $testDeps 'node_modules/@electric-sql/pglite/dist/index.js'
+          node --experimental-strip-types ../../scripts/windows-backup-smoke.mjs
+
+      - name: Publish installer to OneDock website downloads
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          if ($env:GITHUB_REF -like 'refs/tags/*' -and $env:GITHUB_REF_NAME -ne "desktop-v$version") { throw "Tag does not match package version" }
+          $endpoint = 'https://onedock.cloud/api/downloads/windows-drive'
+          $deadline = (Get-Date).AddMinutes(3)
+          do {
+            try {
+              $check = Invoke-RestMethod -Uri $endpoint -TimeoutSec 10
+              break
+            } catch {
+              if ((Get-Date) -gt $deadline) { throw }
+              Start-Sleep -Seconds 10
+            }
+          } while ($true)
+          function ReleaseHeaders {
+            $jwt = Invoke-RestMethod -Uri ($env:ACTIONS_ID_TOKEN_REQUEST_URL + '&audience=zunko-windows-drive-release') -Headers @{Authorization = "Bearer $env:ACTIONS_ID_TOKEN_REQUEST_TOKEN"}
+            return @{Authorization = "Bearer $($jwt.value)"}
+          }
+          $installer = Get-ChildItem dist/*-Setup.exe | Select-Object -First 1
+          $details = @{version=$version; bytes=$installer.Length; sha256=(Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLower(); action='stage'}
+          $stage = Invoke-RestMethod -Method Post -Uri $endpoint -Headers (ReleaseHeaders) -ContentType 'application/json' -Body ($details | ConvertTo-Json -Compress)
+          if (!$stage.published) {
+            curl.exe --fail --silent --show-error --retry 2 --upload-file $installer.FullName $stage.url
+            if ($LASTEXITCODE -ne 0) { throw "Installer storage upload failed" }
+            $details.action = 'publish'
+            $details.id = $stage.id
+            $result = Invoke-RestMethod -Method Post -Uri $endpoint -Headers (ReleaseHeaders) -ContentType 'application/json' -Body ($details | ConvertTo-Json -Compress) -TimeoutSec 200
+            if (!$result.published) { throw "Installer was not published" }
+          }
+          $published = (Invoke-RestMethod -Uri $endpoint).release
+          if ($published.version -ne $version) { throw "Downloads does not list the expected version" }
+          if (!$stage.published -and $published.sha256 -ne $details.sha256) { throw "Downloads checksum does not match signed installer" }
+          $download = Join-Path $env:RUNNER_TEMP 'onedock-download.exe'
+          curl.exe --fail --silent --show-error --location --output $download 'https://onedock.cloud/download/windows-drive'
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $download -Algorithm SHA256).Hash.ToLower() -ne $published.sha256) {
+            throw "Public installer download did not match the published checksum"
+          }
+
+          # Publish the portable executable independently to the public OneDock download service.
+          $portable = Get-ChildItem dist/*-Portable.exe | Select-Object -First 1
+          if (!$portable) { throw "Portable executable is missing" }
+          $portableEndpoint = 'https://onedock.cloud/api/downloads/windows-drive-portable'
+          function PortableReleaseHeaders {
+            $jwt = Invoke-RestMethod -Uri ($env:ACTIONS_ID_TOKEN_REQUEST_URL + '&audience=zunko-windows-drive-portable-release') -Headers @{Authorization = "Bearer $env:ACTIONS_ID_TOKEN_REQUEST_TOKEN"}
+            return @{Authorization = "Bearer $($jwt.value)"}
+          }
+          $portableDetails = @{version=$version; bytes=$portable.Length; sha256=(Get-FileHash $portable.FullName -Algorithm SHA256).Hash.ToLower(); action='stage'}
+          $portableStage = Invoke-RestMethod -Method Post -Uri $portableEndpoint -Headers (PortableReleaseHeaders) -ContentType 'application/json' -Body ($portableDetails | ConvertTo-Json -Compress)
+          if (!$portableStage.published) {
+            curl.exe --fail --silent --show-error --retry 2 --upload-file $portable.FullName $portableStage.url
+            if ($LASTEXITCODE -ne 0) { throw "Portable storage upload failed" }
+            $portableDetails.action = 'publish'
+            $portableDetails.id = $portableStage.id
+            $portableResult = Invoke-RestMethod -Method Post -Uri $portableEndpoint -Headers (PortableReleaseHeaders) -ContentType 'application/json' -Body ($portableDetails | ConvertTo-Json -Compress) -TimeoutSec 200
+            if (!$portableResult.published) { throw "Portable executable was not published" }
+          }
+          $portablePublished = (Invoke-RestMethod -Uri $portableEndpoint).release
+          if ($portablePublished.version -ne $version -or $portablePublished.sha256 -ne $portableDetails.sha256) { throw "Portable download metadata does not match the uploaded executable" }
+          $portableDownload = Join-Path $env:RUNNER_TEMP 'onedock-portable-download.exe'
+          curl.exe --fail --silent --show-error --location --output $portableDownload 'https://onedock.cloud/download/windows-drive-portable'
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash $portableDownload -Algorithm SHA256).Hash.ToLower() -ne $portablePublished.sha256) {
+            throw "Public portable download did not match the published checksum"
+          }
+
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          $installer = Get-ChildItem dist/*-Setup.exe | Select-Object -First 1
+          if (!$installer) { throw "Installer is missing" }
+          $portable = Get-ChildItem dist/*-Portable.exe | Select-Object -First 1
+          if (!$portable) { throw "Portable build is missing" }
+          $releaseTag = "desktop-v$version"
+          gh release create $releaseTag $installer.FullName $portable.FullName dist/SHA256SUMS.txt --title "OneDock $version" --generate-notes
+          if ($LASTEXITCODE -ne 0) { throw "Release publication failed" }

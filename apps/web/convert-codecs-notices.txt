@@ -1,0 +1,60 @@
+OneDock Convert — third-party conversion codecs
+These codecs run locally; OneDock does not upload source files for conversion.
+
+libheif-js 1.23.7 — LGPL-3.0
+License: /convert-codecs/licence-libheif
+Upstream wrapper/build scripts: https://github.com/catdad-experiments/libheif-js
+Upstream codec source: https://github.com/strukturag/libheif
+The unmodified ES module is served separately and can be replaced independently of OneDock code.
+Package distribution: https://www.npmjs.com/package/libheif-js/v/1.23.7
+
+@jsquash/avif 2.1.1 — Apache-2.0
+License: /convert-codecs/licence-avif
+Source and build scripts: https://github.com/jamsinclair/jSquash
+Underlying AV1 and AVIF codec source: https://github.com/AOMediaCodec/libavif
+
+UTIF 3.1.0 — MIT
+License: /convert-codecs/licence-utif
+Source: https://github.com/photopea/UTIF.js
+
+pako 1.0.11 — MIT/Zlib
+License: /convert-codecs/licence-pako
+Source: https://github.com/nodeca/pako
+
+Open-source software is provided under its respective licenses. Commercial distribution, codec patent obligations and corresponding source availability require a separate release compliance review.
+
+
+Document conversion:
+PDF-lib (MIT) — https://github.com/Hopding/pdf-lib
+PDF.js (Apache-2.0) — https://github.com/mozilla/pdf.js
+LinkeDOM (ISC) — https://github.com/WebReflection/linkedom
+Tesseract.js and Tesseract.js-core (Apache-2.0) — https://github.com/naptha/tesseract.js
+English OCR data (Apache-2.0) — https://github.com/tesseract-ocr/tessdata_best
+
+
+Audio conversion:
+@ffmpeg/core 0.12.10 — GPL-2.0-or-later (unmodified single-thread WebAssembly distribution)
+Full GPL version 2 text: /convert-codecs/licence-ffmpeg
+Upstream project and build tooling: https://github.com/ffmpegwasm/ffmpeg.wasm
+Upstream FFmpeg source: https://github.com/FFmpeg/FFmpeg
+Package version: https://www.npmjs.com/package/@ffmpeg/core/v/0.12.10
+The binary is loaded separately on demand. Before distributing the audio engine publicly,
+verify the exact corresponding source (including linked codec sources/build scripts),
+make it available under the required terms, and review any applicable codec patent obligations.
+The upstream links alone are not a verified complete corresponding-source bundle.
+
+Archive conversion:
+@zip.js/zip.js 2.27.0 — BSD-3-Clause
+Licence: /convert-archive-assets/license-zip
+Source: https://github.com/gildas-lormeau/zip.js
+libarchive.js 2.0.2 — MIT wrapper, based on libarchive
+Licence: /convert-archive-assets/license-libarchive
+Source/build: https://github.com/nika-begiashvili/libarchivejs
+Underlying library: https://github.com/libarchive/libarchive
+7z-wasm 1.2.0 — GNU LGPL with unRAR restriction (7-Zip 24.09)
+Licences: /convert-archive-assets/license-7z and /convert-archive-assets/license-unrar
+Source/build: https://github.com/use-strict/7z-wasm
+Underlying source: https://www.7-zip.org/
+The 7-Zip engine is used only for archive creation. RAR extraction uses libarchive.
+Verify exact corresponding-source distribution, bundled native component licences and
+upstream codec security notices before production release.

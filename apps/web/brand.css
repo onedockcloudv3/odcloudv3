@@ -1,0 +1,880 @@
+:root {
+  color-scheme: light dark;
+  --ink: var(--z-text);
+  --muted: var(--z-muted);
+  --line: var(--z-border);
+  --accent: var(--z-accent);
+}
+body {
+  background: var(--z-surface);
+  color: var(--ink);
+}
+.zunko-site-header {
+  --header-ink: var(--z-text);
+  --header-muted: var(--z-muted);
+  --header-blue: var(--z-accent);
+  --header-line: var(--z-border);
+  position: relative;
+  z-index: 60;
+  background: var(--z-surface);
+  border-bottom: 1px solid var(--header-line);
+  box-shadow: 0 2px 12px #17244108;
+  font: 650 0.9375rem/1.25 system-ui, sans-serif;
+}
+.zunko-site-header-inner {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: clamp(1.125rem, 3vw, 2.625rem);
+  max-width: 1280px;
+  min-height: 70px;
+  margin-inline: auto;
+  padding: 0.5rem clamp(0.75rem, 2.25vw, 1.5rem);
+}
+.zunko-brand {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  color: var(--header-ink);
+  font-size: 1.475rem;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  text-decoration: none;
+}
+.zunko-brand img {
+  display: block;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 0.625rem;
+}
+.zunko-site-menu-desktop,
+.zunko-site-links,
+.zunko-site-utilities {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+.zunko-site-menu-desktop { flex: 1; justify-content: space-between; gap: 0.5rem; }
+.zunko-site-utilities { gap: 0.5rem; }
+.zunko-site-header .zunko-nav-link,
+.zunko-mobile-menu summary {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 0.6rem;
+  border-radius: 0.625rem;
+  color: var(--header-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.zunko-site-header .zunko-nav-link:hover,
+.zunko-mobile-menu summary:hover {
+  background: var(--z-bg);
+  color:var(--z-text) !important;
+}
+.zunko-site-header .zunko-nav-link[aria-current] {
+  background: var(--z-soft);
+  color: var(--z-accent);
+  box-shadow: inset 0 -2px var(--header-blue);
+}
+.zunko-site-header .zunko-account-link {
+  padding-inline: 0.9rem;
+  background: var(--z-soft);
+  color: var(--z-accent);
+}
+.zunko-site-header .zunko-account-link:hover { background: var(--z-soft);color:var(--z-text) !important;}
+.zunko-site-header .zunko-account-link[aria-current] {
+  background: var(--header-blue);
+  color: white;
+  box-shadow: none;
+}
+.zunko-site-header :is(a, summary):focus-visible {
+  outline: 2px solid var(--header-blue);
+  outline-offset: 2px;
+}
+body:has(.desktop-music-nav) .zunko-site-header,
+.zunko-site-menu-mobile { display: none; }
+
+@media (max-width: 1040px) {
+  .zunko-site-header-inner {
+    position: relative;
+    justify-content: space-between;
+    min-height: 64px;
+    gap: 0.5rem;
+  }
+  .zunko-site-menu-desktop { display: none; }
+  .zunko-site-menu-mobile { display: flex; align-items: center; gap: 0.25rem; }
+  .zunko-mobile-menu summary {
+    list-style: none;
+    border: 1px solid var(--header-line);
+    background: var(--z-surface);
+    color: var(--header-ink);
+    cursor: pointer;
+  }
+  .zunko-mobile-menu summary::-webkit-details-marker { display: none; }
+  .zunko-menu-icon {
+    display: block;
+    width: 14px;
+    height: 10px;
+    color: inherit;
+    border-block: 2px solid currentColor;
+    background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+  }
+  .zunko-mobile-menu[open] summary { background: var(--z-soft); color: var(--z-accent); }
+  .zunko-mobile-panel {
+    position: absolute;
+    top: calc(100% + 0.375rem);
+    inset-inline-end: max(0.75rem, 2.25vw);
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem;
+    width: min(22rem, calc(100% - 1.5rem));
+    max-height: calc(100dvh - 5rem);
+    overflow-y: auto;
+    padding: 0.5rem;
+    border: 1px solid var(--header-line);
+    border-radius: 0.875rem;
+    background: var(--z-surface);
+    box-shadow: 0 12px 32px #17244126;
+  }
+}
+
+/* Shared OneDock design system */
+:root{--z-blue:var(--z-accent);--z-navy:var(--z-text);--z-bg:#f5f7fb;--z-line:var(--z-border);--z-muted:var(--z-muted);--z-radius:8px;--z-shadow:0 8px 24px #14203916;--z-font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--accent:var(--z-blue);--primary:var(--z-blue);--blue:var(--z-blue);--ink:#101828;--line:var(--z-line);--accent-soft:var(--z-soft);--sidebar:#f5f7fb}
+body{font-family:var(--z-font);margin:0}
+button,input,select,textarea,summary{font-family:var(--z-font)}
+.zunko-site-header{font-family:var(--z-font);--header-blue:var(--z-blue)}
+.zunko-site-header-inner{max-width:none;min-height:78px;gap:24px;padding:8px 20px}
+.zunko-brand{font-size:46px;letter-spacing:-.04em;gap:16px;min-height:72px}
+.zunko-brand img{width:60px;height:60px}
+.zunko-site-header .zunko-nav-link{min-height:36px;font-size:14px}
+.zunko-app-switcher{position:relative}
+.zunko-app-switcher summary{list-style:none;cursor:pointer;padding:9px 12px;border-radius:8px;background:var(--z-bg)}
+.zunko-app-switcher summary::after{content:"⌄";margin-left:10px}
+.zunko-app-panel{position:absolute;top:calc(100% + 6px);left:0;width:240px;padding:6px;background:var(--z-surface);border:1px solid var(--z-line);border-radius:8px;box-shadow:var(--z-shadow);display:grid;z-index:80}
+.zunko-app-panel .zunko-nav-link{width:100%}
+.zunko-global-rail{display:none}
+.zunko-nav-svg{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:1041px){
+ body.zunko-workspace{padding-left:64px}
+ body.zunko-workspace.zunko-rail-expanded{padding-left:232px}
+ .zunko-global-rail{position:fixed;inset:0 auto 0 0;width:64px;display:flex;flex-direction:column;background:var(--z-bg);border-right:1px solid var(--z-line);padding:8px;box-sizing:border-box;z-index:59;overflow:auto;gap:8px}
+ .zunko-rail-expanded .zunko-global-rail{width:232px}
+ .zunko-global-rail nav{display:grid;gap:4px}
+ .zunko-global-rail a,.zunko-rail-toggle{display:flex;align-items:center;gap:12px;min-height:40px;padding:8px 12px;border:0;border-radius:8px;background:transparent;color:var(--z-navy);text-decoration:none;font-size:14px;white-space:nowrap;box-sizing:border-box}
+ .zunko-global-rail a:hover,.zunko-rail-toggle:hover{background:var(--z-soft);color:var(--z-text) !important;}
+ .zunko-global-rail a[aria-current]{background:var(--z-blue);color:white}
+ body:not(.zunko-rail-expanded) .zunko-global-rail .zunko-nav-label{display:none}
+ body:has(.desktop-music-nav) .zunko-global-rail{display:none}
+ body.zunko-workspace:has(.desktop-music-nav){padding-left:0}
+}
+.zunko-workspace :is(.toolbar,.photo-controls,.photo-heading-actions,.heading-actions,.controls){gap:8px}
+.zunko-workspace :is(.sidebar,.photo-controls,.admin-card,.storage-card){border-color:var(--z-line)}
+.zunko-workspace :is(.sidebar,.desktop-music-nav){background:var(--z-bg)}
+.zunko-workspace :is(.page-heading h1,.intro h1,.admin h1,.hero h1){font-size:clamp(23px,2.2vw,30px);letter-spacing:-.035em}
+.zunko-workspace :is(.pagination,.controls) button{border-radius:var(--z-radius)}
+.zunko-workspace :is(.filter-panel,.photo-advanced-search[open],.switcher[open]>div){border-color:var(--z-line);border-radius:var(--z-radius)}
+.zunko-workspace :is(button,a,summary,input,select,textarea):focus-visible{outline:2px solid var(--z-accent);outline-offset:2px}
+.zunko-workspace progress{accent-color:var(--z-blue)}
+.zunko-workspace :is(dialog){border-radius:12px}
+.zunko-workspace .admin-grid{gap:12px}
+.zunko-workspace .admin-nav{gap:6px}
+.zunko-workspace .admin-nav button[aria-pressed=true]{background:var(--z-blue);color:white;border-color:var(--z-blue)}
+@media(max-width:1040px){.zunko-site-header-inner{padding:6px 12px;min-height:54px}.zunko-mobile-panel{grid-template-columns:1fr;width:min(300px,calc(100vw - 24px))}.zunko-mobile-panel a{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.zunko-global-rail,.zunko-site-header *{transition:none!important}}
+
+.zunko-account-menu{position:relative}.zunko-account-menu summary{cursor:pointer;list-style:none;padding:9px 12px;border-radius:8px;background:var(--z-soft);color:var(--z-accent)}.zunko-account-menu .zunko-app-panel{left:auto;right:0}
+.zunko-rail-group summary{list-style:none;cursor:pointer;font-size:12px;font-weight:650;color:var(--z-muted);padding:8px 12px}.zunko-rail-group summary::after{content:"›";float:right}.zunko-rail-group[open] summary::after{transform:rotate(90deg)}
+@media(min-width:1041px){body:not(.zunko-rail-expanded) .zunko-rail-group:not(.zunko-rail-more)>summary{display:none}body:not(.zunko-rail-expanded) .zunko-rail-group:not(.zunko-rail-more):not([open])>a{display:flex}body:not(.zunko-rail-expanded) .zunko-rail-group:not(.zunko-rail-more){display:contents}body:not(.zunko-rail-expanded) .zunko-rail-group:not(.zunko-rail-more)::details-content{content-visibility:visible;display:contents}}
+.zunko-app-panel,.zunko-mobile-panel,.action-menu[open]>div,.photo-context-menu{border:1px solid var(--z-border);border-radius:8px;box-shadow:0 8px 24px #14203920;background:var(--z-surface);color:var(--z-text)}
+.zunko-app-panel .zunko-nav-link,.photo-context-menu button,.action-menu[open]>div button{font-size:14px;min-height:36px;text-align:left}
+.zunko-app-panel .zunko-nav-link:last-child[href$="#signout-form"]{border-top:1px solid var(--z-border);color:var(--z-danger)}
+.zunko-text-dialog{width:min(420px,calc(100vw - 32px));box-sizing:border-box;border:1px solid var(--z-border);border-radius:12px;background:var(--z-surface);color:var(--z-text);padding:20px;box-shadow:0 16px 48px #14203930}
+.zunko-text-dialog::backdrop{background:#14203966}.zunko-text-dialog form{display:grid;gap:16px}.zunko-text-dialog h2{font-size:18px;margin:0}.zunko-text-dialog input{box-sizing:border-box;width:100%;padding:10px;border:1px solid #aebdd1;border-radius:8px}.zunko-dialog-actions{display:flex;justify-content:flex-end;gap:8px}.zunko-dialog-actions button{padding:8px 14px;border:1px solid var(--z-border);border-radius:8px;background:var(--z-surface);color:var(--z-text)}.zunko-dialog-actions .primary{background:var(--z-accent);color:white;border-color:var(--z-accent)}
+
+/* R02 shared navigation repairs */
+.zunko-bottom-nav{display:none}
+.zunko-nav-link[data-zunko-signout]{color:var(--z-danger)}
+.zunko-nav-link[data-busy=true]{opacity:.55;pointer-events:none}
+.zunko-site-header details:not([open])>.zunko-app-panel,.zunko-site-header details:not([open])>.zunko-mobile-panel{display:none}
+@media(min-width:1041px){.zunko-global-rail{transition:width .18s ease}body.zunko-workspace{transition:padding-left .18s ease}}
+@media(max-width:1040px){
+ body:has(.zunko-bottom-nav){padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+ .zunko-bottom-nav{display:flex;position:fixed;inset:auto 0 0;z-index:58;background:var(--z-surface);border-top:1px solid var(--z-line);padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));justify-content:space-around;gap:2px;box-sizing:border-box}
+ .zunko-bottom-nav a,.zunko-bottom-nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;border:0;border-radius:8px;background:transparent;color:var(--z-navy);font-size:11px;text-decoration:none}
+ .zunko-bottom-nav a[aria-current=page]{background:var(--z-soft);color:var(--z-accent)}
+ body:has(.zunko-bottom-nav) #music-player:not([hidden]){bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+}
+@media(prefers-reduced-motion:reduce){body.zunko-workspace{transition:none}}
+
+/* Workspace 56: visible shared shell */
+body.zunko-workspace{background:var(--z-bg);color:var(--z-text)}
+.zunko-workspace .zunko-site-header{background:var(--z-surface);box-shadow:0 1px 4px #14203912}
+.zunko-search-trigger{border:1px solid var(--z-border);background:var(--z-bg);color:var(--z-muted);border-radius:8px;padding:9px 14px;cursor:pointer;font-size:13px}
+.zunko-rail-storage{margin-top:auto;display:grid!important;gap:5px!important;white-space:normal!important;background:var(--z-soft)!important}
+.zunko-rail-storage progress{width:100%;height:7px}.zunko-rail-storage small{font-size:11px;color:var(--z-muted)}
+body:not(.zunko-rail-expanded) .zunko-rail-storage{display:none!important}
+.zunko-workspace-search>div{display:grid;gap:5px;max-height:45vh;overflow:auto;margin:12px 0}
+.zunko-workspace-search a{display:flex;align-items:center;gap:10px;padding:9px;color:var(--z-text);text-decoration:none;border-radius:7px}
+.zunko-workspace-search a:hover{background:var(--z-soft);color:var(--z-text) !important;}
+@media(min-width:1041px){.zunko-global-rail{background:var(--z-surface);border-right:1px solid var(--z-border)}.zunko-rail-toggle{background:var(--z-soft);color:var(--z-accent)}.zunko-global-rail nav{gap:2px}.zunko-rail-group summary{font-size:11px;text-transform:uppercase;letter-spacing:.06em}}
+.dashboard-apps a{border-left:3px solid var(--z-accent)!important;box-shadow:0 2px 6px #14203908}
+.dashboard-panel{box-shadow:0 2px 8px #14203908}
+
+/* Shared Lucide-style SVG sizing and disclosure surfaces */
+.zunko-nav-svg,.drive-lucide{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.folder-link .drive-lucide,.file-selection .drive-lucide{color:var(--z-blue)}
+:is(.zunko-app-switcher,.zunko-account-menu,.zunko-mobile-menu,.action-menu,.switcher)>summary{list-style:none;cursor:pointer}
+:is(.zunko-app-switcher,.zunko-account-menu,.zunko-mobile-menu,.action-menu,.switcher)>summary::-webkit-details-marker{display:none}
+:is(.zunko-app-switcher,.zunko-account-menu,.zunko-mobile-menu,.action-menu,.switcher)>summary:focus-visible{outline:2px solid var(--z-blue);outline-offset:2px}
+.action-menu>summary{display:inline-flex;align-items:center;justify-content:center}
+.action-menu[open]>.menu-content{max-height:min(65dvh,420px);overflow-y:auto;overscroll-behavior:contain}
+.zunko-app-panel :is(a,button):focus-visible,.menu-content :is(a,button):focus-visible{outline:2px solid var(--z-blue);outline-offset:-2px;background:var(--z-soft);color:var(--z-text) !important;}
+
+.zunko-workspace-search .zunko-live-results{border-top:1px solid var(--z-line);padding-top:8px;max-height:30vh;overflow:auto}.zunko-site-utilities .zunko-search-trigger{white-space:nowrap}.zunko-workspace-search a{overflow-wrap:anywhere}
+
+/* Secondary application navigation: one scroll surface, compact neutral rows. */
+.zunko-workspace :is(.app-shell>.sidebar,.photos-sidebar){background:var(--z-surface);color:var(--z-text);border-inline-end:1px solid #e1e7ef;padding:12px 9px;gap:12px;box-shadow:none}
+.zunko-workspace :is(.sidebar-nav,.photos-sidebar nav){gap:3px;min-width:0}
+.zunko-workspace :is(.sidebar-nav .nav-link,.photos-sidebar nav a,.photos-sidebar nav button){display:flex;align-items:center;justify-content:flex-start;flex-direction:row;gap:9px;width:100%;min-width:0;min-height:34px;padding:6px 9px;border:0;border-radius:5px;background:transparent;color:var(--z-text);font:500 13px/1.4 var(--z-font);text-align:left;text-decoration:none;box-shadow:none}
+.zunko-workspace :is(.sidebar-nav .nav-link,.photos-sidebar nav a,.photos-sidebar nav button):hover{background:var(--z-bg);color:var(--z-text) !important}
+.zunko-workspace :is(.sidebar-nav .nav-link,.photos-sidebar nav a,.photos-sidebar nav button)[aria-current],.zunko-workspace .photos-sidebar nav a[aria-current=page]{background:var(--z-soft);color:var(--z-accent);font-weight:650;box-shadow:inset 2px 0 var(--z-accent)}
+.zunko-workspace .sidebar-nav .nav-link .icon{flex:none;width:16px;height:16px}
+.zunko-workspace .sidebar-nav .nav-link svg{width:16px;height:16px;flex:none}
+.zunko-workspace .folder-tree{max-height:none;overflow:visible;margin:0 0 8px 12px;padding:0 0 0 5px;border-left:1px solid #e1e7ef;list-style:none}
+.zunko-workspace .folder-tree-row{border-radius:5px;gap:0;padding-inline-start:calc(var(--folder-depth,0)*7px)}
+.zunko-workspace .folder-tree-link{min-height:30px;padding:4px 3px;gap:6px;font-size:12px;color:var(--z-muted)}
+.zunko-workspace .folder-tree-toggle{width:22px;height:30px}
+.zunko-workspace .drive-root{gap:0}
+.zunko-workspace .secondary-nav-label{font:650 10px/1.5 var(--z-font);letter-spacing:.09em;text-transform:uppercase;color:var(--z-muted);padding:5px 9px 2px}
+.zunko-workspace .sidebar-nav .secondary-nav-label:not(:first-child){margin-top:8px;border-top:1px solid #e8edf4;padding-top:10px}
+@media(min-width:801px){.zunko-workspace .app-shell>.sidebar,.zunko-workspace .photos-sidebar{position:sticky;top:60px;align-self:start;height:calc(100dvh - 60px);min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#c9d3e2 transparent}.zunko-workspace .photos-sidebar nav{position:static}.zunko-workspace .sidebar-nav{display:flex;flex-direction:column}}
+@media(max-width:800px){.zunko-workspace .app-shell>.sidebar,.zunko-workspace .photos-sidebar{position:static;height:auto;min-height:0;overflow:visible;padding:6px;border-inline-end:0;border-bottom:1px solid #e1e7ef}.zunko-workspace .sidebar-nav .secondary-nav-label{display:none}.zunko-workspace .sidebar-nav .nav-link{width:auto;white-space:normal}.zunko-workspace .photos-sidebar nav a,.zunko-workspace .photos-sidebar nav button{width:auto;white-space:nowrap}.zunko-workspace .folder-tree{max-height:32dvh;overflow:auto}}
+
+.drive-table-heading button{background:transparent!important;color:var(--z-text)!important;border:0;padding:3px;text-align:left;font:inherit;cursor:pointer}.drive-table-heading button:hover,.drive-table-heading button:focus-visible{background:var(--z-soft)!important;color:var(--z-text) !important}.drive-table-heading button[data-direction=ascending]::after{content:" ↑"}.drive-table-heading button[data-direction=descending]::after{content:" ↓"}.global-upload-launcher,body #show-drive-upload{position:fixed!important;bottom:16px;right:16px;z-index:1200;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;background:#125bc2!important;color:white!important;border:1px solid #125bc2;border-radius:10px;box-shadow:0 3px 12px #173b6030;text-decoration:none;font-weight:600}.global-upload-launcher:hover,body #show-drive-upload:hover{background:#173b60!important;color:white!important}body:has(.music-player:not([hidden])) #show-drive-upload{bottom:100px}
+
+body .global-upload-launcher,body #show-drive-upload{width:44px!important;height:44px!important;min-width:44px!important;padding:0!important;justify-content:center!important;box-sizing:border-box}body .global-upload-launcher span,body #show-drive-upload span{display:none!important}
+
+/* Sitewide main navigation: completely hidden when collapsed. */
+.zunko-main-menu-toggle{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border:1px solid #cbd9eb;border-radius:8px;background:var(--z-soft);color:var(--z-accent);cursor:pointer}
+.zunko-main-menu-toggle:hover{background:#d7e7ff;color:#172033 !important;}.zunko-global-rail[hidden],.zunko-global-rail .zunko-rail-toggle[hidden]{display:none!important}
+body.zunko-workspace:not(.zunko-rail-expanded){padding-left:0}
+body.zunko-workspace.zunko-rail-expanded .zunko-global-rail:not([hidden]){display:flex;width:232px}
+@media(min-width:1041px){body.zunko-workspace.zunko-rail-expanded{padding-left:232px}}
+@media(max-width:1040px){body.zunko-workspace.zunko-rail-expanded .zunko-global-rail:not([hidden]){position:fixed;inset:58px auto 0 0;z-index:59;flex-direction:column;overflow:auto;background:var(--z-surface);border-right:1px solid var(--z-border);padding:12px;box-shadow:0 8px 24px #14203920;box-sizing:border-box} .zunko-global-rail nav{display:grid;gap:5px}.zunko-global-rail a{display:flex;align-items:center;gap:9px;padding:9px;color:var(--z-text);text-decoration:none}.zunko-global-rail a[aria-current]{background:var(--z-accent);color:white;border-radius:7px}}
+
+/* Consistent keyboard-accessible dismissal for every native dialog. */
+dialog.zunko-dismissible:not(.upload-modal){padding-top:44px}
+dialog .zunko-dialog-close{display:grid!important;place-items:center;box-sizing:border-box;width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;margin:0!important;flex:none;border:1px solid #b8c8db!important;border-radius:9px!important;background:var(--z-surface)!important;color:#243b56!important;cursor:pointer;line-height:1!important;box-shadow:0 1px 4px #14203914}
+dialog.zunko-dismissible:not(.upload-modal)>.zunko-dialog-close{position:absolute;top:7px;right:9px;z-index:25}
+dialog .zunko-dialog-close:hover{background:#e4edfa!important;color:#172033 !important}
+dialog .zunko-dialog-close:focus-visible{outline:2px solid var(--z-accent);outline-offset:2px}
+dialog .zunko-dialog-close svg{width:20px!important;height:20px!important;pointer-events:none}
+dialog.upload-modal .upload-progress-heading{gap:7px;flex-wrap:wrap}dialog.upload-modal .upload-progress-heading h2{flex:1;min-width:0}dialog.upload-modal .zunko-dialog-close{width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important}
+
+@media(min-width:1041px){body:not(.zunko-rail-expanded) .zunko-rail-more{display:block}body:not(.zunko-rail-expanded) .zunko-rail-more>summary{display:block;text-align:center;padding:8px 0}body:not(.zunko-rail-expanded) .zunko-rail-more:not([open])>a{display:none}body:not(.zunko-rail-expanded) .zunko-rail-more:not([open])::details-content{display:none;content-visibility:hidden}}
+
+.zunko-global-rail .zunko-rail-more:not([open])>a{display:none!important}.zunko-global-rail .zunko-rail-more:not([open])::details-content{display:none!important;content-visibility:hidden!important}.zunko-global-rail .zunko-rail-more>summary{display:block;cursor:pointer}
+
+body .zunko-global-rail .zunko-rail-more{display:block!important}body .zunko-global-rail .zunko-rail-more>summary{display:block!important;cursor:pointer}body .zunko-global-rail .zunko-rail-more:not([open])>a{display:none!important}body .zunko-global-rail .zunko-rail-more:not([open])::details-content{display:none!important;content-visibility:hidden!important}
+
+/* More is an inline disclosure, independent of the rail width. */
+body .zunko-global-rail details.zunko-rail-more{display:block!important;position:static}
+body .zunko-global-rail details.zunko-rail-more>summary{display:flex!important;align-items:center;justify-content:space-between;min-height:40px;box-sizing:border-box;border-radius:8px;color:var(--z-text)}
+body .zunko-global-rail details.zunko-rail-more>summary::-webkit-details-marker{display:none}
+body .zunko-global-rail details.zunko-rail-more>summary:hover{background:var(--z-soft)}
+body .zunko-global-rail details.zunko-rail-more:not([open])>:not(summary){display:none!important}
+body .zunko-global-rail details.zunko-rail-more[open]>a{display:flex!important}
+body .zunko-global-rail details.zunko-rail-more[open]::details-content{display:block;content-visibility:visible}
+body.zunko-rail-expanded .zunko-global-rail details.zunko-rail-more[open]>a{padding-inline-start:24px}
+
+@media(max-width:1040px){.zunko-site-header .hide-mobile,.zunko-global-rail .hide-mobile {display:none!important}}
+@media(min-width:1041px){.zunko-site-header .hide-desktop,.zunko-global-rail .hide-desktop {display:none!important}}
+.zunko-bottom-nav a {min-width:0;overflow:hidden}
+.zunko-bottom-nav a span {max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.site-promo {background:var(--z-accent);color:var(--z-on-accent);padding:14px 20px;text-align:center;overflow-wrap:anywhere}
+.site-promo a {text-decoration:underline;color:inherit;font-weight:700}
+.custom-hero {display:flex;flex-wrap:wrap;align-items:center;gap:24px;padding:clamp(22px,5vw,68px);margin-block:24px;background:var(--z-soft);color:var(--z-text);border-radius:20px}
+.custom-hero>div {flex:1 1 320px;min-width:0;overflow-wrap:anywhere}
+.custom-hero h1 {font-size:clamp(32px,4.5vw,68px);margin:0;letter-spacing:-.045em}
+.custom-hero p {font-size:clamp(16px,1.6vw,21px);line-height:1.55}
+.custom-hero img {width:min(100%,460px);max-height:440px;object-fit:contain;border-radius:14px}
+.custom-hero .hero-actions {position:static;padding:0;justify-content:flex-start;gap:18px}
+.custom-hero .hero-actions .text-link {color:inherit}
+.dashboard [data-suppressed=true],.dashboard a[hidden]{display:none!important}
+.dashboard #welcome,.dashboard-heading p,.zunko-legal-footer {overflow-wrap:anywhere}
+
+.announcement-item {overflow-wrap:anywhere;padding:10px 0}
+.announcement-item p {white-space:pre-wrap;margin:6px 0}
+.announcement-item button {margin-inline:10px;padding:6px 10px;border-radius:8px;cursor:pointer}
+.announcement-promo[hidden] {display:none!important}
+.announcement-promo {grid-column:1/-1;max-height:30vh;overflow:auto}
+
+/* Stable OneDock header logo sizing: prevent oversized first paint and layout shifts. */
+.zunko-brand{min-width:0;flex:0 1 auto}
+.zunko-brand .onedock-header-logo{display:block;width:150px;height:57px;max-width:100%;max-height:60px;object-fit:contain;border-radius:0}
+.zunko-site-header-inner{min-height:78px}
+@media(max-width:1040px){.zunko-brand .onedock-header-logo{width:120px;height:46px;max-height:48px}.zunko-site-header-inner{min-height:76px}}
+
+
+/* Keep the global Drive upload shortcut off authentication screens. */
+body.account-auth :is(.global-upload-launcher,#show-drive-upload){display:none!important;visibility:hidden!important;pointer-events:none!important}
+
+ 
+/* Sitewide OneDock wordmark: preserve the full logo aspect ratio and switch
+   to a light wordmark when the application theme is dark. */
+.zunko-brand .onedock-header-logo {
+  display: block;
+  flex: none;
+  width: clamp(112px, 11vw, 150px) !important;
+  height: auto !important;
+  max-height: 58px;
+  aspect-ratio: 900 / 340;
+  object-fit: contain;
+  border-radius: 0 !important;
+}
+.zunko-brand .onedock-logo-dark { display: none; }
+:root[data-theme="dark"] .zunko-brand .onedock-logo-light { display: none; }
+:root[data-theme="dark"] .zunko-brand .onedock-logo-dark { display: block; }
+@media (max-width: 1040px) {
+  .zunko-brand .onedock-header-logo { width: clamp(104px, 28vw, 132px) !important; max-height: 50px; }
+}
+
+
+/* OneDock Unified Workspace: one application switcher for Drive, Music,
+   Photos, Videos and Office. Application-specific sidebars remain contextual. */
+.zunko-app-dock {
+  position: sticky; top: 0; z-index: 58;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; box-sizing: border-box;
+  padding: 9px clamp(12px, 2.5vw, 32px);
+  border-bottom: 1px solid var(--z-border);
+  background: color-mix(in srgb, var(--z-surface) 94%, transparent);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.zunko-app-dock-link {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  min-width: 112px; min-height: 42px; box-sizing: border-box; padding: 0 15px;
+  border: 1px solid transparent; border-radius: 11px;
+  color: var(--z-muted); font-size: 13px; font-weight: 700;
+  text-decoration: none; white-space: nowrap;
+  transition: background-color .16s ease, color .16s ease, border-color .16s ease;
+}
+.zunko-app-dock-link svg { flex: none; }
+.zunko-app-dock-link:hover { background: var(--z-soft); color: var(--z-text); }
+.zunko-app-dock-link[aria-current="page"] {
+  background: var(--z-soft); border-color: var(--z-border); color: var(--z-accent);
+  box-shadow: inset 0 -2px var(--z-accent);
+}
+.zunko-app-dock-link:focus-visible { outline: 2px solid var(--z-accent); outline-offset: 2px; }
+body:has(> .zunko-app-dock) .zunko-global-rail,
+body:has(> .zunko-app-dock) .zunko-bottom-nav,
+body:has(> .zunko-app-dock) .zunko-main-menu-toggle { display: none !important; }
+body:has(> .zunko-app-dock) .zunko-site-menu-desktop .zunko-app-switcher[data-nav-group="Applications"],
+body:has(> .zunko-app-dock) .zunko-site-menu-mobile .zunko-mobile-nav-group[data-nav-group="Applications"] { display: none !important; }
+body:has(> .zunko-app-dock) .app-header .header-account { display: none !important; }
+body:has(> .zunko-app-dock) .app-shell { min-width: 0; }
+body:has(> .zunko-app-dock) :is(.app-shell, .photos-workspace) { min-height: calc(100vh - 132px); }
+body:has(> .zunko-app-dock).zunko-rail-expanded { padding-left: 0 !important; }
+body:has(> .zunko-app-dock) .sidebar-nav > :is(#music-nav,#videos-nav) { display: none !important; }
+@media (max-width: 1040px) {
+  .zunko-app-dock {
+    top: 76px; justify-content: flex-start; gap: 5px; padding: 7px 8px;
+    overflow-x: auto; overflow-y: hidden; overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+  }
+  .zunko-app-dock::-webkit-scrollbar { display: none; }
+  .zunko-app-dock-link { flex: 0 0 auto; min-width: 88px; min-height: 43px; gap: 6px; padding: 0 11px; font-size: 12px; }
+  body:has(> .zunko-app-dock) .zunko-site-header-inner {
+    display: flex !important; flex-wrap: nowrap !important; justify-content: space-between;
+    gap: 8px !important; min-height: 76px; padding: 5px 10px !important;
+  }
+  body:has(> .zunko-app-dock) .zunko-site-menu-desktop { display: none !important; }
+  body:has(> .zunko-app-dock) .zunko-site-menu-mobile { display: flex !important; }
+  body:has(> .zunko-app-dock) .zunko-brand { min-width: 0; flex: 0 1 auto; margin-right: auto; }
+  body:has(> .zunko-app-dock) .zunko-brand .onedock-header-logo { width: 120px !important; max-height: 48px; }
+  body:has(> .zunko-app-dock) .zunko-mobile-panel {
+    position: fixed; top: 76px; left: 8px; right: 8px; width: auto;
+    max-height: calc(100dvh - 145px); overflow-y: auto;
+  }
+  body:has(> .zunko-app-dock) .zunko-mobile-menu>summary {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 42px; min-height: 42px; font-size: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) { .zunko-app-dock-link { transition: none; } }
+
+@media (max-width: 1040px) {
+  body:has(> .zunko-app-dock) .zunko-site-header {
+    position: sticky !important;
+    top: 0;
+    z-index: 1000;
+  }
+}
+
+
+/* Shared upload activity in the workspace toolbar. It is absent when idle. */
+.onedock-activity-trigger{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:6px 11px;border:1px solid var(--z-border,#d8e0eb);border-radius:10px;background:var(--z-surface,#fff);color:var(--z-text,#172033);font:600 13px inherit;cursor:pointer;white-space:nowrap}
+.onedock-activity-trigger[hidden]{display:none!important}
+.onedock-activity-trigger.is-active{border-color:var(--z-accent,#1764c0);background:var(--z-soft,#eef5ff)}
+.onedock-activity-count{display:grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--z-accent,#1764c0);color:#fff;font-size:11px;font-weight:750}
+.onedock-activity-ring{width:17px;height:17px;border:2px solid color-mix(in srgb,var(--z-accent,#1764c0) 22%,transparent);border-top-color:var(--z-accent,#1764c0);border-radius:50%;animation:onedock-upload-spin .8s linear infinite}
+@keyframes onedock-upload-spin{to{transform:rotate(360deg)}}
+.onedock-activity-drawer{position:fixed;z-index:2147482000;top:76px;right:18px;width:min(390px,calc(100vw - 36px));max-height:min(68dvh,620px);overflow:auto;border:1px solid var(--z-border,#d8e0eb);border-radius:16px;background:var(--z-surface,#fff);color:var(--z-text,#172033);box-shadow:0 16px 48px #17243b30;padding:0 16px 14px}
+.onedock-activity-drawer[hidden]{display:none!important}
+.onedock-activity-head{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -16px;padding:15px 16px 12px;background:var(--z-surface,#fff);border-bottom:1px solid var(--z-border,#d8e0eb);z-index:1}
+.onedock-activity-head h2{margin:0;font-size:16px;font-weight:750}
+.onedock-activity-close{width:32px;height:32px;border:1px solid var(--z-border,#d8e0eb);border-radius:9px;background:transparent;color:inherit;font-size:22px;line-height:1;cursor:pointer}
+.onedock-activity-summary{margin:12px 0;color:var(--z-muted,#64748b);font-size:12px}
+.onedock-activity-list{display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.onedock-activity-item{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--z-border,#e2e8f0);min-width:0}
+.onedock-activity-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;min-width:0}
+.onedock-activity-meta strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.onedock-activity-meta span,.onedock-activity-item small{color:var(--z-muted,#64748b);font-size:11px;flex:none}
+.onedock-activity-item progress{width:100%;height:7px;accent-color:var(--z-accent,#1764c0)}
+.onedock-activity-error{color:#b42318!important;white-space:normal;overflow-wrap:anywhere}
+.onedock-activity-item button{justify-self:start;padding:5px 10px;border:1px solid var(--z-border,#d8e0eb);border-radius:8px;background:var(--z-soft,#f1f5f9);color:inherit;cursor:pointer;font-weight:650}
+@media(max-width:650px){.onedock-activity-trigger{min-width:36px;min-height:36px;padding:5px 7px;gap:5px}.onedock-activity-label{display:none}.onedock-activity-drawer{top:70px;left:10px;right:10px;width:auto;max-height:calc(70dvh - 10px)}}
+@media(prefers-reduced-motion:reduce){.onedock-activity-ring{animation:none}}
+
+ 
+/* OneDock unified application submenus: Drive, Music, Photos and Videos.
+   Keep app-specific navigation items, but give every sidebar the same shell and row system. */
+:root {
+  --z-menu-bg: var(--z-surface, #fff);
+  --z-menu-border: var(--z-border, #dce3ed);
+  --z-menu-hover: var(--z-soft, #edf4ff);
+  --z-menu-active: var(--z-soft, #eaf2ff);
+  --z-menu-radius: 9px;
+  --z-menu-row-height: 40px;
+}
+body:has(> .zunko-app-dock) :is(.app-shell > .sidebar, .photos-sidebar, .desktop-music-nav) {
+  box-sizing: border-box;
+  background: var(--z-menu-bg) !important;
+  color: var(--z-text) !important;
+  border-inline-end: 1px solid var(--z-menu-border) !important;
+  padding: 16px 12px !important;
+  box-shadow: none !important;
+  gap: 12px !important;
+  font-family: var(--z-font) !important;
+}
+body:has(> .zunko-app-dock) :is(.sidebar-nav, .photos-sidebar nav, .desktop-music-nav) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px !important;
+  min-width: 0;
+}
+body:has(> .zunko-app-dock) :is(.sidebar-nav .nav-link, .photos-sidebar nav a, .photos-sidebar nav button, .desktop-music-nav a, .desktop-music-nav button) {
+  box-sizing: border-box;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-width: 0;
+  min-height: var(--z-menu-row-height) !important;
+  margin: 0 !important;
+  padding: 8px 11px !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--z-menu-radius) !important;
+  background: transparent !important;
+  color: var(--z-text) !important;
+  font: 550 13px/1.35 var(--z-font) !important;
+  text-align: left !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+  white-space: normal;
+  cursor: pointer;
+}
+body:has(> .zunko-app-dock) :is(.sidebar-nav .nav-link, .photos-sidebar nav a, .photos-sidebar nav button, .desktop-music-nav a, .desktop-music-nav button):hover {
+  background: var(--z-menu-hover) !important;
+  color: var(--z-text) !important;
+  border-color: transparent !important;
+}
+body:has(> .zunko-app-dock) :is(.sidebar-nav .nav-link[aria-current], .photos-sidebar nav a[aria-current], .photos-sidebar nav button[aria-current], .desktop-music-nav a[aria-current], .desktop-music-nav button[aria-current], .desktop-music-nav .active) {
+  background: var(--z-menu-active) !important;
+  color: var(--z-accent) !important;
+  border-color: color-mix(in srgb, var(--z-accent) 15%, transparent) !important;
+  box-shadow: inset 3px 0 var(--z-accent) !important;
+  font-weight: 700 !important;
+}
+body:has(> .zunko-app-dock) :is(.sidebar-nav .icon, .sidebar-nav svg, .photos-sidebar nav svg, .desktop-music-nav svg) {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  color: currentColor;
+}
+body:has(> .zunko-app-dock) :is(.sidebar-nav .secondary-nav-label, .desktop-music-nav > strong, .desktop-music-nav > h2, .desktop-music-nav > h3) {
+  display: block;
+  margin: 0 0 4px !important;
+  padding: 5px 10px 8px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--z-menu-border) !important;
+  background: transparent !important;
+  color: var(--z-muted) !important;
+  font: 700 11px/1.4 var(--z-font) !important;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+body:has(> .zunko-app-dock) :is(.folder-tree, .desktop-music-nav ul) {
+  margin-inline-start: 12px;
+  padding-inline-start: 7px;
+  border-inline-start: 1px solid var(--z-menu-border);
+}
+body:has(> .zunko-app-dock) :is(.sidebar, .photos-sidebar, .desktop-music-nav) :focus-visible {
+  outline: 2px solid var(--z-accent) !important;
+  outline-offset: 2px !important;
+}
+:root[data-theme="dark"] body:has(> .zunko-app-dock) :is(.app-shell > .sidebar, .photos-sidebar, .desktop-music-nav) {
+  background: var(--z-menu-bg) !important;
+  border-color: var(--z-menu-border) !important;
+}
+:root[data-theme="high-contrast"] body:has(> .zunko-app-dock) :is(.app-shell > .sidebar, .photos-sidebar, .desktop-music-nav) {
+  border-inline-end: 2px solid var(--z-text) !important;
+}
+@media (max-width: 800px) {
+  body:has(> .zunko-app-dock) :is(.app-shell > .sidebar, .photos-sidebar, .desktop-music-nav) {
+    padding: 8px !important;
+    border-inline-end: 0 !important;
+    border-bottom: 1px solid var(--z-menu-border) !important;
+  }
+  body:has(> .zunko-app-dock) :is(.sidebar-nav, .photos-sidebar nav, .desktop-music-nav) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px !important;
+  }
+  body:has(> .zunko-app-dock) :is(.sidebar-nav .nav-link, .photos-sidebar nav a, .photos-sidebar nav button, .desktop-music-nav a, .desktop-music-nav button) {
+    width: auto !important;
+    min-height: 40px !important;
+    white-space: nowrap;
+  }
+}
+
+/* Final enforcement layer: all four application sidebars use the same neutral menu.
+   Scope to the workspace body rather than relying on the dock's DOM position. */
+body.zunko-workspace :is(.app-shell > .sidebar, .photos-workspace .photos-sidebar, .photos-sidebar, .desktop-music-nav) {
+  background: var(--z-surface, #fff) !important;
+  background-image: none !important;
+  color: var(--z-text, #172033) !important;
+  border-inline-end: 1px solid var(--z-border, #dce3ed) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 14px 10px !important;
+  gap: 8px !important;
+  font-family: var(--z-font, Inter, system-ui, sans-serif) !important;
+}
+body.zunko-workspace :is(.sidebar-nav, .photos-sidebar nav, .desktop-music-nav) {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 4px !important;
+  min-width: 0 !important;
+}
+body.zunko-workspace :is(.sidebar-nav .nav-link, .photos-sidebar nav a, .photos-sidebar nav button, .desktop-music-nav a, .desktop-music-nav button) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 40px !important;
+  margin: 0 !important;
+  padding: 8px 11px !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  background-image: none !important;
+  color: var(--z-text, #172033) !important;
+  font: 550 13px/1.35 var(--z-font, Inter, system-ui, sans-serif) !important;
+  text-align: left !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+  white-space: normal !important;
+}
+body.zunko-workspace :is(.sidebar-nav .nav-link, .photos-sidebar nav a, .photos-sidebar nav button, .desktop-music-nav a, .desktop-music-nav button):hover {
+  background: var(--z-soft, #edf4ff) !important;
+  color: var(--z-text, #172033) !important;
+}
+body.zunko-workspace :is(.sidebar-nav .nav-link[aria-current], .photos-sidebar nav a[aria-current], .photos-sidebar nav button[aria-current], .desktop-music-nav a[aria-current], .desktop-music-nav button[aria-current], .desktop-music-nav .active) {
+  background: var(--z-soft, #eaf2ff) !important;
+  color: var(--z-accent, #1762c4) !important;
+  border-color: color-mix(in srgb, var(--z-accent, #1762c4) 22%, transparent) !important;
+  box-shadow: inset 3px 0 var(--z-accent, #1762c4) !important;
+  font-weight: 700 !important;
+}
+body.zunko-workspace :is(.sidebar-nav .secondary-nav-label, .desktop-music-nav > strong) {
+  display: block !important;
+  margin: 0 0 5px !important;
+  padding: 5px 10px 9px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--z-border, #dce3ed) !important;
+  background: transparent !important;
+  color: var(--z-muted, #667085) !important;
+  font: 700 11px/1.4 var(--z-font, Inter, system-ui, sans-serif) !important;
+  letter-spacing: .07em !important;
+  text-transform: uppercase !important;
+}
+body.zunko-workspace .desktop-music-nav > img { display: none !important; }
+@media (max-width: 800px) {
+  body.zunko-workspace :is(.app-shell > .sidebar, .photos-workspace .photos-sidebar, .photos-sidebar, .desktop-music-nav) {
+    padding: 8px !important;
+    border-inline-end: 0 !important;
+    border-bottom: 1px solid var(--z-border, #dce3ed) !important;
+  }
+  body.zunko-workspace :is(.sidebar-nav, .photos-sidebar nav, .desktop-music-nav) {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+  }
+  body.zunko-workspace :is(.sidebar-nav .nav-link, .photos-sidebar nav a, .photos-sidebar nav button, .desktop-music-nav a, .desktop-music-nav button) {
+    width: auto !important;
+    min-height: 40px !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* Correct the Photos sidebar's legacy blue theme so it matches Drive and Music. */
+body.zunko-workspace .photos-workspace .photos-sidebar,
+body.zunko-workspace .photos-sidebar {
+  background: var(--z-surface, #fff) !important;
+  background-color: var(--z-surface, #fff) !important;
+  background-image: none !important;
+  color: var(--z-text, #172033) !important;
+  border-inline-end: 1px solid var(--z-border, #dce3ed) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 14px 10px !important;
+}
+body.zunko-workspace .photos-workspace .photos-sidebar nav {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 4px !important;
+}
+body.zunko-workspace .photos-workspace .photos-sidebar nav > :is(a,button) {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  width: 100% !important;
+  min-height: 40px !important;
+  margin: 0 !important;
+  padding: 8px 11px !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--z-text, #172033) !important;
+  font: 550 13px/1.35 var(--z-font, Inter, system-ui, sans-serif) !important;
+  text-align: left !important;
+  box-shadow: none !important;
+}
+body.zunko-workspace .photos-workspace .photos-sidebar nav > :is(a,button):hover {
+  background: var(--z-soft, #edf4ff) !important;
+}
+body.zunko-workspace .photos-workspace .photos-sidebar nav > :is(a,button)[aria-current="page"],
+body.zunko-workspace .photos-workspace .photos-sidebar nav > :is(a,button).active {
+  background: var(--z-soft, #eaf2ff) !important;
+  color: var(--z-accent, #1762c4) !important;
+  border-color: color-mix(in srgb, var(--z-accent, #1762c4) 22%, transparent) !important;
+  box-shadow: inset 3px 0 var(--z-accent, #1762c4) !important;
+  font-weight: 700 !important;
+}
+/* Office gets the same full-height application sidebar as the other workspaces. */
+.onedock-office-sidebar {
+  position: fixed;
+  z-index: 45;
+  top: 156px;
+  bottom: 0;
+  left: 64px;
+  width: 220px;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 14px 10px;
+  border-inline-end: 1px solid var(--z-border, #dce3ed);
+  background: var(--z-surface, #fff);
+  color: var(--z-text, #172033);
+}
+.onedock-office-sidebar-title {
+  margin: 0 0 10px;
+  padding: 5px 10px 12px;
+  border-bottom: 1px solid var(--z-border, #dce3ed);
+  color: var(--z-text, #172033);
+  font-size: 15px;
+  font-weight: 750;
+}
+.onedock-office-sidebar nav { display:flex; flex-direction:column; gap:4px; }
+.onedock-office-sidebar .zunko-nav-link {
+  display:flex !important;
+  align-items:center !important;
+  gap:10px !important;
+  width:100% !important;
+  min-height:40px !important;
+  box-sizing:border-box;
+  padding:8px 11px !important;
+  border:1px solid transparent !important;
+  border-radius:8px !important;
+  background:transparent !important;
+  color:var(--z-text) !important;
+  font:550 13px/1.35 var(--z-font) !important;
+  text-decoration:none !important;
+}
+.onedock-office-sidebar .zunko-nav-link:hover { background:var(--z-soft) !important; }
+.onedock-office-sidebar .zunko-nav-link[aria-current="page"] {
+  background:var(--z-soft) !important;
+  color:var(--z-accent) !important;
+  border-color:color-mix(in srgb,var(--z-accent) 22%,transparent) !important;
+  box-shadow:inset 3px 0 var(--z-accent) !important;
+  font-weight:700 !important;
+}
+body.zunko-workspace:has(.onedock-office-sidebar) { padding-left:284px !important; }
+@media(max-width:1040px) {
+  .onedock-office-sidebar {
+    position:relative;
+    top:auto; bottom:auto; left:auto;
+    width:auto;
+    max-height:none;
+    margin:0 10px 10px 74px;
+    border:1px solid var(--z-border);
+    border-radius:10px;
+  }
+  .onedock-office-sidebar nav { flex-direction:row; flex-wrap:wrap; }
+  body.zunko-workspace:has(.onedock-office-sidebar) { padding-left:0 !important; }
+}
+
+.zunko-account-menu{position:relative;display:inline-flex;align-items:center}.zunko-account-menu>summary{list-style:none;cursor:pointer;display:flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid var(--z-border);border-radius:10px;background:var(--z-surface);color:var(--z-text);font-weight:700}.zunko-account-menu>summary::-webkit-details-marker{display:none}.zunko-account-menu>summary:after{content:"⌄";margin-left:9px}.zunko-account-menu>.zunko-app-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:1000;display:grid;gap:4px;min-width:210px;padding:8px;border:1px solid var(--z-border);border-radius:12px;background:var(--z-surface);box-shadow:0 12px 32px #10182830}.zunko-account-menu .zunko-nav-link{display:flex;align-items:center;min-height:40px;padding:8px 12px;border-radius:8px;color:var(--z-text);text-decoration:none;font-weight:600}.zunko-account-menu .zunko-nav-link:hover{background:var(--z-hover)}.zunko-account-menu [data-zunko-signout]{border-top:1px solid var(--z-border);color:var(--z-danger)}
+
+/* Drive mobile submenu: retain a real left-hand navigation column instead of
+   collapsing Drive's secondary navigation into the brown full-width dropdown. */
+@media (max-width: 800px) {
+  body.zunko-workspace:has(.drive-dedicated-nav) .app-shell {
+    display: grid !important;
+    grid-template-columns: minmax(138px, 168px) minmax(0, 1fr) !important;
+    align-items: start;
+  }
+  body.zunko-workspace:has(.drive-dedicated-nav) .app-shell > .sidebar {
+    position: sticky !important;
+    top: 76px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: calc(100dvh - 76px) !important;
+    max-height: calc(100dvh - 76px) !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 12px 7px !important;
+    border-inline-end: 1px solid var(--z-border) !important;
+    border-bottom: 0 !important;
+    align-self: start;
+  }
+  body.zunko-workspace:has(.drive-dedicated-nav) .drive-dedicated-nav {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 4px !important;
+    overflow: visible !important;
+  }
+  body.zunko-workspace:has(.drive-dedicated-nav) #drive-mobile-menu-toggle {
+    display: none !important;
+  }
+  body.zunko-workspace:has(.drive-dedicated-nav) #drive-mobile-menu-options {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 4px !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+  body.zunko-workspace:has(.drive-dedicated-nav) #drive-mobile-menu-options .secondary-nav-label {
+    display: block !important;
+    padding: 6px 5px 4px !important;
+    font-size: 9px !important;
+  }
+  body.zunko-workspace:has(.drive-dedicated-nav) #drive-mobile-menu-options .nav-link {
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 36px !important;
+    justify-content: flex-start !important;
+    padding: 6px 5px !important;
+    gap: 6px !important;
+    font-size: 11px !important;
+    line-height: 1.25 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+  body.zunko-workspace:has(.drive-dedicated-nav) #drive-mobile-menu-options .drive-root {
+    display: flex !important;
+    align-items: center;
+    min-width: 0;
+  }
+  body.zunko-workspace:has(.drive-dedicated-nav) #drive-mobile-menu-options .drive-root > .nav-link {
+    flex: 1 1 auto;
+  }
+  body.zunko-workspace:has(.drive-dedicated-nav) #drive-mobile-menu-options .folder-tree-toggle {
+    flex: 0 0 24px;
+    width: 24px;
+    min-width: 24px;
+    padding: 3px !important;
+  }
+  body.zunko-workspace:has(.drive-dedicated-nav) #drive-mobile-menu-options .folder-tree {
+    margin-inline-start: 4px !important;
+    padding-inline-start: 5px !important;
+  }
+  body.zunko-workspace:has(.drive-dedicated-nav) .app-shell > #workspace {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  body.zunko-workspace:has(.drive-dedicated-nav) .workspace-body {
+    min-width: 0 !important;
+    padding: 14px 10px 32px !important;
+  }
+  body.zunko-workspace:has(.drive-dedicated-nav) .page-heading {
+    gap: 8px;
+    padding: 12px !important;
+    border-radius: 12px;
+  }
+  body.zunko-workspace:has(.drive-dedicated-nav) .page-identity {
+    gap: 7px;
+  }
+  body.zunko-workspace:has(.drive-dedicated-nav) .page-heading h1 {
+    font-size: clamp(17px, 4vw, 22px) !important;
+  }
+}
+@media (max-width: 420px) {
+  body.zunko-workspace:has(.drive-dedicated-nav) .app-shell {
+    grid-template-columns: 126px minmax(0, 1fr) !important;
+  }
+  body.zunko-workspace:has(.drive-dedicated-nav) #drive-mobile-menu-options .nav-link {
+    font-size: 10px !important;
+    gap: 4px !important;
+    padding-inline: 3px !important;
+  }
+}
+
+/* Non-landing pages use the stacked OneDock emblem. Landing keeps the wordmark. */
+.zunko-site-header:not(.is-public-landing) .zunko-brand :is(.onedock-logo-main,.onedock-logo-office,.onedock-logo-music,.onedock-logo-photos,.onedock-logo-radio,.onedock-logo-transfer,.onedock-logo-videos){
+  width:112px !important;
+  height:auto !important;
+  max-height:84px;
+  aspect-ratio:1672 / 941;
+  object-fit:contain;
+}
+@media (max-width:1040px){
+  .zunko-site-header:not(.is-public-landing) .zunko-brand :is(.onedock-logo-main,.onedock-logo-office,.onedock-logo-music,.onedock-logo-photos,.onedock-logo-radio,.onedock-logo-transfer,.onedock-logo-videos){width:92px !important;max-height:72px}
+}
+
+.zunko-site-header:not(.is-public-landing) .zunko-brand .onedock-logo-dj{
+  width:48px !important;
+  height:48px !important;
+  max-height:48px;
+  aspect-ratio:1;
+  object-fit:cover;
+  border-radius:12px;
+}

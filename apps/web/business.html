@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OneDock Business</title>
+<meta name="description" content="Create a OneDock Business, buy seats, invite your team, and share work with clients.">
+<link rel="icon" href="/onedock-icon.svg">
+<link rel="stylesheet" href="/brand.css">
+<link rel="stylesheet" href="/business.css?v=2">
+<script src="/business.js?v=2" defer></script>
+</head>
+<body>
+<!-- zunko-navigation -->
+<main class="business-page">
+<section class="business-hero">
+<p class="business-eyebrow">ONEDOCK BUSINESS</p>
+<h1>A workspace for your organisation</h1>
+<p>Create a business, buy seats for your team, and keep clients, tasks and files in one place. Your personal OneDock account stays separate.</p>
+</section>
+
+<section class="business-steps" aria-label="How OneDock Business works">
+<article><span>1</span><h2>Create a business</h2><p>Name the organisation. You can create it before you pay. It stays in setup until seats are active.</p></article>
+<article><span>2</span><h2>Buy seats</h2><p>$9.99 per seat each month. Choose 2 to 100 seats. Checkout is on Stripe. Seats activate when payment is confirmed.</p></article>
+<article><span>3</span><h2>Invite the team</h2><p>Each person joins with their own OneDock account. A seat is reserved when you invite them.</p></article>
+<article><span>4</span><h2>Work with clients</h2><p>Add clients, tasks, documents and shared files. A client can open a private portal from their invitation link.</p></article>
+</section>
+
+<p id="status" class="business-notice" role="status" aria-live="polite"></p>
+
+<div class="business-layout">
+<aside class="business-panel business-sidebar">
+<h2>Your businesses</h2>
+<div id="groups" class="business-list"><p>Loading…</p></div>
+<form id="create" hidden>
+<label for="business-name">Create a business</label>
+<input id="business-name" name="name" placeholder="Business name" maxlength="100" required>
+<button type="submit">Create business</button>
+</form>
+<div id="invitations"></div>
+</aside>
+<section id="details" aria-label="Business dashboard">
+<div class="business-panel"><p>Loading your business workspace…</p></div>
+</section>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS podcast_subscriptions (owner_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE, feed text NOT NULL, title text NOT NULL, PRIMARY KEY(owner_id,feed));
+CREATE TABLE IF NOT EXISTS podcast_progress (owner_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE, episode text NOT NULL, title text NOT NULL, position double precision NOT NULL, completed boolean NOT NULL DEFAULT false, updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(owner_id,episode));

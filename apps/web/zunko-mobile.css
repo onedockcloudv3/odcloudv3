@@ -1,0 +1,185 @@
+/* Touch-first application layouts; preserve native editing and desktop controls. */
+@media(max-width:767px){
+ body.zunko-workspace :is(.app-shell,.photos-workspace){display:block;min-width:0}
+ body.zunko-workspace .app-shell>#workspace{width:100%;min-width:0}
+ .workspace-body{padding:10px!important;min-width:0}
+ .zunko-mobile-section-toggle{display:flex;width:100%;min-height:44px;align-items:center;justify-content:space-between;padding:8px 12px;border:1px solid var(--z-border);border-radius:8px;background:var(--z-surface);color:var(--z-text);font-weight:650}
+ .sidebar.zunko-mobile-collapsed>.sidebar-nav,.photos-sidebar.zunko-mobile-collapsed>nav,.sidebar.zunko-mobile-collapsed>.storage-card{display:none!important}
+ .sidebar-nav,.photos-sidebar nav{display:flex!important;flex-wrap:wrap;gap:6px}
+ .sidebar-nav :is(a,button),.photos-sidebar nav :is(a,button){min-height:44px}
+ #search-form:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;width:100%;min-width:0}
+ #search-form .search-field{flex:1 1 140px;min-width:0}
+ #drive-search{width:100%;min-width:0;font-size:16px}
+ .app-header,.page-heading,.heading-actions,.file-controls-start,.view-controls,.toolbar{flex-wrap:wrap;min-width:0;gap:6px}
+ #drive-browser{min-width:0;max-width:100%}
+ #files[data-layout=list] .file-row{min-width:0;max-width:100%;overflow-wrap:anywhere}
+ #files[data-layout=list] .file-name{min-width:0;overflow:hidden;text-overflow:ellipsis}
+ #files[data-layout=grid]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .photos{padding:10px!important;min-width:0}
+ .photos .photo-heading-actions,.photos .photo-controls,.photos .photo-layout-toolbar{flex-wrap:wrap;gap:8px}
+ .photos .photo-controls :is(button,select,input),.photos .photo-heading-actions :is(button,a){min-height:44px}
+ #gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ body #viewer{width:100%;max-width:100%;max-height:95dvh;border-radius:10px}
+ body #viewer .viewer-stage{padding:8px 24px}
+ body #viewer .viewer-bar{flex-wrap:wrap;padding:8px}
+ .creative-workspace .creative-grid{grid-template-columns:minmax(0,1fr)!important;gap:12px}
+ .creative-workspace .creative-stage{grid-row:1;padding:8px}
+ .creative-workspace canvas{max-width:100%;height:auto;touch-action:manipulation}
+ .creative-workspace .creative-settings{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .creative-workspace .creative-library{grid-template-columns:repeat(3,minmax(0,1fr));max-height:240px}
+ .creative-workspace :is(button,select){min-height:44px}
+ .creative-workspace .creative-header{flex-wrap:wrap;padding:12px}
+ .music-library-toolbar,.music-home-actions,.video-browse-tools,.music-home-hero,.video-dashboard-hero{flex-wrap:wrap!important;min-width:0}
+ .music-library-toolbar input[type=search]{width:100%;min-width:0;font-size:16px}
+ .music-player:not([hidden]){max-width:calc(100vw - 12px);box-sizing:border-box}
+ .music-player .player-main{flex-wrap:wrap;min-width:0;gap:6px}
+ .music-player .player-identity{min-width:0;flex:1 1 120px}
+ .music-player #player-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .music-player .player-transport button{min-width:36px;min-height:36px}
+ .music-player .player-timeline{min-width:0;flex:1 1 100%}
+ .office-tools-header{flex-wrap:wrap;gap:6px}
+ .office-ribbon-tabs,.office-view-controls,.office-ribbon-panel{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain}
+ .office-ribbon-tabs button,.office-view-controls button{min-height:44px;flex-shrink:0}
+ .writer-page-wrap{max-width:100%!important;overflow-x:auto}
+ .writer-page{box-sizing:border-box;max-width:100%;overflow-wrap:anywhere}
+ .sheet-viewport{max-width:100%;overflow:auto;overscroll-behavior:contain}
+ .sheet-formula,.sheet-tabs{max-width:100%;overflow-x:auto}
+ .slides-workspace{grid-template-columns:minmax(0,1fr)!important;min-width:0}
+ .slides-rail{display:flex;overflow-x:auto;max-width:100%;gap:8px}
+ .slides-rail>*{flex-shrink:0}
+ .slides-stage,.slides-inspector{min-width:0;max-width:100%;overflow:auto}
+ .account-settings main{width:calc(100% - 20px);margin:10px auto}
+ .account-settings .settings-card,.premium-comparison{padding:12px;min-width:0}
+ .account-settings :is(.profile-fields,.billing-plans,.plan-grid,.membership-grid,.service-cards,.gift-durations){grid-template-columns:minmax(0,1fr)}
+ .account-settings :is(.setting-row,.membership-row,.membership-price-options,.plan-period){flex-wrap:wrap;gap:8px}
+ .account-settings :is(button,select,input){min-height:44px;max-width:100%;font-size:16px}
+ .compare-table{display:block;max-width:100%;overflow-x:auto}
+ .settings-nav{gap:8px;overflow-x:auto}
+}
+@media(min-width:768px){.zunko-mobile-section-toggle{display:none!important}}
+
+@media(max-width:1040px){
+ body:has(.zunko-bottom-nav) .zunko-site-header{display:block!important}
+ body:has(.zunko-bottom-nav) :is(.zunko-site-menu-desktop,.zunko-global-rail,.dashboard-mobile,.desktop-music-nav){display:none!important}
+ body:has(.zunko-bottom-nav) .zunko-site-menu-mobile{display:flex!important}
+ body:has(.zunko-bottom-nav) .zunko-bottom-nav{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none;position:fixed!important;inset:auto 0 0!important;z-index:1100!important;visibility:visible!important;transform:none!important;gap:2px;background:var(--z-surface);padding:5px max(6px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));box-shadow:0 -3px 16px #14203918}
+ .zunko-bottom-nav a{min-width:0;min-height:54px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;font-size:11px;line-height:1.2;color:var(--z-text)}
+ .zunko-bottom-nav a[aria-current=page]{background:var(--z-soft);color:var(--z-accent)}
+ .zunko-bottom-nav a svg{width:24px;height:24px;flex:none}
+ .zunko-site-header .zunko-mobile-menu>summary{font-size:0;min-width:44px;justify-content:center;padding:0}
+ .zunko-site-header .zunko-menu-icon{width:20px;height:14px}
+ .zunko-site-header .zunko-mobile-panel{position:fixed;top:60px;left:8px;right:8px;width:auto;max-height:calc(100dvh - 145px)!important;grid-template-columns:1fr;gap:4px;padding:10px;translate:none!important}
+ .zunko-site-header .zunko-mobile-panel a{min-height:44px;white-space:normal}
+ body:has(.zunko-bottom-nav) .zunko-site-header-inner{gap:8px;min-height:76px}
+ body:has(.zunko-bottom-nav) .zunko-brand{font-size:1rem;gap:8px;min-height:44px;flex:0 1 auto}
+}
+
+.music-mobile-menu-toggle{display:none!important}
+.music-mobile-menu-options{display:contents}
+@media(max-width:1040px){
+ body.music-workspace .app-shell>.sidebar{display:block!important;width:100%!important;max-width:100%!important;position:static!important;min-height:0!important;height:auto!important;padding:6px 12px!important}
+ body.music-workspace .sidebar>.zunko-mobile-section-toggle{display:none!important}
+ body.music-workspace .sidebar>.music-dedicated-nav{display:block!important;width:100%;padding:0!important}
+ body.music-workspace .music-dedicated-nav>h2{display:none!important}
+ body.music-workspace .music-dedicated-nav>.music-mobile-menu-toggle{display:flex!important;width:100%;min-height:44px;align-items:center;justify-content:center;border:1px solid var(--z-border);border-radius:10px;background:var(--z-soft);color:var(--z-text);font-weight:600}
+ body.music-workspace .music-mobile-menu-options{display:none!important}
+ body.music-workspace .music-mobile-menu-options.is-open{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:45dvh;overflow:auto;padding:8px 0}
+ body.music-workspace .music-mobile-menu-options :is(button,a){min-height:44px;min-width:0;white-space:normal;font-size:13px;text-align:left}
+ body.music-workspace .music-mobile-menu-options>a{grid-column:1/-1}
+}
+
+@media(max-width:1040px){
+ body:has(.zunko-bottom-nav) .zunko-bottom-nav>a{display:flex!important;visibility:visible!important;opacity:1!important;position:static!important;float:none!important;grid-column:auto!important;width:auto!important;max-width:none!important;min-width:0!important;overflow:visible!important}
+ .app-shell>.sidebar.zunko-mobile-collapsed>:is(.music-dedicated-nav,.video-dedicated-nav){display:none!important}
+ .app-shell>.sidebar:not(.zunko-mobile-collapsed)>:is(.music-dedicated-nav,.video-dedicated-nav):not([hidden]){max-height:45dvh;overflow:auto;overscroll-behavior:contain}
+ .music-workspace .sidebar:not(.zunko-mobile-collapsed)>.music-dedicated-nav{display:flex!important}
+ .app-shell>.sidebar>.zunko-mobile-section-toggle{display:flex!important;align-items:center;justify-content:space-between;width:100%;min-height:44px}
+ .music-workspace .music-home-nav{display:none!important}
+}
+
+
+/* Compact video library: keep desktop dashboard unchanged. */
+@media(max-width:1040px){
+ body.videos-workspace :is(.app-shell,#workspace,.workspace-body,#drive-browser,#files-section,.video-dashboard){min-width:0!important;max-width:100%!important;box-sizing:border-box}
+ body.videos-workspace .app-shell{display:block!important}
+ body.videos-workspace .workspace-body{padding:8px!important}
+ body.videos-workspace :is(.video-dashboard-hero,.video-dashboard-summary,#upload-dropzone,#video-note){display:none!important}
+ body.videos-workspace .page-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px!important;flex-wrap:wrap}
+ body.videos-workspace .page-identity{gap:6px;min-width:0}
+ body.videos-workspace .page-identity h1{font-size:19px;margin:0}
+ body.videos-workspace .page-mark{width:32px;height:32px;min-width:32px}
+ body.videos-workspace .heading-actions{gap:4px}
+ body.videos-workspace :is(#choose-upload,#toggle-file-details,#open-playlists,#file-sort){min-height:40px;padding:6px 9px;font-size:13px}
+ body.videos-workspace #files-section{padding:8px!important}
+ body.videos-workspace .files-header{gap:6px;margin:0}
+ body.videos-workspace .files-header h2{font-size:17px;margin:0}
+ body.videos-workspace #file-controls{padding:4px 0;gap:4px}
+ body.videos-workspace .video-dashboard{gap:6px;margin:6px 0}
+ body.videos-workspace .video-resume{padding:8px;min-width:0;max-width:100%;box-sizing:border-box}
+ body.videos-workspace .video-resume:has(>h3 + p){display:none}
+ body.videos-workspace .video-resume h3{font-size:15px;margin:0 0 6px}
+ body.videos-workspace .video-section-head{gap:4px;flex-wrap:wrap}
+ body.videos-workspace .video-dashboard-button{padding:6px;font-size:12px;min-height:36px}
+ body.videos-workspace .video-recent-strip{grid-auto-columns:minmax(0,46%);gap:6px;min-width:0;max-width:100%}
+ body.videos-workspace .video-playlist-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.videos-workspace .video-playlist-card{min-height:44px}
+ body.videos-workspace .video-browse-tools{display:flex;gap:5px;padding:5px!important;min-width:0}
+ body.videos-workspace .video-browse-tools[hidden]{display:none}
+ body.videos-workspace .video-browse-tools input{flex:1 1 120px;width:auto;min-width:0}
+ body.videos-workspace .video-browse-tools select{flex:0 1 130px;min-width:0;max-width:100%}
+ body.videos-workspace #files[data-view=videos][data-layout=grid]{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ body.videos-workspace #files[data-view=videos] .file-row{min-width:0;max-width:100%;padding:5px}
+ body.videos-workspace #files[data-view=videos] .file-name{overflow-wrap:anywhere}
+ body.videos-workspace .upload-reopen{bottom:calc(76px + env(safe-area-inset-bottom))!important}
+ body.videos-workspace{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+}
+
+/* One shared mobile shell; fixed navigation is a direct body child. */
+@media(max-width:1040px){
+ html:has(body>.zunko-bottom-nav){overflow-x:clip;scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ body:has(>.zunko-bottom-nav){--mobile-nav-space:calc(68px + env(safe-area-inset-bottom));box-sizing:border-box;max-width:100%;min-width:0!important;padding-bottom:var(--mobile-nav-space)!important;transform:none!important;filter:none!important;perspective:none!important;contain:none!important}
+ body:has(>.zunko-bottom-nav) .zunko-main-menu-toggle[aria-controls="zunko-main-menu"]{display:none!important}
+ body:has(>.zunko-bottom-nav) .zunko-site-header{position:sticky!important;top:0;z-index:1000;max-width:100%;min-width:0}
+ body:has(>.zunko-bottom-nav) .zunko-site-header-inner{display:flex!important;flex-wrap:nowrap!important;gap:5px!important;padding:5px 8px!important;min-width:0;max-width:100%;box-sizing:border-box}
+ body:has(>.zunko-bottom-nav) .zunko-brand{margin-right:auto;min-width:0;flex:0 1 auto}
+ body:has(>.zunko-bottom-nav) .zunko-brand img{width:120px;height:46px;max-height:48px}
+ body:has(>.zunko-bottom-nav) .zunko-brand span{font-size:1rem}
+ body:has(>.zunko-bottom-nav) .zunko-site-menu-mobile{order:-1;flex:none}
+ body:has(>.zunko-bottom-nav) .zunko-site-header-inner :is(button,summary){min-width:36px;max-width:44px;padding:4px}
+ body>.zunko-bottom-nav{position:fixed!important;inset:auto 0 0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;min-width:0!important;z-index:1100!important;opacity:1!important;visibility:visible!important;translate:none!important;transform:none!important}
+ body:has(>.zunko-bottom-nav) :is(.global-upload-launcher,#show-drive-upload){bottom:calc(var(--mobile-nav-space) + 8px)!important;right:10px!important}
+ body:has(>.zunko-bottom-nav) #music-player:not([hidden]){bottom:calc(var(--mobile-nav-space) + 8px)!important}
+ body:has(>.zunko-bottom-nav) .drive-details{bottom:var(--mobile-nav-space)!important}
+ body:has(.video-dashboard-active) :is(.app-shell,#workspace,.workspace-body,#drive-browser,#files-section,.video-dashboard,.video-resume,.video-section-head,.video-browse-tools){min-width:0!important;max-width:100%!important;box-sizing:border-box}
+ body:has(.video-dashboard-active) .app-shell{display:block!important}
+ body:has(.video-dashboard-active) .video-dashboard{grid-template-columns:minmax(0,1fr)}
+ body:has(.video-dashboard-active) :is(.video-recent-strip,.video-resume-cards){min-width:0;max-width:100%;overflow-x:auto}
+ body:has(.video-dashboard-active) :is(.video-dashboard-hero,.video-dashboard-summary,#upload-dropzone,#video-note){display:none!important}
+ body:has(.video-dashboard-active) #files[data-view=videos][data-layout=grid]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body:has(.video-dashboard-active) .video-resume:has(>h3 + p){display:none}
+}
+
+/* Keep application content in normal document flow at the shared mobile breakpoint. */
+@media(max-width:1040px){
+ body:has(.zunko-bottom-nav){height:auto!important;min-height:100dvh;overflow-y:auto!important;padding-left:0!important}
+ body:has(.zunko-bottom-nav) :is(.app-shell,.photos-workspace):not([hidden]){display:block!important;grid-template-columns:minmax(0,1fr)!important;height:auto!important;min-height:0!important;width:100%!important;max-width:100%!important;overflow:visible!important}
+ body:has(.zunko-bottom-nav) :is(.app-shell>.sidebar,.photos-sidebar){position:static!important;width:100%!important;height:auto!important;min-height:0!important;max-width:100%!important;box-sizing:border-box}
+ body:has(.zunko-bottom-nav) :is(.app-shell>#workspace,.workspace-body):not([hidden]){display:block!important;position:relative!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:0!important;overflow:visible!important;box-sizing:border-box}
+ body:has(.zunko-bottom-nav) .sidebar.zunko-mobile-collapsed>.sidebar-nav{display:none!important}
+ body:has(.zunko-bottom-nav).music-workspace .sidebar>.music-dedicated-nav:not([hidden]){display:block!important}
+ body:has(.zunko-bottom-nav).music-workspace .sidebar>.zunko-mobile-section-toggle{display:none!important}
+}
+
+
+/* Music menu click/tap reliability: keep its hit area above workspace layers. */
+@media(max-width:1040px){
+ body.music-workspace .app-shell>.sidebar{position:relative!important;z-index:40!important;isolation:isolate}
+ body.music-workspace .app-shell>.sidebar>.music-dedicated-nav{position:relative!important;z-index:41!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+ body.music-workspace .music-dedicated-nav .music-mobile-menu-toggle{position:relative!important;z-index:42!important;display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;touch-action:manipulation;cursor:pointer}
+ body.music-workspace .music-dedicated-nav .music-mobile-menu-options.is-open{position:relative!important;z-index:42!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+ body.music-workspace .music-mobile-menu-options :is(button,a){position:relative;z-index:1;pointer-events:auto!important;touch-action:manipulation;cursor:pointer}
+}
+@media(min-width:1041px){
+ body.music-workspace .app-shell>.sidebar>.music-dedicated-nav{position:relative;z-index:3;pointer-events:auto}
+ body.music-workspace .music-dedicated-nav :is(button,a){pointer-events:auto!important;cursor:pointer}
+}

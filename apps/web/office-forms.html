@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forms | OneDock Office</title>
+  <link rel="icon" href="/onedock-icon.svg">
+  <link rel="stylesheet" href="/brand.css">
+  <link rel="stylesheet" href="/office-forms.css?v=office48">
+  <script type="module" src="/office-forms.js"></script>
+</head>
+<body class="forms-page">
+  <!-- zunko-navigation -->
+  <main class="forms-shell">
+    <nav class="forms-breadcrumb" aria-label="Office navigation">
+      <a href="/office">Office Suite</a><span aria-hidden="true">/</span><a id="forms-home" href="/office/forms" aria-current="page">Forms</a>
+    </nav>
+    <p id="status" class="forms-status" role="status">Loading Forms…</p>
+
+    <section id="library" hidden aria-labelledby="library-title">
+      <div class="forms-intro">
+        <h1 id="library-title">Forms</h1>
+        <p>Build forms people can answer with a link. Responses go straight to OneDock Sheets.</p>
+      </div>
+      <div class="forms-templates" aria-label="New form templates">
+        <button type="button" data-template="registration"><span class="template-symbol registration" aria-hidden="true">✓</span><strong>Registration</strong><span>Collect signups and contact details.</span></button>
+        <button type="button" data-template="quiz"><span class="template-symbol quiz" aria-hidden="true">?</span><strong>Quiz</strong><span>Grade multiple-choice answers automatically.</span></button>
+        <button type="button" data-template="survey"><span class="template-symbol survey" aria-hidden="true">≡</span><strong>Feedback survey</strong><span>Collect ratings and written feedback.</span></button>
+      </div>
+      <section class="forms-card" aria-labelledby="your-forms-title">
+        <h2 id="your-forms-title">Your forms</h2>
+        <ul id="owned-forms" class="forms-list"></ul>
+        <div id="forms-pages" class="forms-actions" hidden>
+          <button id="forms-prev" type="button">Previous</button><span id="forms-page"></span><button id="forms-next" type="button">Next</button>
+        </div>
+      </section>
+    </section>
+
+    <section id="builder" hidden aria-labelledby="builder-title">
+      <div class="forms-intro">
+        <h1 id="builder-title">Edit form</h1>
+        <p id="published-state"></p>
+      </div>
+      <div class="forms-workspace">
+        <form id="editor" class="forms-card">
+          <fieldset id="draft-fields">
+            <legend class="forms-sr-only">Form settings</legend>
+            <label>Title<input id="title" maxlength="200" required></label>
+            <label>Description <span class="forms-muted">(optional)</span><textarea id="description" maxlength="1800" rows="3"></textarea></label>
+            <label>Form type<select id="mode"><option value="registration">Registration</option><option value="survey">Survey</option><option value="quiz">Quiz</option></select></label>
+            <h2>Questions</h2>
+            <div id="questions"></div>
+            <button id="add-question" type="button">Add question</button>
+            <div class="forms-actions forms-editor-actions">
+              <button type="submit">Save draft</button><button id="publish" class="forms-primary" type="button">Publish form</button>
+            </div>
+          </fieldset>
+        </form>
+        <aside class="forms-sidebar" aria-label="Publishing and responses">
+          <section id="share" class="forms-card" hidden>
+            <h2>Share form</h2>
+            <p>Anyone with the link can respond.</p>
+            <label>Public link<input id="public-link" type="url" readonly></label>
+            <div class="forms-actions">
+              <button id="copy-link" type="button">Copy link</button>
+              <a id="view-form" class="forms-text-link" target="_blank" rel="noopener">Open form</a>
+            </div>
+            <button id="close-form" class="forms-close" type="button">Stop accepting responses</button>
+          </section>
+          <section class="forms-card">
+            <h2>Response workbooks</h2>
+            <p id="workbook-help">Publish to create a private workbook in Sheets.</p>
+            <ul id="workbooks" class="forms-list"></ul>
+            <div id="workbooks-pages" class="forms-actions" hidden>
+              <button id="workbooks-prev" type="button">Previous</button><span id="workbooks-page"></span><button id="workbooks-next" type="button">Next</button>
+            </div>
+            <button id="refresh-workbooks" type="button" hidden>Refresh workbooks</button>
+          </section>
+        </aside>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

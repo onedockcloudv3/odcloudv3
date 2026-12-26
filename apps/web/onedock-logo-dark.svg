@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" role="img" aria-labelledby="title desc">
+<title id="title">OneDock</title><desc id="desc">OneDock cloud storage logo with upload and download arrows.</desc>
+<defs>
+ <linearGradient id="cloud" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#00d9e9"/><stop offset=".28" stop-color="#087bff"/><stop offset=".56" stop-color="#f7d900"/><stop offset=".78" stop-color="#ff7a00"/><stop offset="1" stop-color="#ed2633"/></linearGradient>
+ <linearGradient id="up" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#00c6ef"/><stop offset="1" stop-color="#174cf3"/></linearGradient>
+ <linearGradient id="down" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd500"/><stop offset="1" stop-color="#ef242b"/></linearGradient>
+ <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+</defs>
+<path d="M184 244C105 244 62 205 70 146c7-53 53-87 109-82C204 5 268-18 328 11c33 16 54 45 61 82 62-12 115 25 122 83 7 48-27 68-67 68" fill="none" stroke="url(#cloud)" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" opacity=".18" filter="url(#glow)" transform="translate(100 12) scale(1.15)"/>
+<path d="M210 250C121 250 75 207 84 147c8-54 55-88 113-82 24-60 90-87 151-57 35 17 56 47 63 85 63-12 118 26 125 85 7 47-27 72-71 72" fill="none" stroke="url(#cloud)" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" transform="translate(115 -6) scale(1.12)"/>
+<path d="M418 214V107m0 0-48 49m48-49 48 49" fill="none" stroke="url(#up)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M515 120v105m0 0-48-49m48 49 48-49" fill="none" stroke="url(#down)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="450" y="332" text-anchor="middle" fill="#ffffff" font-family="Inter, ui-rounded, system-ui, sans-serif" font-size="116" font-weight="900" letter-spacing="-7">OneDock</text>
+</svg>

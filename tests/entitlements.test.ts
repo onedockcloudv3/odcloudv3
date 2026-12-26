@@ -1,0 +1,10 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import type {Pool} from "pg";
+import {activePremium,applicationEntitlement,requirePremium} from "../apps/api/entitlements.ts";
+test("only active and trialing premium subscriptions grant access",()=>{for(const status of ["active","trialing"])assert.equal(activePremium("premium",status),true);for(const status of ["past_due","canceled","unpaid","incomplete","expired",undefined])assert.equal(activePremium("premium",status),false);assert.equal(activePremium("standard","active"),false);});
+test("application entitlement is isolated and missing subscriptions deny premium",async()=>{const db={query:async(sql:string,params:string[])=>{assert.deepEqual(params,["owner"]);return {rows:sql.includes("office_subscriptions")?[{plan_id:"premium",status:"active"}]:[]};}} as unknown as Pool;assert.equal((await applicationEntitlement(db,"owner","office")).premium,true);assert.equal((await applicationEntitlement(db,"owner","photos")).premium,false);await assert.rejects(requirePremium(db,"owner","photos"),/Premium photos/);await requirePremium(db,"owner","office");});
+
+test("bundle grants mapped applications without standalone subscription",async()=>{const db={query:async(sql:string)=>({rows:sql.includes("central_bundle_subscriptions")?[{application:"photos",plan_key:"premium"},{application:"music",plan_key:"premium"}]:[]})} as unknown as Pool;assert.equal((await applicationEntitlement(db,"owner","photos")).source,"bundle");assert.equal((await applicationEntitlement(db,"owner","music")).premium,true);assert.equal((await applicationEntitlement(db,"owner","office")).premium,false);});
+
+test("bundle resolution includes active trials, expiry and group seat restrictions",async()=>{const db={query:async(sql:string)=>{assert.match(sql,/t\.revoked_at IS NULL AND t\.ends_at>now\(\)/);assert.match(sql,/b\.valid_until>now\(\)/);assert.match(sql,/g\.valid_until>now\(\)/);assert.match(sql,/g\.seat_limit/);return {rows:[{application:"music",plan_key:"premium"}]};}} as unknown as Pool;assert.equal((await applicationEntitlement(db,"owner","music")).premium,true);});

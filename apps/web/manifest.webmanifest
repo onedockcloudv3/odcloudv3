@@ -1,0 +1,24 @@
+{
+  "id": "/",
+  "name": "OneDock – Your World. Stored.",
+  "short_name": "OneDock",
+  "start_url": "/home",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#125bc2",
+  "icons": [
+    {
+      "src": "/onedock-icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/onedock-icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

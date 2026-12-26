@@ -1,0 +1,28 @@
+.pdf-editor h1 { margin: 0 0 16px; }
+.pdf-file-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.pdf-file-bar strong { overflow-wrap: anywhere; min-width: 0; }
+.pdf-editor [hidden] { display: none !important; }
+#workspace { display: grid; grid-template-columns: minmax(175px, 220px) minmax(0, 1fr); gap: 16px; align-items: start; }
+#tools { display: grid; gap: 8px; min-width: 0; margin: 0; border: 1px solid #cbd5e1; border-radius: 8px; background: white; }
+#tools label { margin-top: 8px; }
+#tools input, #tools select { width: 100%; min-width: 0; }
+.pdf-preview { background: #dce3ed; border-radius: 8px; padding: 12px; text-align: center; overflow: auto; }
+#canvas { display: block; width: auto; max-width: 100%; height: auto; margin: auto; background: white; box-shadow: 0 2px 8px #17253a30; }
+#canvas[data-placing] { cursor: crosshair; }
+@media (max-width: 640px) {
+  #workspace { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Shared Office design */
+.pdf-editor{max-width:1440px;padding:16px;color:#142039}.pdf-editor h1{font-size:25px;margin:0 0 10px}.pdf-file-bar{gap:6px;padding:8px;background:white;border:1px solid #dce3ed;border-radius:8px;margin-bottom:8px}.pdf-editor :is(button,select,input){font-size:13px;padding:6px 9px;border-radius:7px}.pdf-editor #workspace{gap:10px}.pdf-editor #tools{padding:10px;gap:5px;border-color:#dce3ed}.pdf-editor #tools label{font-size:12px;margin-top:4px}.pdf-preview{background:#e5eaf2;padding:10px}.pdf-editor button:focus-visible{outline:2px solid #b62837}.pdf-editor dialog{border-radius:8px;border-color:#dce3ed}
+
+/* Compact PDF ribbon, with distinct tool groups and responsive wrapping. */
+.pdf-editor{max-width:none;background:#f5f7fb;min-height:calc(100vh - 60px);box-sizing:border-box;padding:16px 20px}
+.pdf-editor .pdf-file-bar{gap:6px 8px;margin:0 0 8px;padding:10px 12px;align-items:center;box-shadow:0 1px 3px #14203908}
+.pdf-editor .pdf-tool-group>strong{flex:0 0 100%;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#52627c;margin-bottom:2px}
+.pdf-editor .pdf-file-bar label{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#52627c;margin:0}
+.pdf-editor .pdf-file-bar :is(button,input,select){min-height:32px;box-sizing:border-box}
+.pdf-editor #open{background:#0866f5;color:#fff;border-color:#0866f5;font-weight:650}
+.pdf-editor #status{font-size:13px;margin:8px 0;padding:10px 12px;background:#fff;border:1px solid #dce3ed;border-radius:8px}
+.pdf-editor button:focus-visible{outline:2px solid #0866f5;outline-offset:2px}
+@media(max-width:640px){.pdf-editor{padding:10px}.pdf-editor .pdf-file-bar{padding:8px}.pdf-editor .pdf-file-bar label{flex-wrap:wrap}}

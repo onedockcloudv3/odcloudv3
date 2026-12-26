@@ -1,0 +1,159 @@
+/* OneDock shell: header menu position, one shared page width, and the left side area.
+   Loaded after every other stylesheet so these rules are the final word.
+
+   To change the width of every page at once, edit --od-page-width below. */
+:root{
+  --od-page-width:1440px;
+  --od-page-gutter:clamp(16px,1.6vw,28px);
+  --od-ad-rail-w:0px;
+  /* Keep the older shared variables in step with the single page width. */
+  --od-content-max:var(--od-page-width);
+  --od-shell-content-max:var(--od-page-width);
+  --od-shell-content-gutter:var(--od-page-gutter);
+}
+
+/* ---------- 1. Menu button sits on the left, beside the logo ---------- */
+html body.od-has-drawer .zunko-site-header-inner{
+  max-width:none!important;margin-inline:0!important;
+  justify-content:flex-start!important;gap:14px;
+  padding-inline:var(--od-page-gutter)!important;
+}
+/* margin-right:auto keeps any later header controls (notifications, activity) on the right. */
+html body.od-has-drawer .zunko-site-header-inner>.od-menu-toggle{margin-left:0!important;margin-right:auto!important;order:0}
+html body.od-has-drawer .zunko-site-header-inner>.zunko-brand{order:0;margin-left:0!important}
+/* The public landing header used to pin the logo to the left edge and centre everything else. */
+html body.od-has-drawer .zunko-site-header.is-public-landing .zunko-site-header-inner{justify-content:flex-start!important;padding-inline:var(--od-page-gutter)!important}
+html body.od-has-drawer .zunko-site-header.is-public-landing .zunko-site-header-inner>.zunko-brand{
+  position:static!important;left:auto!important;top:auto!important;transform:none!important;
+}
+
+/* ---------- 2. Every page uses the same width ---------- */
+html body.od-has-drawer>main:not(:has(>.wrap)),
+html body.od-has-drawer :is(
+  .wrap,
+  .about-page,.features-page,.help-center,.contact-page,.terms-wrap,.zunko-legal,.convert-main,.dashboard,
+  .life-page,.life-content,.motor-page,.kitchen-page,.travel-page,.finance-page,.heritage-page,.connect-page,
+  .life-products-page,.memberships-page,.playlist-page,.od-premium-page,.sc-page,.om-page,
+  .forms-shell,.notes-shell,.sign-shell,
+  .page-container,.page-content,.content-container,.main-content,.dashboard-content,.workspace-content,
+  .landing-container,.content-wrap,
+  .app-shell .workspace-body,.photos-workspace .workspace-body,.radio-app-shell .broadcast-workspace
+){
+  box-sizing:border-box!important;
+  width:min(100%,var(--od-page-width))!important;
+  max-width:none!important;
+  margin-inline:auto!important;
+}
+/* Office: its stylesheet still reserves 210px for a sidebar that the slide-in menu replaced.
+   Release that space so Office lines up with every other page. */
+html body.od-has-drawer :is(main>.hero,main>.apps,main>.office-template-strip,main>#import-zone,main>#library,main>#detail){
+  margin-inline:0!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;
+}
+html body.od-has-drawer>.office-tools-header{
+  box-sizing:border-box!important;width:min(100%,var(--od-page-width))!important;max-width:none!important;margin-inline:auto!important;
+}
+/* Landing sections keep a small gutter instead of touching the edges. */
+html body.od-has-drawer .wrap{width:min(var(--od-page-width),calc(100% - 2*var(--od-page-gutter)))!important}
+/* A wrapper inside another wrapper must not shrink twice. */
+html body.od-has-drawer :is(.life-page,.dashboard,.about-page,.features-page) :is(.life-content,.workspace-body){width:100%!important}
+/* The sitewide footer lines up with the page content. */
+html body.od-has-drawer .landing-footer{
+  padding-inline:max(var(--od-page-gutter),calc((100% - var(--od-page-width))/2 + var(--od-page-gutter)))!important;
+}
+
+/* ---------- 3. Left side area with the admin-controlled vertical ad ---------- */
+.od-ad-rail{display:none}
+.od-ad-w-160{--od-ad-rail-w:188px}
+.od-ad-w-200{--od-ad-rail-w:228px}
+.od-ad-w-300{--od-ad-rail-w:328px}
+
+@media(min-width:1024px){
+  body.od-has-ad-rail{
+    display:grid;
+    grid-template-columns:var(--od-ad-rail-w) minmax(0,1fr);
+    align-content:start;align-items:start;gap:0;
+  }
+  body.od-has-ad-rail>.zunko-site-header{grid-column:1/-1}
+  body.od-has-ad-rail>:not(.zunko-site-header):not(.od-ad-rail){grid-column:2;min-width:0}
+  body.od-has-ad-rail>.od-ad-rail{
+    display:block;grid-column:1;grid-row:2/span 60;align-self:stretch;
+    box-sizing:border-box;padding:16px 14px 16px 14px;
+    background:var(--od-shell-surface,transparent);
+    border-right:1px solid var(--od-shell-border,#dce3ec);
+  }
+  .od-ad-rail-inner{position:sticky;top:16px;display:grid;gap:6px;justify-items:stretch}
+  .od-ad-label{
+    color:var(--od-shell-muted,#526174);font:750 10px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;
+    letter-spacing:.09em;text-transform:uppercase;
+  }
+  .od-ad-rail img{
+    display:block;width:100%;height:auto;max-height:calc(100dvh - 72px);
+    object-fit:contain;object-position:top center;
+    border:1px solid var(--od-shell-border,#dce3ec);border-radius:10px;background:#fff;
+  }
+  .od-ad-link{display:block;border-radius:10px}
+  .od-ad-link:focus-visible{outline:3px solid var(--od-shell-accent,#125bc2);outline-offset:2px}
+}
+
+
+/* Advertisement column: reserve the same left-hand space on every eligible
+   page, including while the administrator has not uploaded an active creative. */
+.od-ad-placeholder{
+  display:grid;place-items:center;box-sizing:border-box;
+  width:100%;min-height:280px;padding:14px;
+  border:1px dashed var(--od-shell-border,#cbd5e1);
+  border-radius:10px;background:var(--od-shell-surface,#fff);
+  color:var(--od-shell-muted,#64748b);
+  font:600 12px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;
+  text-align:center;
+}
+@media(min-width:1180px){
+  html body.od-has-ad-rail{
+    display:grid!important;
+    grid-template-columns:var(--od-ad-rail-w,228px) minmax(0,1fr)!important;
+    align-items:start!important;
+    align-content:start!important;
+    column-gap:0!important;
+  }
+  html body.od-has-ad-rail>.zunko-site-header{grid-column:1/-1!important;grid-row:1!important}
+  html body.od-has-ad-rail>.od-ad-rail{
+    display:block!important;grid-column:1!important;grid-row:2/span 80!important;
+    width:100%!important;min-width:0!important;align-self:stretch!important;
+  }
+  html body.od-has-ad-rail>:not(.zunko-site-header):not(.od-ad-rail){
+    grid-column:2!important;min-width:0!important;
+  }
+  html body.od-has-ad-rail>.zunko-global-rail{position:fixed!important;grid-column:auto!important}
+}
+/* Office's page stylesheet must never restyle the global OneDock header. */
+html body.onedock-office-page .office-tools-header{
+  box-sizing:border-box!important;
+  width:min(100%,1440px)!important;
+  max-width:1440px!important;
+  margin:0 auto!important;
+  padding:14px var(--od-page-gutter)!important;
+  min-height:58px!important;
+}
+html body.onedock-office-page>main{
+  box-sizing:border-box!important;
+  width:min(100%,1440px)!important;
+  max-width:1440px!important;
+  margin:0 auto!important;
+  padding:28px var(--od-page-gutter) 48px!important;
+}
+@media(max-width:560px){
+  html body.onedock-office-page .office-tools-header{padding:12px var(--od-page-gutter)!important}
+  html body.onedock-office-page>main{padding:16px var(--od-page-gutter) 32px!important}
+}
+
+
+/* Persistent one-tap light/dark control in the shared OneDock header. */
+.zunko-site-header-inner>.zunko-theme-toggle{display:inline-grid!important;place-items:center!important;flex:0 0 42px!important;width:42px!important;height:42px!important;margin-left:auto!important;padding:0!important;border:1px solid var(--z-border,#34465f)!important;border-radius:12px!important;background:var(--z-surface,#1c293d)!important;color:var(--z-text,#f5f7fa)!important;cursor:pointer!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:5!important}
+.zunko-site-header-inner>.zunko-theme-toggle svg{display:block!important;width:22px!important;height:22px!important}
+.zunko-site-header-inner>.zunko-theme-toggle:focus-visible{outline:3px solid var(--z-focus,#1674d1)!important;outline-offset:3px!important}
+
+/* Advertising column removed sitewide. Later grid rules must not bring it back. */
+html body .od-ad-rail,
+html body.od-has-ad-rail>.od-ad-rail{display:none!important;width:0!important;min-width:0!important;padding:0!important;border:0!important;overflow:hidden!important}
+html body.od-has-ad-rail{display:block!important;grid-template-columns:minmax(0,1fr)!important}
+html body.od-has-ad-rail>:not(.od-ad-rail){grid-column:auto!important;min-width:0}

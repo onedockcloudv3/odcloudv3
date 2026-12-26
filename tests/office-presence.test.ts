@@ -1,0 +1,2 @@
+import test from "node:test";import assert from "node:assert/strict";import {officePresencePosition} from "../apps/api/office.ts";
+test("presence validates bounded positions",()=>{assert.deepEqual(officePresencePosition({start:2,end:5,secret:"ignored"},"writer"),{start:2,end:5});assert.equal(officePresencePosition({start:5,end:2},"writer"),null);assert.deepEqual(officePresencePosition({cell:"A12"},"sheets"),{cell:"A12"});assert.equal(officePresencePosition({cell:"<script>"},"sheets"),null);assert.deepEqual(officePresencePosition({slide:3},"slides"),{slide:3});});

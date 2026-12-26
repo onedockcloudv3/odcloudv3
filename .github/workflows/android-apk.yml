@@ -1,0 +1,74 @@
+name: OneDock Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, feat/android-capacitor-apk, feat/android-phase-1-complete]
+    paths:
+      - "apps/android/**"
+      - ".github/workflows/android-apk.yml"
+  pull_request:
+    paths:
+      - "apps/android/**"
+      - ".github/workflows/android-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-debug-apk:
+    name: Build installable debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: apps/android
+    steps:
+      - name: Check out OneDock
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Capacitor and asset tools
+        run: npm install
+
+      - name: Generate OneDock icon and splash source assets
+        run: npm run prepare:assets
+
+      - name: Generate Android project
+        run: npx cap add android
+
+      - name: Generate Android launcher and splash resources
+        run: npx capacitor-assets generate --android
+
+      - name: Apply Android app identity and permissions
+        run: node scripts/configure-android.mjs
+
+      - name: Sync native plugins
+        run: npx cap sync android
+
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: OneDock-Android-debug
+          path: apps/android/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30

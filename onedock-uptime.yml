@@ -1,0 +1,32 @@
+name: OneDock uptime probe
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/10 * * * *'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    env:
+      ALERT_WEBHOOK: ${{ secrets.ONEDOCK_ALERT_WEBHOOK }}
+      BASE_URL: https://onedock.cloud
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Probe public liveness and database readiness
+        run: |
+          set -euo pipefail
+          for path in /health /ready; do
+            code=$(curl --silent --show-error --output /tmp/response.json --write-out '%{http_code}' --max-time 15 "$BASE_URL$path")
+            cat /tmp/response.json
+            test "$code" = 200 || { echo "OneDock $path returned HTTP $code"; exit 1; }
+          done
+      - name: Notify configured operations webhook on failure
+        if: failure()
+        run: |
+          if [ -n "$ALERT_WEBHOOK" ]; then
+            curl --silent --show-error --fail --max-time 10 -H 'Content-Type: application/json' \
+              -d "{\"text\":\"OneDock uptime probe failed: $RUN_URL\"}" "$ALERT_WEBHOOK"
+          else
+            echo "ONEDOCK_ALERT_WEBHOOK is not configured; GitHub Actions failure notification is the fallback."
+          fi
