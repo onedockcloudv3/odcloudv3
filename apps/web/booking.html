@@ -3,68 +3,99 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OneDock Booking</title>
-<meta name="description" content="Manage appointments, services, team schedules and customers in OneDock Booking.">
-<link rel="icon" href="/onedock-icon.svg"><link rel="stylesheet" href="/brand.css">
-<link rel="stylesheet" href="/booking.css?v=onedock-booking-2"><script src="/booking.js?v=onedock-booking-2" type="module"></script>
+<meta name="description" content="Manage appointments, services, staff availability and online bookings in OneDock.">
+<link rel="icon" href="/onedock-icon.svg">
+<link rel="stylesheet" href="/brand.css">
+<link rel="stylesheet" href="/booking.css?v=20261227-1">
+<script src="/booking.js?v=20261227-1" type="module"></script>
 </head>
 <body>
 <!-- zunko-navigation -->
-<main class="booking-page">
-  <header class="booking-top">
-    <div><p class="booking-eyebrow">ONEDOCK APPLICATION</p><h1>Booking</h1><p class="booking-subtitle">Your appointments, team and customers — organised in one place.</p></div>
-    <div class="booking-top-actions"><a class="booking-button booking-button-secondary" href="/home">← OneDock Home</a><button id="booking-copy-link" class="booking-button" type="button" hidden>Copy booking link ↗</button></div>
+<main class="booking-page booking-workspace">
+  <header class="booking-heading">
+    <div>
+      <p class="booking-eyebrow">ONEDOCK APPS / BOOKING</p>
+      <h1>Appointments, organised.</h1>
+      <p>One place to manage your services, team, availability and customer bookings.</p>
+    </div>
+    <div class="booking-heading-actions">
+      <a class="booking-button booking-button-secondary" id="booking-open-public" href="/book" target="_blank" rel="noopener" hidden>View booking page ↗</a>
+      <button class="booking-button booking-button-primary" type="button" data-booking-tab="appointments">＋ New appointment</button>
+    </div>
   </header>
-  <p id="booking-status" class="booking-status" role="status" aria-live="polite"></p>
-  <section id="booking-onboarding" class="booking-onboarding" hidden>
-    <div class="booking-onboarding-mark">✦</div><div><p class="booking-eyebrow">LET'S GET YOU SET UP</p><h2>Create your booking page</h2><p>Give customers one simple link to book your services online.</p></div>
-    <form id="booking-setup-form" class="booking-setup-form">
-      <label>Business name<input name="business" maxlength="80" placeholder="e.g. Northside Studio" required></label>
-      <label>Booking page address<input name="slug" maxlength="40" placeholder="northside-studio"></label>
-      <label>Business time zone<select name="timezone"><option value="Europe/London">United Kingdom — London</option><option value="Europe/Dublin">Ireland — Dublin</option><option value="America/New_York">US Eastern</option><option value="America/Chicago">US Central</option><option value="America/Denver">US Mountain</option><option value="America/Los_Angeles">US Pacific</option><option value="UTC">UTC</option></select></label>
-      <button class="booking-button" type="submit">Create booking page →</button>
-    </form>
+
+  <section class="booking-public-strip" aria-label="Public booking page">
+    <div class="booking-public-icon" aria-hidden="true">↗</div>
+    <div class="booking-public-copy"><strong>Your online booking page</strong><span id="booking-public-url">Set up your business to create a shareable booking link.</span></div>
+    <button class="booking-button booking-button-secondary" id="booking-copy-link" type="button" disabled>Copy link</button>
   </section>
-  <div id="booking-workspace" hidden>
-    <section class="booking-summary" aria-label="Booking overview">
-      <article class="booking-stat"><span class="booking-stat-icon">▦</span><span class="booking-stat-label">Today's bookings</span><strong id="stat-today">0</strong><small>Appointments scheduled today</small></article>
-      <article class="booking-stat"><span class="booking-stat-icon">◷</span><span class="booking-stat-label">Upcoming</span><strong id="stat-upcoming">0</strong><small>Confirmed appointments ahead</small></article>
-      <article class="booking-stat"><span class="booking-stat-icon">✓</span><span class="booking-stat-label">Completed</span><strong id="stat-completed">0</strong><small>Appointments completed</small></article>
-      <article class="booking-stat booking-stat-link"><span class="booking-stat-icon">↗</span><span class="booking-stat-label">Public booking page</span><strong id="booking-page-state">Live</strong><small id="booking-public-url">Share your booking link</small></article>
-    </section>
-    <nav class="booking-tabs" aria-label="Booking sections">
-      <button type="button" data-tab="overview" class="is-active">Overview</button>
-      <button type="button" data-tab="appointments">Appointments</button>
-      <button type="button" data-tab="services">Services</button>
-      <button type="button" data-tab="team">Team & hours</button>
-      <button type="button" data-tab="customers">Customers</button>
-      <button type="button" data-tab="settings">Settings</button>
+
+  <p class="booking-status" id="booking-status" role="status" aria-live="polite"></p>
+
+  <section class="booking-stats" aria-label="Booking overview">
+    <article class="booking-stat"><span class="booking-stat-label">Today</span><strong id="booking-stat-today">—</strong><small>Appointments scheduled</small></article>
+    <article class="booking-stat"><span class="booking-stat-label">Upcoming</span><strong id="booking-stat-upcoming">—</strong><small>Confirmed and pending</small></article>
+    <article class="booking-stat"><span class="booking-stat-label">Awaiting action</span><strong id="booking-stat-pending">—</strong><small>Pending confirmation</small></article>
+    <article class="booking-stat"><span class="booking-stat-label">Completed</span><strong id="booking-stat-completed">—</strong><small>Appointments completed</small></article>
+  </section>
+
+  <div class="booking-layout">
+    <nav class="booking-sidebar" aria-label="Booking sections">
+      <span class="booking-sidebar-label">WORKSPACE</span>
+      <button class="booking-nav-item is-active" type="button" data-booking-tab="overview"><span>▦</span>Overview</button>
+      <button class="booking-nav-item" type="button" data-booking-tab="calendar"><span>▣</span>Calendar</button>
+      <button class="booking-nav-item" type="button" data-booking-tab="appointments"><span>☷</span>Appointments</button>
+      <span class="booking-sidebar-label booking-sidebar-spaced">MANAGE</span>
+      <button class="booking-nav-item" type="button" data-booking-tab="services"><span>◇</span>Services</button>
+      <button class="booking-nav-item" type="button" data-booking-tab="team"><span>♙</span>Team</button>
+      <button class="booking-nav-item" type="button" data-booking-tab="availability"><span>◷</span>Availability</button>
+      <button class="booking-nav-item" type="button" data-booking-tab="settings"><span>⚙</span>Settings</button>
+      <div class="booking-sidebar-tip"><strong>Share your page</strong><p>Let customers choose a service and book a time that works for your team.</p><a id="booking-sidebar-link" href="/book" target="_blank" rel="noopener" hidden>Open public page ↗</a></div>
     </nav>
-    <section class="booking-tab-panel" data-panel="overview">
-      <div class="booking-section-heading"><div><p class="booking-eyebrow">YOUR SCHEDULE</p><h2>Upcoming appointments</h2></div><button class="booking-text-button" data-go-tab="appointments" type="button">View all →</button></div>
-      <div id="overview-appointments" class="booking-list"></div>
-      <div class="booking-overview-bottom"><article class="booking-card"><h3>Get more bookings</h3><p>Share your public page with customers. They can choose a service, team member and available time without calling.</p><button id="booking-copy-link-secondary" class="booking-button" type="button">Copy booking link ↗</button></article><article class="booking-card"><h3>Booking checklist</h3><ul class="booking-checklist"><li>Set up your business page</li><li>Add at least one service</li><li>Add your team and working hours</li><li>Share your booking link</li></ul></article></div>
-    </section>
-    <section class="booking-tab-panel" data-panel="appointments" hidden>
-      <div class="booking-section-heading"><div><p class="booking-eyebrow">SCHEDULE</p><h2>Appointments</h2></div><label class="booking-filter">Status<select id="appointment-filter"><option value="all">All appointments</option><option value="confirmed">Confirmed</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option><option value="no_show">No-show</option></select></label></div>
-      <div id="appointments-list" class="booking-table-wrap"></div>
-    </section>
-    <section class="booking-tab-panel" data-panel="services" hidden>
-      <div class="booking-section-heading"><div><p class="booking-eyebrow">WHAT YOU OFFER</p><h2>Services</h2><p>Set up the services customers can book.</p></div></div>
-      <div class="booking-management-grid"><form id="service-form" class="booking-card booking-form"><h3>Add a service</h3><label>Service name<input name="name" maxlength="80" placeholder="e.g. Consultation" required></label><label>Category<input name="category" maxlength="50" value="General"></label><label>Description<textarea name="description" rows="2" maxlength="500" placeholder="What is included?"></textarea></label><div class="booking-inline-fields"><label>Duration (minutes)<input name="duration" type="number" min="5" max="480" step="5" value="30" required></label><label>Price (£ / $)<input name="price" type="number" min="0" step="0.01" value="0" required></label></div><button class="booking-button" type="submit">Add service</button></form><div class="booking-card"><h3>Your services</h3><div id="services-list" class="booking-entity-list"></div></div></div>
-    </section>
-    <section class="booking-tab-panel" data-panel="team" hidden>
-      <div class="booking-section-heading"><div><p class="booking-eyebrow">PEOPLE & AVAILABILITY</p><h2>Team & working hours</h2><p>Manage who customers can book and when they are available.</p></div></div>
-      <div class="booking-management-grid"><form id="staff-form" class="booking-card booking-form"><h3>Add a team member</h3><label>Name<input name="name" maxlength="80" required></label><label>Email (optional)<input name="email" type="email" maxlength="254"></label><label>Role<input name="role" maxlength="50" value="Staff"></label><button class="booking-button" type="submit">Add team member</button><div id="staff-list" class="booking-entity-list"></div></form>
-      <form id="hours-form" class="booking-card booking-form"><h3>Weekly availability</h3><label>Team member<select name="staff" id="hours-staff" required></select></label><p class="booking-help">Set the hours customers can book. Times are saved in the business time zone.</p><div id="hours-days" class="booking-hours"></div><button class="booking-button" type="submit">Save working hours</button></form></div>
-    </section>
-    <section class="booking-tab-panel" data-panel="customers" hidden>
-      <div class="booking-section-heading"><div><p class="booking-eyebrow">CUSTOMER DIRECTORY</p><h2>Customers</h2><p>People who have booked with your business.</p></div></div>
-      <div id="customers-list" class="booking-table-wrap"></div>
-    </section>
-    <section class="booking-tab-panel" data-panel="settings" hidden>
-      <div class="booking-section-heading"><div><p class="booking-eyebrow">YOUR PUBLIC PROFILE</p><h2>Booking page settings</h2></div></div>
-      <form id="booking-settings-form" class="booking-card booking-form booking-settings-form"><label>Business name<input name="business" maxlength="80" required></label><label>Booking page address<input name="slug" maxlength="40" required></label><label>Business time zone<select name="timezone"><option value="Europe/London">United Kingdom — London</option><option value="Europe/Dublin">Ireland — Dublin</option><option value="America/New_York">US Eastern</option><option value="America/Chicago">US Central</option><option value="America/Denver">US Mountain</option><option value="America/Los_Angeles">US Pacific</option><option value="UTC">UTC</option></select></label><div class="booking-public-link"><span>Public booking link</span><strong id="settings-public-url"></strong></div><button class="booking-button" type="submit">Save settings</button></form>
-    </section>
+
+    <div class="booking-content">
+      <section class="booking-view" id="booking-view-overview">
+        <div class="booking-section-heading"><div><h2>Overview</h2><p>Here’s what’s happening with your bookings.</p></div><button class="booking-button booking-button-primary" type="button" data-booking-tab="appointments">＋ Add appointment</button></div>
+        <div class="booking-overview-grid">
+          <article class="booking-card booking-next-card"><div class="booking-card-heading"><div><h3>Coming up</h3><p>Your next appointments</p></div><button class="booking-text-button" type="button" data-booking-tab="appointments">View all →</button></div><div id="booking-upcoming-list" class="booking-upcoming-list"><p class="booking-empty">Loading appointments…</p></div></article>
+          <article class="booking-card booking-setup-card"><div class="booking-card-heading"><div><h3>Get started</h3><p>Set up your booking workspace</p></div><span class="booking-setup-mark">✦</span></div><ol class="booking-checklist"><li data-setup="business"><span>1</span><div><strong>Set up your business</strong><small>Add your business name and booking link.</small></div><button type="button" data-booking-tab="settings">Set up</button></li><li data-setup="service"><span>2</span><div><strong>Add a service</strong><small>Choose a name, duration and price.</small></div><button type="button" data-booking-tab="services">Add</button></li><li data-setup="team"><span>3</span><div><strong>Add your team</strong><small>Choose who customers can book with.</small></div><button type="button" data-booking-tab="team">Add</button></li><li data-setup="hours"><span>4</span><div><strong>Set availability</strong><small>Choose working days and hours.</small></div><button type="button" data-booking-tab="availability">Set hours</button></li></ol></article>
+        </div>
+        <article class="booking-card booking-quick-card"><div class="booking-card-heading"><div><h3>Quick actions</h3><p>Manage the essentials without leaving your overview.</p></div></div><div class="booking-quick-actions"><button type="button" data-booking-tab="appointments"><span>＋</span><strong>New appointment</strong><small>Add a customer booking</small></button><button type="button" data-booking-tab="services"><span>◇</span><strong>Add a service</strong><small>Create a bookable service</small></button><button type="button" data-booking-tab="team"><span>♙</span><strong>Add team member</strong><small>Invite your staff to the rota</small></button><button type="button" data-booking-tab="availability"><span>◷</span><strong>Set working hours</strong><small>Manage weekly availability</small></button></div></article>
+      </section>
+
+      <section class="booking-view" id="booking-view-calendar" hidden>
+        <div class="booking-section-heading"><div><h2>Calendar</h2><p>See your team's schedule at a glance.</p></div><div class="booking-calendar-controls"><button class="booking-button booking-button-secondary" id="booking-week-prev" type="button" aria-label="Previous week">←</button><strong id="booking-week-label"></strong><button class="booking-button booking-button-secondary" id="booking-week-next" type="button" aria-label="Next week">→</button><button class="booking-button booking-button-secondary" id="booking-week-today" type="button">Today</button></div></div>
+        <div class="booking-calendar-grid" id="booking-calendar-grid"></div>
+      </section>
+
+      <section class="booking-view" id="booking-view-appointments" hidden>
+        <div class="booking-section-heading"><div><h2>Appointments</h2><p>Review bookings and update their status.</p></div></div>
+        <form class="booking-card booking-manual-form" id="booking-new-form"><div class="booking-card-heading"><div><h3>New appointment</h3><p>Add a booking for a customer directly to your calendar.</p></div></div><div class="booking-form-row"><label>Service<select name="service" id="booking-new-service" required></select></label><label>Team member<select name="staff" id="booking-new-staff" required></select></label></div><div class="booking-form-row"><label>Date and time<input name="startsAt" id="booking-new-date" type="datetime-local" required></label><label>Customer name<input name="name" maxlength="80" required></label></div><div class="booking-form-row"><label>Email address<input name="email" type="email" maxlength="254" required></label><label>Phone <span class="booking-optional">Optional</span><input name="phone" maxlength="32"></label></div><label>Notes <span class="booking-optional">Optional</span><textarea name="notes" rows="2" maxlength="1000"></textarea></label><button class="booking-button booking-button-primary" type="submit">Create appointment</button></form>
+        <div class="booking-card booking-filter-bar"><label>Search<input id="booking-search" type="search" placeholder="Customer, service or staff"></label><label>Date<input id="booking-filter-date" type="date"></label><label>Status<select id="booking-filter-status"><option value="all">All statuses</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option><option value="no_show">No-show</option></select></label><button class="booking-button booking-button-secondary" id="booking-filter-clear" type="button">Clear filters</button></div>
+        <div class="booking-card booking-table-card"><div class="booking-table-wrap"><table class="booking-table"><thead><tr><th>Customer</th><th>Service</th><th>Team member</th><th>Date &amp; time</th><th>Status</th><th>Update</th></tr></thead><tbody id="booking-appointments-table"><tr><td colspan="6" class="booking-empty">Loading appointments…</td></tr></tbody></table></div></div>
+      </section>
+
+      <section class="booking-view" id="booking-view-services" hidden>
+        <div class="booking-section-heading"><div><h2>Services</h2><p>Manage the services customers can book online.</p></div></div>
+        <div class="booking-manage-grid"><form class="booking-card booking-form-card" id="booking-service-form"><h3>Add a service</h3><p>Give customers a clear description of what you offer.</p><label>Service name<input name="name" maxlength="80" placeholder="e.g. Consultation" required></label><label>Description<textarea name="description" rows="3" maxlength="500" placeholder="What is included?"></textarea></label><div class="booking-form-row"><label>Duration<select name="duration"><option value="15">15 minutes</option><option value="30" selected>30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="90">1 hour 30 minutes</option><option value="120">2 hours</option></select></label><label>Price<input name="price" type="number" min="0" step="0.01" value="0" required></label></div><button class="booking-button booking-button-primary" type="submit">Add service</button></form><article class="booking-card booking-list-card"><div class="booking-card-heading"><div><h3>Your services</h3><p id="booking-service-count">0 services</p></div></div><div id="booking-services-list" class="booking-manage-list"><p class="booking-empty">No services added yet.</p></div></article></div>
+      </section>
+
+      <section class="booking-view" id="booking-view-team" hidden>
+        <div class="booking-section-heading"><div><h2>Team</h2><p>Manage the people customers can book with.</p></div></div>
+        <div class="booking-manage-grid"><form class="booking-card booking-form-card" id="booking-staff-form"><h3>Add a team member</h3><p>New team members start with weekday hours from 9am to 5pm.</p><label>Full name<input name="name" maxlength="80" placeholder="Team member name" required></label><label>Email address <span class="booking-optional">Optional</span><input name="email" type="email" maxlength="254" placeholder="name@example.com"></label><button class="booking-button booking-button-primary" type="submit">Add team member</button></form><article class="booking-card booking-list-card"><div class="booking-card-heading"><div><h3>Your team</h3><p id="booking-team-count">0 team members</p></div></div><div id="booking-team-list" class="booking-manage-list"><p class="booking-empty">No team members added yet.</p></div></article></div>
+      </section>
+
+      <section class="booking-view" id="booking-view-availability" hidden>
+        <div class="booking-section-heading"><div><h2>Availability</h2><p>Set the hours each team member is available for appointments.</p></div></div>
+        <article class="booking-card booking-hours-card"><label class="booking-staff-picker">Team member<select id="booking-hours-staff"></select></label><div id="booking-hours-editor" class="booking-hours-editor"><p class="booking-empty">Add a team member to set availability.</p></div></article>
+      </section>
+
+      <section class="booking-view" id="booking-view-settings" hidden>
+        <div class="booking-section-heading"><div><h2>Booking settings</h2><p>Customise your business details and public booking page.</p></div></div>
+        <form class="booking-card booking-settings-form" id="booking-settings-form"><div class="booking-settings-intro"><span>⚙</span><div><h3>Business profile</h3><p>This information appears on your public booking page.</p></div></div><label>Business name<input name="business" maxlength="80" placeholder="Your business name" required></label><label>Booking page address<div class="booking-slug-field"><span>onedock.cloud/book/</span><input name="slug" maxlength="40" pattern="[a-z0-9-]{3,40}" placeholder="your-business" required></div></label><div class="booking-form-row"><label>Time zone<select name="timezone"><option value="Europe/London">United Kingdom (London)</option><option value="UTC">UTC</option><option value="Europe/Paris">Central Europe</option><option value="America/New_York">Eastern Time (US)</option><option value="America/Los_Angeles">Pacific Time (US)</option><option value="Australia/Sydney">Australia (Sydney)</option></select></label><label>Currency<select name="currency"><option value="GBP">GBP · £ Pound sterling</option><option value="USD">USD · $ US dollar</option><option value="EUR">EUR · € Euro</option><option value="CAD">CAD · $ Canadian dollar</option><option value="AUD">AUD · $ Australian dollar</option><option value="NZD">NZD · $ New Zealand dollar</option><option value="INR">INR · ₹ Indian rupee</option><option value="AED">AED · د.إ UAE dirham</option><option value="ZAR">ZAR · R South African rand</option></select></label></div><label class="booking-toggle-row"><span><strong>Public booking page</strong><small>Allow customers to book appointments using your link.</small></span><input name="publicEnabled" type="checkbox" checked></label><button class="booking-button booking-button-primary" type="submit">Save booking settings</button></form>
+      </section>
+    </div>
   </div>
 </main>
-</body></html>
+</body>
+</html>

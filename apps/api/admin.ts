@@ -72,7 +72,7 @@ export function pageServices(href:string):Service[] {
     "/radio":["drive","music","musicRadio"],
     "/transfer":["transfer"],"/backup":["backup"],"/sync":["sync"],"/vault":["vault"],
     "/download":["downloads"],"/life":["life"],"/family":["family"],"/business":["business"],"/convert":["convert"],"/tools":["tools"],
-    "/connect":["connect"],"/connect/meetings":["connect"]
+    "/connect":["connect"],"/connect/meetings":["connect"],"/booking":["booking"]
   };
   return routes[path]??[];
 }
