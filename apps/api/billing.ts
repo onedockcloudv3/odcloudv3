@@ -118,7 +118,7 @@ export async function startSubscriptionCheckout(pool:Pool, owner:string, service
     const reviewUrl = review ? returnUrl + "?" + new URLSearchParams({service,plan:review.plan,period:review.period}) : returnUrl;
     const separator = review ? "&" : "?";
     const session = await stripeRequest("checkout/sessions", {
-      customer,mode:"subscription",...(["bundle","life_pets","life_home","life_sign","life_estate","life_motor","life_finance","life_travel","life_heritage","life_kitchen"].includes(service)?{payment_method_collection:"always"}:{}),...(coupon?{"discounts[0][coupon]":coupon}:options.promotions?{allow_promotion_codes:"true"}:{}),...(options.trialDays&&subscriptions.data.length===0?{"subscription_data[trial_period_days]":String(options.trialDays)}:{}),"line_items[0][price]":price,"line_items[0][quantity]":"1",
+      customer,mode:"subscription",...(["bundle","life_pets","life_home","life_sign","life_estate","life_motor","life_finance","life_travel","life_heritage","life_kitchen","pos_plus"].includes(service)?{payment_method_collection:"always"}:{}),...(coupon?{"discounts[0][coupon]":coupon}:options.promotions?{allow_promotion_codes:"true"}:{}),...(options.trialDays&&subscriptions.data.length===0?{"subscription_data[trial_period_days]":String(options.trialDays)}:{}),"line_items[0][price]":price,"line_items[0][quantity]":"1",
       "metadata[platform]":"zunko","metadata[service]":service,
       ...(review?{"metadata[review_price]":price,"metadata[review_discount]":String(review.discount)}:{}),
       "subscription_data[metadata][platform]":"zunko","subscription_data[metadata][service]":service,
