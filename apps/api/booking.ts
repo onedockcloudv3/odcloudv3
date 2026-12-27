@@ -87,7 +87,7 @@ export async function handleBookingRequest(req:IncomingMessage,res:ServerRespons
       const phone=String(body.phone??"").trim().slice(0,40),notes=String(body.notes??"").trim().slice(0,1000);
       const start=new Date(startsAt);
       if(!name||!emailRe.test(email)||email.length>254||!uuid.test(serviceId)||!uuid.test(staffId)||Number.isNaN(start.getTime())||!startsAt.endsWith("Z")||start.getTime()<=Date.now())fail(400,"Complete your details and choose a future appointment time.");
-      const {rows:[settings]}=await options.pool.query("SELECT owner_id FROM booking_settings WHERE slug=$1",[slug]);
+      const {rows:[settings]}=await options.pool.query("SELECT owner_id,timezone FROM booking_settings WHERE slug=$1",[slug]);
       if(!settings)fail(404,"Booking page not found.");
       const {rows:[service]}=await options.pool.query("SELECT duration_minutes,price_cents,name FROM booking_services WHERE id=$1 AND owner_id=$2 AND active",[serviceId,settings.owner_id]);
       const {rows:[person]}=await options.pool.query("SELECT id FROM booking_staff WHERE id=$1 AND owner_id=$2 AND active",[staffId,settings.owner_id]);
