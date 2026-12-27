@@ -123,3 +123,129 @@ body.onedock-dj-page #dj-main .dj-featured{color:#1c1500!important}
 body.onedock-dj-page #dj-main :is(input[type=search],input[type=number],select){background:#0b1628!important;color:var(--dj-text)!important;border-color:var(--dj-line)!important}
 html body.onedock-dj-page #dj-main{background:var(--dj-bg)!important}
 body.onedock-dj-page #dj-main :is(.dj-automix p,.dj-monitor-panel p){color:var(--dj-muted)!important}
+
+
+/* Mobile layout repair: computer upload, library controls and My Mix. */
+@media (max-width: 760px) {
+  body.onedock-dj-page #dj-main .dj-source-computer {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  body.onedock-dj-page #dj-main .dj-source-computer > .dj-source-ico {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  body.onedock-dj-page #dj-main .dj-source-computer > .dj-source-copy {
+    grid-column: 2;
+    grid-row: 1;
+    width: auto;
+    min-width: 0;
+  }
+  body.onedock-dj-page #dj-main .dj-source-computer > .dj-source-copy p {
+    max-width: 52ch;
+    overflow-wrap: anywhere;
+  }
+  body.onedock-dj-page #dj-main .dj-source-computer > .dj-load-all {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 46px;
+    white-space: normal;
+    text-align: center;
+  }
+
+  body.onedock-dj-page #dj-main .dj-drive-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 9px;
+    width: 100%;
+  }
+  body.onedock-dj-page #dj-main .dj-drive-tools label {
+    min-width: 0;
+    width: 100%;
+  }
+  body.onedock-dj-page #dj-main #load-playlist {
+    min-height: 42px;
+    white-space: nowrap;
+  }
+  body.onedock-dj-page #dj-main #add-music-folder {
+    grid-column: 1 / -1;
+    justify-self: start;
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+  body.onedock-dj-page #dj-main .dj-batch-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+  body.onedock-dj-page #dj-main #add-selected-tracks {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  body.onedock-dj-page #dj-main .crate-head {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    min-width: 0;
+  }
+  body.onedock-dj-page #dj-main .crate-head > div:first-child {
+    width: 100%;
+    min-width: 0;
+  }
+  body.onedock-dj-page #dj-main .crate-head > div:first-child > p:last-child {
+    max-width: 58ch;
+    overflow-wrap: anywhere;
+  }
+  body.onedock-dj-page #dj-main .crate-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+  body.onedock-dj-page #dj-main .crate-filters button {
+    min-width: 0;
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  body.onedock-dj-page #dj-main .dj-playlist .crate-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body.onedock-dj-page #dj-main .dj-playlist .crate-row {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    gap: 6px;
+    min-width: 0;
+  }
+  body.onedock-dj-page #dj-main .dj-playlist .crate-row button {
+    min-width: 0;
+    padding: 8px 9px;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 420px) {
+  body.onedock-dj-page #dj-main .dj-drive-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body.onedock-dj-page #dj-main #load-playlist,
+  body.onedock-dj-page #dj-main #add-music-folder {
+    width: 100%;
+    justify-self: stretch;
+  }
+  body.onedock-dj-page #dj-main .dj-playlist .crate-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  body.onedock-dj-page #dj-main .dj-playlist .crate-row .crate-load:last-child {
+    grid-column: 2 / -1;
+  }
+}
