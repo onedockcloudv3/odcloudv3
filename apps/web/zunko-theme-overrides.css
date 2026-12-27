@@ -304,7 +304,7 @@ html[data-theme] body :is(.notice-danger,.status-danger,.alert-danger){
   --z-border:#45566e!important;
   --z-accent:#ffdf00!important;
   --z-on-accent:#172033!important;
-  --z-soft:#493817!important;
+  --z-soft:#2b3645!important;
   --z-hover:#facc15!important;
   --z-row:#26364d!important;
   --z-blue:#60a5fa!important;
@@ -312,7 +312,7 @@ html[data-theme] body :is(.notice-danger,.status-danger,.alert-danger){
   --z-success:#86efac!important;
   --z-focus:#ffdf00!important;
   --z-warning:#fcd34d!important;
-  --z-warning-soft:#49351b!important;
+  --z-warning-soft:#343b46!important;
   --z-success-soft:#153d30!important;
   --ink:#f1f5f9!important;
   --muted:#c4cfdf!important;
@@ -321,7 +321,7 @@ html[data-theme] body :is(.notice-danger,.status-danger,.alert-danger){
   --canvas:#10151e!important;
   --sidebar:#1c2634!important;
   --accent:#ffdf00!important;
-  --accent-soft:#493817!important;
+  --accent-soft:#2b3645!important;
   --primary:#ffdf00!important;
   --blue:#60a5fa!important;
   --danger:#fca5a5!important;
@@ -579,7 +579,7 @@ html[data-theme=dark] body.zunko-workspace :focus-visible{
   --z-border:#45566e!important;
   --z-accent:#ffdf00!important;
   --z-on-accent:#172033!important;
-  --z-soft:#493817!important;
+  --z-soft:#2b3645!important;
   background:var(--z-bg)!important;
   color:var(--z-text)!important;
   color-scheme:dark!important;
