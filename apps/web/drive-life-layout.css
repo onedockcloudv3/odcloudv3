@@ -293,3 +293,20 @@ body.drive-life-page #folder-tree .folder-tree-row:focus-within {
   color: #fff !important;
   -webkit-text-fill-color: #fff !important;
 }
+
+/* Folder tree rows: the shared sidebar button rules stretched the disclosure
+   arrow across the row and squeezed subfolder names to a single letter. */
+body .drive-life-page .life-sidebar nav #folder-tree ul:not([hidden]){display:block!important;margin:0!important;padding:0!important}
+body .drive-life-page .life-sidebar nav #folder-tree li{display:block;min-width:0}
+body .drive-life-page .life-sidebar nav #folder-tree .folder-tree-row{display:flex!important;align-items:center;gap:2px;width:100%;box-sizing:border-box;padding-inline-start:calc(2px + var(--folder-depth)*12px)!important}
+body .drive-life-page .life-sidebar nav #folder-tree .folder-tree-row>button.folder-tree-toggle{display:grid!important;place-items:center!important;flex:0 0 24px!important;width:24px!important;min-width:24px!important;max-width:24px!important;height:32px;min-height:32px!important;padding:0!important}
+body .drive-life-page .life-sidebar nav #folder-tree .folder-tree-row>a.folder-tree-link{display:flex!important;align-items:center;gap:7px;flex:1 1 0!important;width:auto!important;min-width:0!important;min-height:34px!important;padding:4px 6px!important;font-size:13px!important;font-weight:600;line-height:1.3}
+body .drive-life-page .life-sidebar nav #folder-tree .folder-tree-link>span:last-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body .drive-life-page .life-sidebar nav #folder-tree .folder-tree-row>a.folder-tree-link{justify-content:flex-start!important;text-align:left!important}
+body .drive-life-page .life-sidebar nav #folder-tree .folder-tree-link>span:last-child{text-align:left!important;font-size:13px!important}
+
+/* Light theme keeps the folder view's panels navy, so their text stays light. */
+html[data-theme] body .drive-life-page #drive-browser .files-header{background:#000f2f!important}
+html[data-theme] body .drive-life-page #drive-browser .files-header :is(h2,h3){color:#f5f7fa!important}
+html[data-theme] body .drive-life-page #drive-browser :is(#drop-hint,#file-message){color:#c5d6ea!important;opacity:1}
+html[data-theme] body .drive-life-page .life-sidebar .folder-tree-hint{color:#aebed2!important;opacity:1}

@@ -11,6 +11,8 @@ document.addEventListener("click",event=>{
 import {uploadResumable} from "/upload-transfer.js?v=dj-drive-save-1";
 const $=id=>document.getElementById(id);
 const message=$("dj-message"),crate=[],decks={};
+const sourceOf=track=>track.file?"computer":track.source==="flow"?"flow":"drive";
+const sourceNames={computer:"COMPUTER",drive:"MY MUSIC",flow:"FLOW"};
 let audioContext,master,recordDestination,recorder,recorded=[],autoMixTimer=null,autoMixFadeTimer=null,autoMixContinuous=false,autoMixMode="smart",autoMixDuration=30,autoMixStyle="equal",autoMixActiveDeck="a",cueBus,cueStream,cueAudio,lastRecording=null,recordingStartedAt=0,recordingClock=null,midiAccess=null,headphoneSinkId="default";
 const bpmAnalysisJobs={a:0,b:0};
 const say=text=>{message.textContent=text};
@@ -93,14 +95,14 @@ function load(id,input,addToCrate=true){
  if(d.url&&d.url!==track.url&&!crate.some(item=>item.track.url===d.url))URL.revokeObjectURL(d.url);
  d.track=track;d.bpm=null;d.beatOffset=0;d.hotCues=[null,null,null,null];d.cueGain.gain.setTargetAtTime(0,audioContext.currentTime,.01);for(let n=1;n<=4;n++)$("hotcue-"+id+"-"+n).textContent="HOT "+n;for(let n=1;n<=4;n++)$("hotcue-"+id+"-"+n).classList.remove("active");d.keylock=true;d.audio.preservesPitch=true;if("webkitPreservesPitch" in d.audio)d.audio.webkitPreservesPitch=true;if("mozPreservesPitch" in d.audio)d.audio.mozPreservesPitch=true;$("keylock-"+id).classList.add("active");$("keylock-"+id).textContent="KEYLOCK ON";$("keylock-"+id).setAttribute("aria-pressed","true");d.file=track.file||null;d.url=track.file?track.url:null;d.audio.src=track.url||("/api/account/drive/listen?"+new URLSearchParams({id:track.id}));
  d.audio.load();d.loop=false;d.cue=0;
- $("title-"+id).textContent=track.name.replace(/\.[^.]+$/,"");$("detail-"+id).textContent=track.sourceLabel||(track.file?((track.file.type||"Audio file")+" · "+(track.file.size/1048576).toFixed(1)+" MB"):"OneDock Music · Drive");const origin=$("origin-"+id);if(origin){origin.hidden=false;origin.textContent=track.file?"COMPUTER":"DRIVE";origin.className="dj-source-tag "+(track.file?"is-computer":"is-drive");}$("status-"+id).textContent="LOADED";$("status-"+id).classList.add("loaded");refreshNextPreview();
+ $("title-"+id).textContent=track.name.replace(/\.[^.]+$/,"");$("detail-"+id).textContent=track.sourceLabel||(track.file?((track.file.type||"Audio file")+" · "+(track.file.size/1048576).toFixed(1)+" MB"):"OneDock Music · Drive");const origin=$("origin-"+id);if(origin){origin.hidden=false;origin.textContent=sourceNames[sourceOf(track)];origin.className="dj-source-tag is-"+sourceOf(track);}$("status-"+id).textContent="LOADED";$("status-"+id).classList.add("loaded");refreshNextPreview();
  ["play","cue","loop","sync","detect"].forEach(key=>$(key+"-"+id).disabled=false);$("bpm-info-"+id).textContent="Ready to analyse";$("play-"+id).textContent="▶ Play";$("disc-"+id).classList.remove("playing");
  if(addToCrate){if(track.file)addCrate(track.file);else addCrateTrack(track)}say("Loaded "+track.name+" on Deck "+id.toUpperCase()+".");drawWave(id);
 }
-function addCrate(file){const id="local:"+file.name+":"+file.size+":"+file.lastModified;const existing=crate.find(item=>item.track.id===id);if(existing)return existing.track;const track={name:file.name,file,url:URL.createObjectURL(file),id};crate.push({track});renderCrate();$("library-count").textContent=crate.length+" tracks loaded";return track}
-function addCrateTrack(track){if(!track?.id||!track?.name)return;if(!crate.some(item=>item.track.id===track.id)){crate.push({track});renderCrate()}$("library-count").textContent=crate.length+" tracks loaded"}
-function renderCrate(){const visible=crate.filter(item=>crateFilter==="all"||(crateFilter==="computer"?item.track.file:!item.track.file));$("crate-empty").hidden=visible.length>0;$("crate-list").replaceChildren();visible.forEach(item=>{const row=document.createElement("div");row.className="crate-row";const name=document.createElement("strong");name.textContent=item.track.name;const badge=document.createElement("span");badge.className="dj-source-tag "+(item.track.file?"is-computer":"is-drive");badge.textContent=item.track.file?"COMPUTER":"DRIVE";row.append(name,badge);for(const id of ["a","b"]){const button=document.createElement("button");button.type="button";button.textContent=id.toUpperCase();button.className="crate-load"+(decks[id]?.track?.id===item.track.id?" is-hot":"");button.addEventListener("click",()=>load(id,item.track));row.append(button)}$("crate-list").append(row)});refreshNextPreview()
-$("library-count").textContent=crate.length+" tracks loaded"}
+function addCrate(file){const id="local:"+file.name+":"+file.size+":"+file.lastModified;const existing=crate.find(item=>item.track.id===id);if(existing)return existing.track;const track={name:file.name,file,url:URL.createObjectURL(file),id};crate.push({track});renderCrate();$("library-count").textContent=crate.length+" tracks in My Mix";return track}
+function addCrateTrack(track){if(!track?.id||!track?.name)return;if(!crate.some(item=>item.track.id===track.id)){crate.push({track});renderCrate()}$("library-count").textContent=crate.length+" tracks in My Mix"}
+function renderCrate(){const visible=crate.filter(item=>crateFilter==="all"||sourceOf(item.track)===crateFilter);$("crate-empty").hidden=visible.length>0;$("crate-list").replaceChildren();visible.forEach(item=>{const row=document.createElement("div");row.className="crate-row";const name=document.createElement("strong");name.textContent=item.track.name;const badge=document.createElement("span");badge.className="dj-source-tag is-"+sourceOf(item.track);badge.textContent=sourceNames[sourceOf(item.track)];row.append(name,badge);for(const id of ["a","b"]){const button=document.createElement("button");button.type="button";button.textContent=id.toUpperCase();button.className="crate-load"+(decks[id]?.track?.id===item.track.id?" is-hot":"");button.addEventListener("click",()=>load(id,item.track));row.append(button)}$("crate-list").append(row)});refreshNextPreview()
+$("library-count").textContent=crate.length+" tracks in My Mix"}
 function refreshNextPreview(){if(autoMixContinuous)return;const next=$("automix-next");if(!next)return;const queued=decks.b?.track||crate.map(item=>item.track).find(track=>track?.id&&track.id!==decks.a?.track?.id);next.textContent=queued?queued.name.replace(/\.[^.]+$/,""):"Load a track on Deck B"}
 function waitForDeckReady(id,timeoutMs=30000){
  const d=decks[id],audio=d?.audio;
@@ -225,7 +227,7 @@ function setFx(kind){
 }
 document.querySelectorAll("[data-fx]").forEach(button=>button.addEventListener("click",()=>setFx(button.dataset.fx)));
 document.querySelectorAll("[data-sample]").forEach(button=>button.addEventListener("click",()=>sample(button.dataset.sample)));
-$("library-files").addEventListener("change",e=>{const selected=[...e.target.files];const files=selected.filter(file=>file.type.startsWith("audio/")||/\.(mp3|wav|m4a|aac|ogg|oga|flac|opus|aiff|aif)$/i.test(file.name));if(!files.length){say("No supported audio files found. Choose MP3, WAV, M4A, AAC, OGG, FLAC or OPUS files.");e.target.value="";return;}const tracks=files.map(addCrate);if(tracks[0])load("a",tracks[0],false);if(tracks[1])load("b",tracks[1],false);say(files.length+" audio file(s) added. "+(tracks.length>0?"First track loaded on Deck A. ":"")+(tracks.length>1?"Second track loaded on Deck B. ":"")+(tracks.length>2?(tracks.length-2)+" more in your crate.":""));e.target.value=""});
+$("library-files").addEventListener("change",e=>{const selected=[...e.target.files];const files=selected.filter(file=>file.type.startsWith("audio/")||/\.(mp3|wav|m4a|aac|ogg|oga|flac|opus|aiff|aif)$/i.test(file.name));if(!files.length){say("No supported audio files found. Choose MP3, WAV, M4A, AAC, OGG, FLAC or OPUS files.");e.target.value="";return;}const tracks=files.map(addCrate);if(tracks[0])load("a",tracks[0],false);if(tracks[1])load("b",tracks[1],false);say(files.length+" audio file(s) added. "+(tracks.length>0?"First track loaded on Deck A. ":"")+(tracks.length>1?"Second track loaded on Deck B. ":"")+(tracks.length>2?(tracks.length-2)+" more in My Mix.":""));e.target.value=""});
 $("keylock-a").addEventListener("click",()=>toggleKeylock("a"));
 $("keylock-b").addEventListener("click",()=>toggleKeylock("b"));
 function toggleKeylock(id){const d=decks[id];if(!d)return;d.keylock=!d.keylock;d.audio.preservesPitch=d.keylock;if("webkitPreservesPitch" in d.audio)d.audio.webkitPreservesPitch=d.keylock;if("mozPreservesPitch" in d.audio)d.audio.mozPreservesPitch=d.keylock;const button=$("keylock-"+id);button.classList.toggle("active",d.keylock);button.textContent=d.keylock?"KEYLOCK ON":"KEYLOCK OFF";button.setAttribute("aria-pressed",String(d.keylock));say("Deck "+id.toUpperCase()+" key lock "+(d.keylock?"enabled.":"disabled."))}
@@ -353,7 +355,7 @@ async function startMixTransition(fromId,toId,duration,style,button){
     autoMixContinuous=false;
     if(autoMixTimer){clearInterval(autoMixTimer);autoMixTimer=null}
     button.disabled=false;button.textContent="▶ Start AutoMix";hideAutoMixProgress();
-    say(next?"AutoMix finished.":"AutoMix reached the end of the crate. Add more tracks to continue.");
+    say(next?"AutoMix finished.":"AutoMix reached the end of My Mix. Add more tracks to continue.");
    }
   }
  },100);
@@ -467,55 +469,116 @@ async function libraryRequest(path){
  if(!response.ok)throw Error(data.error||"Could not load your OneDock library.");
  return data;
 }
-let libraryTracks=[],driveLoadTarget=null,crateFilter="all";
+let libraryTracks=[],flowTracks=[],librarySource="music",driveLoadTarget=null,crateFilter="all";
+const selectedTracks=new Set();
 function normaliseLibraryTrack(file){
  const id=String(file?.id||file?.file_id||"").trim(),name=String(file?.name||file?.filename||"").trim();
  if(!id||!name)return null;
  return{id,name,url:"/api/account/drive/listen?"+new URLSearchParams({id}),sourceLabel:"OneDock Music · Drive",file:null};
 }
-function libraryTrack(file){return normaliseLibraryTrack(file)}
+function normaliseFlowTrack(row){
+ const version=String(row?.id||"").trim(),name=String(row?.name||"").trim(),artist=String(row?.artist||"").trim();
+ if(!version||!name)return null;
+ return{id:"flow:"+version,name,artist,source:"flow",url:"/api/account/drive/flow-listen?"+new URLSearchParams({id:version}),sourceLabel:(artist?artist+" · ":"")+"Flow Music",file:null};
+}
+const sourceTracks=()=>librarySource==="flow"?flowTracks:libraryTracks;
+function matchingTracks(){
+ const term=$("library-search").value.trim().toLowerCase();
+ return sourceTracks().filter(track=>(track.name+" "+(track.artist||"")).toLowerCase().includes(term));
+}
+function updateSelection(){
+ const matches=matchingTracks(),picked=matches.filter(track=>selectedTracks.has(track.id)).length;
+ const all=$("select-all-tracks");all.checked=matches.length>0&&picked===matches.length;all.indeterminate=picked>0&&picked<matches.length;all.disabled=!matches.length;
+ const add=$("add-selected-tracks");add.disabled=!selectedTracks.size;add.textContent=selectedTracks.size?"Add "+selectedTracks.size+" selected to My Mix":"Add selected to My Mix";
+}
 function renderLibraryTracks(){
- const target=$("onedock-tracks"),term=$("library-search").value.trim().toLowerCase();target.replaceChildren();
- const matches=libraryTracks.filter(track=>track.name.toLowerCase().includes(term));
- if(!matches.length){const empty=document.createElement("p");empty.className="dj-library-empty";empty.textContent=libraryTracks.length?"No tracks match your search.":"No playable music tracks were found in your OneDock library.";target.append(empty);return;}
+ const target=$("onedock-tracks"),matches=matchingTracks(),flow=librarySource==="flow";target.replaceChildren();
+ if(!matches.length){const empty=document.createElement("p");empty.className="dj-library-empty";empty.textContent=sourceTracks().length?"No tracks match your search.":flow?"No Flow Music tracks are available yet.":"No tracks in My Music yet. Use “Add folder to My Music”.";target.append(empty);updateSelection();return;}
  for(const track of matches.slice(0,250)){
   const row=document.createElement("div");row.className="onedock-track-row";
-  const name=document.createElement("strong");name.textContent=track.name;
-  const source=document.createElement("span");source.textContent="OneDock Music";
-  const add=document.createElement("button");add.type="button";add.textContent="＋ Crate";add.addEventListener("click",()=>{addCrateTrack(track);say(track.name+" added to your DJ crate.")});
+  const tick=document.createElement("input");tick.type="checkbox";tick.checked=selectedTracks.has(track.id);tick.setAttribute("aria-label","Select "+track.name);
+  tick.addEventListener("change",()=>{if(tick.checked)selectedTracks.add(track.id);else selectedTracks.delete(track.id);updateSelection()});
+  const name=document.createElement("strong");name.textContent=track.name;name.title=track.name;
+  const source=document.createElement("span");source.textContent=flow?(track.artist||"Flow Music"):"My Music";
+  const add=document.createElement("button");add.type="button";add.textContent="＋ My Mix";add.addEventListener("click",()=>{addCrateTrack(track);say(track.name+" added to My Mix.")});
   const a=document.createElement("button");a.type="button";a.textContent="Deck A";a.addEventListener("click",()=>load("a",track));
   const b=document.createElement("button");b.type="button";b.textContent="Deck B";b.addEventListener("click",()=>load("b",track));
-  row.append(name,source,add,a,b);row.addEventListener("click",event=>{if(event.target.closest("button")||!driveLoadTarget)return;load(driveLoadTarget,track);driveLoadTarget=null;const hint=$("drive-load-hint");if(hint)hint.hidden=true;});target.append(row);
+  row.append(tick,name,source,add,a,b);row.addEventListener("click",event=>{if(event.target.closest("button,input")||!driveLoadTarget)return;load(driveLoadTarget,track);driveLoadTarget=null;const hint=$("drive-load-hint");if(hint)hint.hidden=true;});target.append(row);
  }
+ updateSelection();
+}
+async function loadMyMusic(){
+ const found=[];let page=1,more=true;
+ while(more&&page<=50){
+  const data=await libraryRequest("files?"+new URLSearchParams({view:"music",page:String(page)}));
+  const rows=Array.isArray(data.files)?data.files:Array.isArray(data.items)?data.items:Array.isArray(data.tracks)?data.tracks:[];
+  found.push(...rows.map(normaliseLibraryTrack).filter(Boolean));more=data.hasMore===true;page++;
+ }
+ return[...new Map(found.map(track=>[track.id,track])).values()];
 }
 async function refreshOneDockLibrary(){
  const status=$("library-status"),refresh=$("refresh-library");refresh.disabled=true;status.textContent="Connecting to OneDock Music…";
- let musicError="",playlistError="",playlistCount=0;
- try{
-  const music=await libraryRequest("files?"+new URLSearchParams({view:"music",page:"1"}));
-  const rows=Array.isArray(music.files)?music.files:Array.isArray(music.items)?music.items:Array.isArray(music.tracks)?music.tracks:[];
-  const found=rows.map(normaliseLibraryTrack).filter(Boolean);
-  let page=2,more=music.hasMore===true;
-  while(more&&page<=50){
-   const next=await libraryRequest("files?"+new URLSearchParams({view:"music",page:String(page)}));
-   const nextRows=Array.isArray(next.files)?next.files:Array.isArray(next.items)?next.items:Array.isArray(next.tracks)?next.tracks:[];
-   found.push(...nextRows.map(normaliseLibraryTrack).filter(Boolean));more=next.hasMore===true;page++;
-  }
-  const unique=new Map(found.map(track=>[track.id,track]));libraryTracks=[...unique.values()];
- }catch(error){musicError=error.message;libraryTracks=[];}
+ const notes=[];let playlistCount=0;
+ try{libraryTracks=await loadMyMusic()}catch(error){libraryTracks=[];notes.push("My Music failed: "+error.message)}
+ try{const data=await libraryRequest("flow-uploads");flowTracks=(Array.isArray(data.tracks)?data.tracks:[]).map(normaliseFlowTrack).filter(Boolean)}
+ catch(error){flowTracks=[];notes.push("Flow Music failed: "+error.message)}
  try{
   const data=await libraryRequest("playlists?"+new URLSearchParams({kind:"audio"}));
   const playlists=Array.isArray(data.playlists)?data.playlists:Array.isArray(data.items)?data.items:[];
   playlistCount=playlists.length;const select=$("onedock-playlist"),previous=select.value;select.replaceChildren(new Option("Choose a playlist",""));
   for(const playlist of playlists){const id=String(playlist.id||"").trim(),name=String(playlist.name||"").trim();if(id&&name)select.add(new Option(name+" · "+Number(playlist.track_count||playlist.trackCount||0)+" tracks",id));}
   if([...select.options].some(option=>option.value===previous))select.value=previous;
- }catch(error){playlistError=error.message;}
+ }catch(error){notes.push("Playlist loading failed: "+error.message)}
+ const known=new Set([...libraryTracks,...flowTracks].map(track=>track.id));
+ for(const id of selectedTracks)if(!known.has(id))selectedTracks.delete(id);
  renderLibraryTracks();
- const notes=[musicError?"Music loading failed: "+musicError:"",playlistError?"Playlist loading failed: "+playlistError:""].filter(Boolean);
- status.textContent=(musicError?"0":libraryTracks.length)+" playable tracks · "+playlistCount+" playlists connected."+(notes.length?" "+notes.join(" · "):"");
+ status.textContent=libraryTracks.length+" tracks in My Music · "+flowTracks.length+" in Flow Music · "+playlistCount+" playlists."+(notes.length?" "+notes.join(" · "):"");
  refresh.disabled=false;
 }
 
+// Upload a folder from this computer into My Music, keeping its folder structure.
+const musicFile=/\.(mp3|wav|m4a|aac|ogg|oga|opus|flac)$/i;
+async function findOrCreateFolder(name,parentId){
+ const response=await fetch("/api/account/drive/create",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(parentId?{name,parentId}:{name})});
+ const data=await response.json().catch(()=>({}));
+ if(response.ok)return data.folder.id;
+ if(response.status!==409)throw Error(data.error||"Could not create the folder "+name+".");
+ for(let page=1,more=true;more;page++){
+  const query=new URLSearchParams({page:String(page)});if(parentId)query.set("folder",parentId);
+  const listing=await libraryRequest("folders?"+query);
+  const match=listing.folders.find(folder=>folder.name.toLowerCase()===name.toLowerCase());
+  if(match)return match.id;
+  more=listing.hasMore===true;
+ }
+ throw Error(data.error||"Could not open the folder "+name+".");
+}
+let folderUploading=false;
+window.addEventListener("beforeunload",event=>{if(folderUploading)event.preventDefault()});
+async function addFolderToMyMusic(files){
+ const status=$("library-status"),button=$("add-music-folder");
+ const tracks=files.filter(file=>musicFile.test(file.name)&&!file.name.startsWith("._"));
+ if(!tracks.length){status.textContent="That folder has no MP3, WAV, M4A, AAC, OGG, FLAC or OPUS files.";say(status.textContent);return;}
+ button.disabled=true;folderUploading=true;
+ const folders=new Map(),failed=[];let added=0,skipped=0;
+ try{
+  for(const [index,file] of tracks.entries()){
+   const label="Adding "+(index+1)+" of "+tracks.length+": "+file.name;status.textContent=label;say(label);
+   try{
+    let parentId=null,path="";
+    for(const part of (file.webkitRelativePath||"").split("/").slice(0,-1)){
+     path+="/"+part.toLowerCase();
+     if(!folders.has(path))folders.set(path,await findOrCreateFolder(part,parentId));
+     parentId=folders.get(path);
+    }
+    const result=await uploadResumable(file,crypto.randomUUID(),parentId,(loaded,total)=>{status.textContent=label+" ("+Math.floor(loaded/Math.max(1,total)*100)+"%)"});
+    if(result?.skipped)skipped++;else added++;
+   }catch(error){failed.push(file.name+": "+error.message)}
+  }
+  await refreshOneDockLibrary();
+  const summary=added+" added to My Music"+(skipped?" · "+skipped+" already there":"")+(failed.length?" · "+failed.length+" failed ("+failed[0]+")":"")+".";
+  status.textContent=summary;say(summary);
+ }finally{button.disabled=false;folderUploading=false;}
+}
 async function connectMidi(){ensureAudio();void audioContext.resume();const status=$("midi-status"),button=$("midi-connect");if(!navigator.requestMIDIAccess){status.textContent="MIDI is not supported by this browser. Try a current desktop Chrome or Edge.";return}button.disabled=true;status.textContent="Requesting MIDI access…";try{midiAccess=await navigator.requestMIDIAccess();for(const input of midiAccess.inputs.values())input.onmidimessage=handleMidiMessage;midiAccess.onstatechange=()=>{for(const input of midiAccess.inputs.values())input.onmidimessage=handleMidiMessage;status.textContent=[...midiAccess.inputs.values()].length+" MIDI input(s) connected."};status.textContent=[...midiAccess.inputs.values()].length+" MIDI input(s) connected. Notes 36–41 control sampler, decks and hot cues; CC 16–18 control mixer.";button.textContent="MIDI connected";}catch(error){status.textContent="MIDI access failed: "+error.message;button.disabled=false;}}
 function handleMidiMessage(event){const [status,data1,data2]=event.data,kind=status&0xf0;if(kind===0x90&&data2>0){const note=data1;if(note===36)sample("kick");else if(note===37)sample("clap");else if(note===38)play("a");else if(note===39)play("b");else if(note===40){const b=$("hotcue-a-1");b.click()}else if(note===41){const b=$("hotcue-b-1");b.click()}}else if(kind===0xb0){const value=data2/127;if(data1===16){$("crossfader").value=value;updateCross()}else if(data1===17){$("channel-a").value=value;ensureAudio();decks.a.channel.gain.value=value}else if(data1===18){$("channel-b").value=value;ensureAudio();decks.b.channel.gain.value=value}}}
 async function refreshHeadphoneOutputs(){const select=$("headphone-output");if(!navigator.mediaDevices?.enumerateDevices){$("headphone-status").textContent="Audio output selection is not available in this browser.";return}try{const devices=(await navigator.mediaDevices.enumerateDevices()).filter(device=>device.kind==="audiooutput");select.replaceChildren(new Option("Default audio output","default"));for(const device of devices)select.add(new Option(device.label||"Audio output "+(select.length),device.deviceId));$("headphone-status").textContent="Choose a separate headphone output where your browser supports it.";}catch(error){$("headphone-status").textContent="Could not list audio outputs: "+error.message}}
@@ -524,7 +587,31 @@ $("headphone-refresh").addEventListener("click",refreshHeadphoneOutputs);$("midi
 
 $("refresh-library").addEventListener("click",refreshOneDockLibrary);
 $("library-search").addEventListener("input",renderLibraryTracks);
-$("add-visible-tracks").addEventListener("click",()=>{const term=$("library-search").value.trim().toLowerCase();const matches=libraryTracks.filter(track=>track.name.toLowerCase().includes(term));for(const track of matches)addCrateTrack(track);$("library-status").textContent=matches.length+" tracks added to your DJ set.";say(matches.length+" OneDock tracks added to your crate.");});
+document.querySelectorAll("[data-library]").forEach(button=>button.addEventListener("click",()=>{
+ librarySource=button.dataset.library;
+ document.querySelectorAll("[data-library]").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
+ $("library-search-label").textContent=librarySource==="flow"?"Search Flow Music":"Search My Music";
+ $("my-music-tools").hidden=librarySource==="flow";
+ renderLibraryTracks();
+}));
+$("select-all-tracks").addEventListener("change",event=>{for(const track of matchingTracks()){if(event.target.checked)selectedTracks.add(track.id);else selectedTracks.delete(track.id)}renderLibraryTracks()});
+$("add-selected-tracks").addEventListener("click",()=>{
+ const picked=[...libraryTracks,...flowTracks].filter(track=>selectedTracks.has(track.id));
+ const before=crate.length;picked.forEach(addCrateTrack);const added=crate.length-before,already=picked.length-added;
+ selectedTracks.clear();renderLibraryTracks();
+ const summary=added+(added===1?" track":" tracks")+" added to My Mix"+(already?" · "+already+" already there":"")+".";
+ $("library-status").textContent=summary;say(summary);
+});
+$("add-music-folder").addEventListener("click",()=>$("music-folder").click());
+$("music-folder").addEventListener("change",event=>{const files=[...event.target.files];event.target.value="";void addFolderToMyMusic(files)});
+$("library-folder").addEventListener("change",event=>{
+ const files=[...event.target.files].filter(file=>musicFile.test(file.name)&&!file.name.startsWith("._"));event.target.value="";
+ if(!files.length){say("That folder has no supported audio files.");return}
+ const tracks=files.map(addCrate);
+ if(tracks[0]&&!decks.a?.track)load("a",tracks[0],false);
+ if(tracks[1]&&!decks.b?.track)load("b",tracks[1],false);
+ say(files.length+" file(s) from that folder added to My Mix.");
+});
 $("load-playlist").addEventListener("click",async()=>{
  const id=$("onedock-playlist").value;if(!id){$("library-status").textContent="Choose a playlist first.";return;}
  const button=$("load-playlist");button.disabled=true;const status=$("library-status");
@@ -535,7 +622,7 @@ $("load-playlist").addEventListener("click",async()=>{
   if(!tracks.length){status.textContent="This playlist has no available Drive audio tracks to load.";say(status.textContent);return;}
   tracks.forEach(addCrateTrack);load("a",tracks[0],false);if(tracks[1])load("b",tracks[1],false);
   status.textContent=tracks.length+" playlist tracks added. "+tracks[0].name+" loaded on Deck A."+(tracks[1]?" "+tracks[1].name+" loaded on Deck B.":"");
-  say("Loaded playlist "+(playlist.name||"")+" onto the decks. "+tracks.length+" available tracks added to the crate.");
+  say("Loaded playlist "+(playlist.name||"")+" onto the decks. "+tracks.length+" available tracks added to My Mix.");
  }catch(error){status.textContent="Could not load playlist: "+error.message;say(status.textContent);}
  finally{button.disabled=false;}
 });
@@ -597,10 +684,10 @@ for(const id of ["a","b"]){
 document.querySelectorAll("[data-drive-deck]").forEach(button=>button.addEventListener("click",()=>{
  driveLoadTarget=button.dataset.driveDeck;
  const hint=$("drive-load-hint");
- if(hint){hint.hidden=false;hint.textContent="Choose a Drive track for Deck "+driveLoadTarget.toUpperCase()+".";}
+ if(hint){hint.hidden=false;hint.textContent="Choose a library track for Deck "+driveLoadTarget.toUpperCase()+".";}
  document.querySelector(".dj-source-drive")?.scrollIntoView({behavior:"smooth",block:"nearest"});
  $("library-search").focus();
- say("Search OneDock Drive, then click a track to load Deck "+driveLoadTarget.toUpperCase()+".");
+ say("Search My Music or Flow Music, then click a track to load Deck "+driveLoadTarget.toUpperCase()+".");
 }));
 document.querySelectorAll("[data-crate-filter]").forEach(button=>button.addEventListener("click",()=>{
  crateFilter=button.dataset.crateFilter;
