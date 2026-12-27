@@ -672,6 +672,8 @@ scripts.set("/sign.js",webFile("sign.js"));
     }
     if (pathname.startsWith("/api/booking")) {
       if(!options?.pool){res.statusCode=503;res.end(JSON.stringify({error:"OneDock Booking is unavailable."}));return;}
+      const block=serviceBlock(await serviceFlags(options.pool),["booking"]);
+      if(block){res.statusCode=block.status;res.end(JSON.stringify({error:block.message}));return;}
       void handleBookingRequest(req,res,pathname,{pool:options.pool,origin:options.origin});
       return;
     }
