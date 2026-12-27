@@ -24,7 +24,19 @@ async function ownerFor(pool:Pool,req:IncomingMessage,origin:string){
 }
 function price(cents:number){return `$${(cents/100).toFixed(2)}`;}
 function dateOnly(value:string){return /^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value+"T00:00:00Z"));}
-function minuteOf(date:Date){return date.getUTCHours()*60+date.getUTCMinutes();}
+function localParts(date:Date,timezone:string){
+  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:timezone,year:"numeric",month:"2-digit",day:"2-digit",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(date);
+  const get=(name:string)=>parts.find(p=>p.type===name)?.value??"0";
+  return {year:Number(get("year")),month:Number(get("month")),day:Number(get("day")),weekday:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(get("weekday")),hour:Number(get("hour")),minute:Number(get("minute"))};
+}
+function localToUtc(date:string,minute:number,timezone:string){
+  const [year,month,day]=date.split("-").map(Number),target=new Date(Date.UTC(year,month-1,day,0,minute));let guess=target.getTime();
+  for(let i=0;i<4;i++){const p=localParts(new Date(guess),timezone),represented=Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute),delta=target.getTime()-represented;if(!delta)break;guess+=delta;}
+  const result=new Date(guess),p=localParts(result,timezone);
+  if(p.year!==year||p.month!==month||p.day!==day||p.hour!==Math.floor(minute/60)||p.minute!==minute%60)return null;
+  return result;
+}
+function nextDate(date:string){const d=new Date(date+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10);}
 function safeSlug(value:string){const slug=slugify(value);if(!/^[a-z0-9-]{3,40}$/.test(slug))fail(400,"Choose a booking page name with at least three letters or numbers.");return slug;}
 
 export async function handleBookingRequest(req:IncomingMessage,res:ServerResponse,pathname:string,options:Options){
@@ -45,20 +57,21 @@ export async function handleBookingRequest(req:IncomingMessage,res:ServerRespons
       const url=new URL(req.url??"",options.origin),slug=String(url.searchParams.get("slug")??"");
       const serviceId=String(url.searchParams.get("service")??""),staffId=String(url.searchParams.get("staff")??""),date=String(url.searchParams.get("date")??"");
       if(!uuid.test(serviceId)||!uuid.test(staffId)||!dateOnly(date))fail(400,"Choose a service, team member and date.");
-      const {rows:[settings]}=await options.pool.query("SELECT owner_id FROM booking_settings WHERE slug=$1",[slug]);
+      const {rows:[settings]}=await options.pool.query("SELECT owner_id,timezone FROM booking_settings WHERE slug=$1",[slug]);
       if(!settings)fail(404,"Booking page not found.");
       const {rows:[service]}=await options.pool.query("SELECT duration_minutes FROM booking_services WHERE id=$1 AND owner_id=$2 AND active",[serviceId,settings.owner_id]);
       const {rows:[person]}=await options.pool.query("SELECT id FROM booking_staff WHERE id=$1 AND owner_id=$2 AND active",[staffId,settings.owner_id]);
       if(!service||!person)fail(404,"That service or team member is unavailable.");
-      const weekday=new Date(date+"T00:00:00Z").getUTCDay();
+      const weekday=new Date(date+"T00:00:00Z").getUTCDay(),dayStart=localToUtc(date,0,String(settings.timezone??"UTC")),dayEnd=localToUtc(nextDate(date),0,String(settings.timezone??"UTC"));
+      if(!dayStart||!dayEnd)fail(400,"The selected date is not available in this time zone.");
       const [hours,taken]=await Promise.all([
         options.pool.query("SELECT start_minute,end_minute FROM booking_hours WHERE owner_id=$1 AND staff_id=$2 AND weekday=$3 ORDER BY start_minute",[settings.owner_id,staffId,weekday]),
-        options.pool.query("SELECT starts_at,ends_at FROM booking_appointments WHERE owner_id=$1 AND staff_id=$2 AND status='confirmed' AND starts_at<$3::date+interval '1 day' AND ends_at>$3::date",[settings.owner_id,staffId,date])
+        options.pool.query("SELECT starts_at,ends_at FROM booking_appointments WHERE owner_id=$1 AND staff_id=$2 AND status='confirmed' AND starts_at<$4 AND ends_at>$3",[settings.owner_id,staffId,dayStart.toISOString(),dayEnd.toISOString()])
       ]);
       const slots:string[]=[];
       for(const block of hours.rows){
         for(let minute=Number(block.start_minute);minute+Number(service.duration_minutes)<=Number(block.end_minute);minute+=15){
-          const start=new Date(date+"T00:00:00Z");start.setUTCMinutes(minute);
+          const start=localToUtc(date,minute,String(settings.timezone??"UTC"));if(!start)continue;
           const end=new Date(start.getTime()+Number(service.duration_minutes)*60000);
           if(start.getTime()<=Date.now())continue;
           if(taken.rows.some(row=>start<new Date(row.ends_at)&&end>new Date(row.starts_at)))continue;
@@ -79,7 +92,7 @@ export async function handleBookingRequest(req:IncomingMessage,res:ServerRespons
       const {rows:[service]}=await options.pool.query("SELECT duration_minutes,price_cents,name FROM booking_services WHERE id=$1 AND owner_id=$2 AND active",[serviceId,settings.owner_id]);
       const {rows:[person]}=await options.pool.query("SELECT id FROM booking_staff WHERE id=$1 AND owner_id=$2 AND active",[staffId,settings.owner_id]);
       if(!service||!person)fail(404,"That service or team member is no longer available.");
-      const weekday=start.getUTCDay(),minute=minuteOf(start),end=new Date(start.getTime()+Number(service.duration_minutes)*60000);
+      const local=localParts(start,String(settings.timezone??"UTC")),weekday=local.weekday,minute=local.hour*60+local.minute,end=new Date(start.getTime()+Number(service.duration_minutes)*60000);
       const allowed=await options.pool.query("SELECT 1 FROM booking_hours WHERE owner_id=$1 AND staff_id=$2 AND weekday=$3 AND start_minute<=$4 AND end_minute>=$5 LIMIT 1",[settings.owner_id,staffId,weekday,minute,minute+Number(service.duration_minutes)]);
       if(!allowed.rowCount)fail(409,"That time is outside the team member's working hours.");
       const client=await options.pool.connect();
