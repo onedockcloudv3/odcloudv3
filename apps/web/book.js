@@ -1,4 +1,5 @@
-const slug=location.pathname.split('/').filter(Boolean)[1]||'';\nlet bookingTimezone='UTC';
+const slug=location.pathname.split('/').filter(Boolean)[1]||'';
+let bookingTimezone='UTC';
 const status=document.querySelector('#book-status'),form=document.querySelector('#book-form');
 const $=selector=>document.querySelector(selector);
 const option=(value,label)=>{const item=document.createElement('option');item.value=value;item.textContent=label;return item;};
