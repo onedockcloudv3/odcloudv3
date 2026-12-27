@@ -6,6 +6,7 @@ const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 test("OneDock Booking is registered as an application and routed through the shared workspace shell",()=>{
  const nav=read("apps/api/navigation.ts"),server=read("apps/api/server.ts"),admin=read("apps/api/admin.ts");
  assert.match(nav,/\["\/booking","Booking"\]/);
+ assert.match(nav,/href==="\/booking"\?"Applications":"More"/);
  assert.match(admin,/booking:"Booking"/);
  assert.match(admin,/"\/booking":\["booking"\]/);
  assert.match(server,/\["\/booking",\s*webFile\("booking\.html"\)\]/);
