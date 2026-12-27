@@ -169,5 +169,10 @@ $("#booking-week-next").addEventListener("click",()=>{calendarDate.setDate(calen
 $("#booking-week-today").addEventListener("click",()=>{calendarDate=new Date();renderCalendar();});
 ["#booking-search","#booking-filter-date","#booking-filter-status"].forEach(selector=>$(selector).addEventListener("input",renderAppointments));
 $("#booking-filter-clear").addEventListener("click",()=>{$("#booking-search").value="";$("#booking-filter-date").value="";$("#booking-filter-status").value="all";renderAppointments();});
-$("#booking-new-date")?.addEventListener("change",()=>{});
+$("#booking-new-date").min=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+$("#booking-new-form").addEventListener("submit",async event=>{
+ event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type="submit"]');button.disabled=true;
+ try{const startsAt=new Date(form.elements.startsAt.value);if(!Number.isFinite(startsAt.getTime()))throw new Error("Choose a valid appointment date and time.");await api("/api/booking/appointments",{service:form.elements.service.value,staff:form.elements.staff.value,startsAt:startsAt.toISOString(),name:form.elements.name.value,email:form.elements.email.value,phone:form.elements.phone.value,notes:form.elements.notes.value});form.reset();form.elements.startsAt.min=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);await load();message("Appointment added to your calendar.");}
+ catch(error){message(error.message,true);}finally{button.disabled=false;}
+});
 void load();
