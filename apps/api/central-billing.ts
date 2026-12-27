@@ -214,7 +214,7 @@ async function reconcilePosPlus(db:PoolClient,customer:string){
 }
 export async function posPlusStatus(pool:Pool,owner:string){
  const {rows:[row]}=await pool.query("SELECT plan_key,billing_period,status,valid_until FROM pos_plus_subscriptions WHERE owner_id=$1 AND status IN ('active','trialing','past_due') AND (valid_until IS NULL OR valid_until>now()) ORDER BY updated_at DESC LIMIT 1",[owner]);
- return {active:!!row&&["active","trialing"].includes(row.status),status:row?.status??"inactive",plan:row?.plan_key??null,period:row?.billing_period??null,validUntil:row?.valid_until??null,available:posPlusBillingReady(),periods:posPlusBillingReady()?["monthly","annual"]:[],trialDays:14,prices:{starter:posPlusPlans.starter,professional:posPlusPlans.professional,business:posPlusPlans.business}};
+ return {active:!!row,status:row?.status??"inactive",plan:row?.plan_key??null,period:row?.billing_period??null,validUntil:row?.valid_until??null,available:posPlusBillingReady(),periods:posPlusBillingReady()?["monthly","annual"]:[],trialDays:14,prices:{starter:posPlusPlans.starter,professional:posPlusPlans.professional,business:posPlusPlans.business}};
 }
 export async function posPlusCheckout(pool:Pool,owner:string,origin:string,plan:string,period:string){
  const price=posPlusPrice(plan,period),selected=posPlusPlans[plan as keyof typeof posPlusPlans];
