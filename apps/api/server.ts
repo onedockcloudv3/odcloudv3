@@ -428,6 +428,7 @@ scripts.set("/sign.js",webFile("sign.js"));
     ["/zunko-dark.webp", "image/webp"],
     ["/offer-100gb-intro.webp", "image/webp"],
     ["/dj-logo.webp", "image/webp"],
+    ["/digital-origin-studios.webp", "image/webp"],
     ["/Chase Welcomes You to OneDock.png", "image/png"],
   ]);
 
