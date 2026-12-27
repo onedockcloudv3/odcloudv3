@@ -725,3 +725,21 @@ body:has(.landing-footer) .hero-copy #headline{max-width:720px}
  .desktop-join-cta{padding:0 12px}
 }
 @media(max-width:760px){.desktop-join-banner{display:none!important}}
+
+
+/* Compact landing footer: three columns on desktop, two on mobile. */
+body:has(.landing-footer) .landing-footer{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:18px;
+  padding-top:22px;
+  padding-bottom:22px;
+}
+body:has(.landing-footer) .landing-footer-brand{grid-column:auto}
+@media(max-width:760px){
+  body:has(.landing-footer) .landing-footer{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px;
+    padding:20px 18px;
+  }
+  body:has(.landing-footer) .landing-footer-brand{grid-column:auto}
+}
