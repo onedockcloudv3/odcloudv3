@@ -83,7 +83,7 @@ export async function handleBookingRequest(req:IncomingMessage,res:ServerRespons
    const local=localParts(start,settings.timezone),date=String(local.year).padStart(4,"0")+"-"+String(local.month).padStart(2,"0")+"-"+String(local.day).padStart(2,"0"),minute=local.hour*60+local.minute;
    const weekday=weekdayFor(date),duration=Number(service.duration_minutes),end=new Date(start.getTime()+duration*60000);
    const {rows:hours}=await options.pool.query("SELECT start_minute,end_minute FROM booking_hours WHERE owner_id=$1 AND staff_id=$2 AND weekday=$3",[settings.owner_id,staffId,weekday]);
-   if(!hours.some(h=>minute>=Number(h.start_minute)&&minute+duration<=Number(h.end_minute)))fail(400,"That time is outside the team's working hours.");
+   if(minute%15!==0||start.getSeconds()!==0||start.getMilliseconds()!==0||!hours.some(h=>minute>=Number(h.start_minute)&&minute+duration<=Number(h.end_minute)))fail(400,"That time is outside the team's working hours.");
    const client=await options.pool.connect();
    try{
     await client.query("BEGIN");await client.query("SELECT pg_advisory_xact_lock(hashtext($1))",[settings.owner_id+":"+staffId]);
@@ -114,7 +114,7 @@ export async function handleBookingRequest(req:IncomingMessage,res:ServerRespons
    const local=localParts(start,settings.timezone),date=String(local.year).padStart(4,"0")+"-"+String(local.month).padStart(2,"0")+"-"+String(local.day).padStart(2,"0"),minute=local.hour*60+local.minute;
    const duration=Number(service.duration_minutes),end=new Date(start.getTime()+duration*60000),weekday=weekdayFor(date);
    const {rows:hours}=await options.pool.query("SELECT start_minute,end_minute FROM booking_hours WHERE owner_id=$1 AND staff_id=$2 AND weekday=$3",[owner,staffId,weekday]);
-   if(!hours.some(h=>minute>=Number(h.start_minute)&&minute+duration<=Number(h.end_minute)))fail(400,"That time is outside the team's working hours.");
+   if(minute%15!==0||start.getSeconds()!==0||start.getMilliseconds()!==0||!hours.some(h=>minute>=Number(h.start_minute)&&minute+duration<=Number(h.end_minute)))fail(400,"That time is outside the team's working hours.");
    const client=await options.pool.connect();
    try{
     await client.query("BEGIN");await client.query("SELECT pg_advisory_xact_lock(hashtext($1))",[owner+":"+staffId]);
@@ -131,7 +131,7 @@ export async function handleBookingRequest(req:IncomingMessage,res:ServerRespons
    const staff=(await options.pool.query("SELECT id,name,email,active FROM booking_staff WHERE owner_id=$1 ORDER BY created_at DESC",[owner])).rows;
    const hours=(await options.pool.query("SELECT id,staff_id,weekday,start_minute,end_minute FROM booking_hours WHERE owner_id=$1 ORDER BY weekday,start_minute",[owner])).rows;
    const appointments=(await options.pool.query("SELECT a.id,a.starts_at,a.ends_at,a.customer_name,a.customer_email,a.customer_phone,a.notes,a.status,s.name AS service,s.price_cents,t.name AS staff FROM booking_appointments a JOIN booking_services s ON s.id=a.service_id JOIN booking_staff t ON t.id=a.staff_id WHERE a.owner_id=$1 ORDER BY a.starts_at DESC LIMIT 250",[owner])).rows;
-   const stats=await options.pool.query("SELECT count(*) FILTER(WHERE starts_at::date=(now() AT TIME ZONE COALESCE((SELECT timezone FROM booking_settings WHERE owner_id=$1),'UTC'))::date AND status IN ('pending','confirmed'))::int AS today,count(*) FILTER(WHERE starts_at>=now() AND status IN ('pending','confirmed'))::int AS upcoming,count(*) FILTER(WHERE status='pending')::int AS pending,count(*) FILTER(WHERE status='completed')::int AS completed FROM booking_appointments WHERE owner_id=$1",[owner]);
+   const stats=await options.pool.query("SELECT count(*) FILTER(WHERE (starts_at AT TIME ZONE COALESCE((SELECT timezone FROM booking_settings WHERE owner_id=$1),'UTC'))::date=(now() AT TIME ZONE COALESCE((SELECT timezone FROM booking_settings WHERE owner_id=$1),'UTC'))::date AND status IN ('pending','confirmed'))::int AS today,count(*) FILTER(WHERE starts_at>=now() AND status IN ('pending','confirmed'))::int AS upcoming,count(*) FILTER(WHERE status='pending')::int AS pending,count(*) FILTER(WHERE status='completed')::int AS completed FROM booking_appointments WHERE owner_id=$1",[owner]);
    reply(res,200,{settings:settings??null,services,staff,hours,appointments,stats:stats.rows[0],publicPath:settings?"/book/"+settings.slug:null});return;
   }
   if(req.method==="POST"&&pathname==="/api/booking/setup"){
