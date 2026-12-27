@@ -9,7 +9,7 @@ const builtins = [
   ["/radio","Radio"], ["/vault","Vault"], ["/addons","Add-ons"], ["/install","Install OneDock"], ["/status","System Status"], ["/business","Business"], ["/booking","Booking"], ["/family","Family"]
 ];
 export const defaultNavigation = builtins.map(([href,label],index)=>({
-  href,label,group:index<10?"Applications":"More",desktop:true,mobile:true,icon:label,badge:"",tier:"all"
+  href,label,group:href==="/booking"||index<10?"Applications":"More",desktop:true,mobile:true,icon:label,badge:"",tier:"all"
 }));
 type Item=typeof defaultNavigation[number];
 function normalizeNavigation(items:Item[]):Item[] {
