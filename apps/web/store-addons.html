@@ -1,1 +1,18 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OneDock Add-ons | OneDock Store</title><link rel="icon" href="/onedock-icon.svg"><link rel="stylesheet" href="/brand.css"><link rel="stylesheet" href="/addons.css?v=posplus1"><link rel="stylesheet" href="/store.css?v=store-pages-20261227"><script src="/addons.js?v=posplus1" defer></script><script src="/addons-sign.js?v=1" defer></script></head><body><!-- zunko-navigation --><main class="store-page"><a class="store-back" href="/store">← Back to OneDock Store</a><header class="store-page-heading"><div><p class="store-eyebrow">EXTEND YOUR WORKSPACE</p><h1>OneDock Add-ons</h1><p>More capability. OneDock simplicity.</p></div></header><p class="store-intro">Choose optional modules and upgrades for your OneDock account. Open any add-on to explore its features, pricing and purchase information.</p><section class="store-section"><div class="addons-catalogue-heading"><h3>Explore the collection</h3><p>Find the tools that fit the way you work.</p></div><nav class="addons-breadcrumb" id="addons-breadcrumb" hidden><a href="/store/addons">← All add-ons</a></nav><section id="addons-catalogue" aria-label="Available OneDock add-ons"><div class="addons-catalogue-grid" id="addons-grid"></div></section><section id="addon-detail" class="addon-detail" hidden aria-live="polite"></section></section></main></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OneDock Add-ons | OneDock Store</title><link rel="icon" href="/onedock-icon.svg"><link rel="stylesheet" href="/brand.css"><link rel="stylesheet" href="/addons.css?v=posplus1"><link rel="stylesheet" href="/store.css?v=store-pages-20261227"><script src="/addons.js?v=posplus1" defer></script><script src="/addons-sign.js?v=1" defer></script></head><body><!-- zunko-navigation --><main class="store-page"><a class="store-back" href="/store">← Back to OneDock Store</a><header class="store-page-heading"><div><p class="store-eyebrow">EXTEND YOUR WORKSPACE</p><h1>OneDock Add-ons</h1><p>More capability. OneDock simplicity.</p></div></header><p class="store-intro">Choose optional modules and upgrades for your OneDock account. Open any add-on to explore its features, pricing and purchase information.</p><section class="store-section"><div class="addons-catalogue-heading"><h3>Explore the collection</h3><p>Find the tools that fit the way you work.</p><label class="store-search-wrap"><span aria-hidden="true">⌕</span><input id="store-addon-search" type="search" placeholder="Search add-ons…" autocomplete="off" aria-label="Search add-ons"></label><p id="store-addon-empty" class="store-search-empty" hidden>No add-ons match your search.</p></div><nav class="addons-breadcrumb" id="addons-breadcrumb" hidden><a href="/store/addons">← All add-ons</a></nav><section id="addons-catalogue" aria-label="Available OneDock add-ons"><div class="addons-catalogue-grid" id="addons-grid"></div></section><section id="addon-detail" class="addon-detail" hidden aria-live="polite"></section></section><script>
+document.addEventListener("DOMContentLoaded",()=>{
+ const input=document.getElementById("store-addon-search");
+ const grid=document.getElementById("addons-grid");
+ const empty=document.getElementById("store-addon-empty");
+ if(!input||!grid)return;
+ const filter=()=>{
+  const q=input.value.trim().toLocaleLowerCase();
+  const cards=[...grid.querySelectorAll(".addon-catalogue-card,.addon-life-complete-card")];
+  let shown=0;
+  for(const card of cards){const match=!q||card.textContent.toLocaleLowerCase().includes(q);card.hidden=!match;if(match)shown++;}
+  if(empty)empty.hidden=shown!==0;
+ };
+ input.addEventListener("input",filter);
+ new MutationObserver(filter).observe(grid,{childList:true,subtree:true});
+ filter();
+});
+</script></main></body></html>
