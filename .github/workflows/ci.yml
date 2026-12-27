@@ -7,7 +7,7 @@ jobs:
       postgres:
         # Use the public AWS mirror to avoid Docker Hub anonymous pull throttling
         # on GitHub-hosted runners.
-        image: public.ecr.aws/docker/library/postgres:16
+        image: postgres:16
         env:
           POSTGRES_PASSWORD: test
           POSTGRES_DB: onedock_test
