@@ -27,7 +27,7 @@ import type {FileStorage} from "./drive-files.ts";
 
 export const adminServices = {
   downloads:"Downloads", family:"Family", business:"Business", flow:"Flow", tools:"Tools", convert:"Convert", convertPremium:"Convert Premium", drive:"Drive", office:"Office Suite", photos:"Photos", greetingCards:"Greeting Cards", calendars:"Photo Calendars", music:"Music", musicRadio:"Internet Radio", musicMetadata:"Music metadata", musicPlaylists:"Music playlists", musicHistory:"Music listening history", videos:"Videos",
-  transfer:"Transfer", vault:"Vault", backup:"Backup", sync:"Windows Sync", life:"Life", connect:"Connect",
+  transfer:"Transfer", vault:"Vault", backup:"Backup", sync:"Windows Sync", life:"Life", connect:"Connect", booking:"Booking",
 } as const;
 type Service = keyof typeof adminServices;
 type Queryable = Pick<Pool, "query">;
@@ -71,7 +71,7 @@ export function pageServices(href:string):Service[] {
     "/radio":["drive","music","musicRadio"],
     "/transfer":["transfer"],"/backup":["backup"],"/sync":["sync"],"/vault":["vault"],
     "/download":["downloads"],"/life":["life"],"/family":["family"],"/business":["business"],"/convert":["convert"],"/tools":["tools"],
-    "/connect":["connect"],"/connect/meetings":["connect"]
+    "/connect":["connect"],"/connect/meetings":["connect"],"/booking":["booking"]
   };
   return routes[path]??[];
 }
