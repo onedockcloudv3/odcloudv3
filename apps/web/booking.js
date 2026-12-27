@@ -3,7 +3,7 @@ const status=$('#booking-status');
 let state={settings:null,services:[],staff:[],hours:[],appointments:[],customers:[],stats:{}};
 let publicUrl='';
 const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-const timeText=value=>new Date(value).toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const timeText=value=>new Date(value).toLocaleString([],{timeZone:state.settings?.timezone||undefined,weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const money=cents=>new Intl.NumberFormat(undefined,{style:'currency',currency:'GBP'}).format(Number(cents||0)/100);
 const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
 async function api(path,body,method){
@@ -18,7 +18,7 @@ function addButton(label,action,cls='booking-small-button'){const button=el('but
 function empty(text){return el('p','booking-empty',text);}
 function appointmentCard(item){
   const card=el('article','booking-appointment-card'),date=el('div','booking-appointment-date');
-  date.append(el('strong','',new Date(item.starts_at).toLocaleDateString([],{day:'2-digit'})),el('span','',new Date(item.starts_at).toLocaleDateString([],{month:'short'})));
+  date.append(el('strong','',new Date(item.starts_at).toLocaleDateString([],{timeZone:state.settings?.timezone||undefined,day:'2-digit'})),el('span','',new Date(item.starts_at).toLocaleDateString([],{timeZone:state.settings?.timezone||undefined,month:'short'})));
   const detail=el('div','booking-appointment-detail');detail.append(el('strong','',item.customer_name),el('span','',item.service+' · '+item.staff),el('small','',timeText(item.starts_at)+' · '+item.customer_email));
   const badge=el('span','booking-status-pill status-'+item.status,item.status.replace('_',' '));card.append(date,detail,badge);return card;
 }
