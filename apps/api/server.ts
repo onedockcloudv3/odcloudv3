@@ -172,6 +172,7 @@ export function createOneDockServer(options?: AccountOptions) {
     ["music", "/music", "Open Music", Boolean(options?.storage)],
     ["videos", "/videos", "Open Videos", Boolean(options?.storage)],
     ["sync", "/sync", "Open Backup & Sync", Boolean(options?.storage)],
+    ["booking", "/booking", "Open Booking", Boolean(accounts)],
     ["transfer", "/transfer", "Open Transfer", Boolean(options?.storage)],
   ] as const;
   for (const [id, route, action, available] of ecosystemLinks) {
