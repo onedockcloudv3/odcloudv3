@@ -101,6 +101,30 @@ export async function handleBookingRequest(req:IncomingMessage,res:ServerRespons
    if(!updated.rowCount)fail(404,"Appointment not found or already cancelled.");reply(res,200,{cancelled:true});return;
   }
   if(!owner)fail(401,"Sign in to manage bookings.");
+  if(req.method==="POST"&&pathname==="/api/booking/appointments"){
+   const body=await readBody(req),serviceId=String(body.service??""),staffId=String(body.staff??""),startsAt=String(body.startsAt??"");
+   const name=String(body.name??"").trim().slice(0,80),email=String(body.email??"").trim().toLowerCase(),phone=String(body.phone??"").trim().slice(0,32),notes=String(body.notes??"").trim().slice(0,1000);
+   if(!uuid.test(serviceId)||!uuid.test(staffId)||name.length<2||!emailRe.test(email)||email.length>254||!Number.isFinite(Date.parse(startsAt)))fail(400,"Complete the service, team member, date, customer name and email.");
+   const {rows:[settings]}=await options.pool.query("SELECT timezone FROM booking_settings WHERE owner_id=$1",[owner]);
+   if(!settings)fail(400,"Set up your business before adding appointments.");
+   const {rows:[service]}=await options.pool.query("SELECT id,name,duration_minutes FROM booking_services WHERE id=$1 AND owner_id=$2 AND active",[serviceId,owner]);
+   const {rows:[person]}=await options.pool.query("SELECT id FROM booking_staff WHERE id=$1 AND owner_id=$2 AND active",[staffId,owner]);
+   if(!service||!person)fail(404,"Choose an active service and team member.");
+   const start=new Date(startsAt);if(start.getTime()<=Date.now())fail(400,"Choose a future appointment time.");
+   const local=localParts(start,settings.timezone),date=String(local.year).padStart(4,"0")+"-"+String(local.month).padStart(2,"0")+"-"+String(local.day).padStart(2,"0"),minute=local.hour*60+local.minute;
+   const duration=Number(service.duration_minutes),end=new Date(start.getTime()+duration*60000),weekday=weekdayFor(date);
+   const {rows:hours}=await options.pool.query("SELECT start_minute,end_minute FROM booking_hours WHERE owner_id=$1 AND staff_id=$2 AND weekday=$3",[owner,staffId,weekday]);
+   if(!hours.some(h=>minute>=Number(h.start_minute)&&minute+duration<=Number(h.end_minute)))fail(400,"That time is outside the team's working hours.");
+   const client=await options.pool.connect();
+   try{
+    await client.query("BEGIN");await client.query("SELECT pg_advisory_xact_lock(hashtext($1))",[owner+":"+staffId]);
+    const clash=await client.query("SELECT 1 FROM booking_appointments WHERE owner_id=$1 AND staff_id=$2 AND status IN ('pending','confirmed') AND starts_at<$4 AND ends_at>$3",[owner,staffId,start.toISOString(),end.toISOString()]);
+    if(clash.rowCount)fail(409,"That time is already booked.");
+    const token=randomBytes(18).toString("hex");
+    const {rows:[saved]}=await client.query("INSERT INTO booking_appointments(owner_id,service_id,staff_id,starts_at,ends_at,customer_name,customer_email,customer_phone,notes,cancel_token) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id",[owner,serviceId,staffId,start.toISOString(),end.toISOString(),name,email,phone,notes,token]);
+    await client.query("COMMIT");reply(res,201,{saved:true,id:saved.id});return;
+   }catch(error){await client.query("ROLLBACK");throw error;}finally{client.release();}
+  }
   if(req.method==="GET"&&pathname==="/api/booking"){
    const {rows:[settings]}=await options.pool.query("SELECT slug,business_name,timezone,currency,public_enabled FROM booking_settings WHERE owner_id=$1",[owner]);
    const services=(await options.pool.query("SELECT id,name,description,duration_minutes,price_cents,active FROM booking_services WHERE owner_id=$1 ORDER BY created_at DESC",[owner])).rows;
