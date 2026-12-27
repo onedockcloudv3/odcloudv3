@@ -40,7 +40,7 @@ async function start(){
       services.append(option(item.id,label));
     }
     for(const item of data.staff)staff.append(option(item.id,item.name+(item.role?' · '+item.role:'')));
-    $('#book-date').min=new Date().toISOString().slice(0,10);
+    $('#book-date').min=new Intl.DateTimeFormat('en-CA',{timeZone:bookingTimezone,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
     if(!data.services.length||!data.staff.length){form.hidden=true;message('This business has not finished setting up services and team availability yet. Please contact them directly.');}
   }catch(error){message(error.message,true);}
 }
