@@ -62,6 +62,7 @@ export function serviceBlock(flags:Flag[],services:Service[]) {
 export function pageServices(href:string):Service[] {
   const url=new URL(href,"https://zunko.invalid");
   const path=url.pathname;
+  if(path==="/booking"||path==="/book"||path.startsWith("/book/"))return ["booking"];
   if(path==="/drive")return accountServices("drive/files",url.searchParams);
   if(path.startsWith("/life/")||path==="/life")return ["life"];
   if(path.startsWith("/office/")||path==="/forms/respond")return ["office"];
@@ -84,6 +85,7 @@ export async function requireService(db: Queryable, services: Service[]) {
 }
 
 export function accountServices(action: string, query: URLSearchParams): Service[] {
+  if(action.startsWith("booking/"))return ["booking"];
   if(action.startsWith("life/"))return ["life"];
   if(action==="family"||action.startsWith("family-"))return ["family"];
   if(action==="business"||action.startsWith("business-"))return ["business"];
