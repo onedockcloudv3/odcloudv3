@@ -93,7 +93,7 @@ export async function handleBookingRequest(req:IncomingMessage,res:ServerRespons
       const {rows:[person]}=await options.pool.query("SELECT id FROM booking_staff WHERE id=$1 AND owner_id=$2 AND active",[staffId,settings.owner_id]);
       if(!service||!person)fail(404,"That service or team member is no longer available.");
       const local=localParts(start,String(settings.timezone??"UTC")),weekday=local.weekday,minute=local.hour*60+local.minute,end=new Date(start.getTime()+Number(service.duration_minutes)*60000);
-      const allowed=await options.pool.query("SELECT 1 FROM booking_hours WHERE owner_id=$1 AND staff_id=$2 AND weekday=$3 AND start_minute<=$4 AND end_minute>=$5 LIMIT 1",[settings.owner_id,staffId,weekday,minute,minute+Number(service.duration_minutes)]);
+      if(minute%15!==0)fail(400,"Choose one of the available appointment times.");\n      const allowed=await options.pool.query("SELECT 1 FROM booking_hours WHERE owner_id=$1 AND staff_id=$2 AND weekday=$3 AND start_minute<=$4 AND end_minute>=$5 LIMIT 1",[settings.owner_id,staffId,weekday,minute,minute+Number(service.duration_minutes)]);
       if(!allowed.rowCount)fail(409,"That time is outside the team member's working hours.");
       const client=await options.pool.connect();
       try{
