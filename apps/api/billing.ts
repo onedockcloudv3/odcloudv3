@@ -74,8 +74,8 @@ export async function billingHistory(pool:Pool,owner:string) {
   return {invoices:result.data.map((invoice:{id:string;created:number;status:string;amount_paid:number;currency:string;invoice_pdf:string|null})=>({id:invoice.id,created:invoice.created,status:invoice.status,amountPaid:invoice.amount_paid,currency:invoice.currency,pdf:invoice.invoice_pdf}))};
 }
 
-export async function startSubscriptionCheckout(pool:Pool, owner:string, service:"drive"|"office"|"photos"|"bundle"|"vault_shield"|"life_pets"|"life_home"|"life_sign"|"life_complete"|"life_estate"|"life_motor"|"life_finance"|"life_travel"|"life_heritage"|"life_kitchen", price:string, returnUrl:string, options:{promotions?:boolean;trialDays?:number;review?:{plan:string;period:string;discount:boolean}}={}) {
-  const customerTables = {drive:"drive_billing_customers",office:"office_billing_customers",photos:"photos_billing_customers",bundle:"central_bundle_customers",vault_shield:"vault_shield_customers",life_pets:"life_pets_customers",life_home:"life_home_customers",life_sign:"life_sign_customers",life_complete:"life_complete_customers",life_estate:"life_estate_customers",life_motor:"life_motor_customers",life_finance:"life_finance_customers",life_travel:"life_travel_customers",life_heritage:"life_heritage_customers",life_kitchen:"life_kitchen_customers"} as const;
+export async function startSubscriptionCheckout(pool:Pool, owner:string, service:"drive"|"office"|"photos"|"bundle"|"vault_shield"|"life_pets"|"life_home"|"life_sign"|"life_complete"|"life_estate"|"life_motor"|"life_finance"|"life_travel"|"life_heritage"|"life_kitchen"|"pos_plus", price:string, returnUrl:string, options:{promotions?:boolean;trialDays?:number;review?:{plan:string;period:string;discount:boolean}}={}) {
+  const customerTables = {drive:"drive_billing_customers",office:"office_billing_customers",photos:"photos_billing_customers",bundle:"central_bundle_customers",vault_shield:"vault_shield_customers",life_pets:"life_pets_customers",life_home:"life_home_customers",life_sign:"life_sign_customers",life_complete:"life_complete_customers",life_estate:"life_estate_customers",life_motor:"life_motor_customers",life_finance:"life_finance_customers",life_travel:"life_travel_customers",life_heritage:"life_heritage_customers",life_kitchen:"life_kitchen_customers",pos_plus:"pos_plus_customers"} as const;
   const table = customerTables[service];
   const db = await pool.connect();
   try {
@@ -112,7 +112,7 @@ export async function startSubscriptionCheckout(pool:Pool, owner:string, service
     if (subscriptions.has_more || subscriptions.data.some((s:{status:string})=>!["canceled","incomplete_expired"].includes(s.status))) {
       throw new Error("Manage your existing subscription through the billing portal.");
     }
-    if((["bundle","life_pets","life_home","life_sign","life_estate","life_motor","life_finance","life_travel","life_heritage","life_kitchen"].includes(service))&&options.trialDays&&subscriptions.data.length)throw new Error("A Stripe trial has already been used.");
+    if((["bundle","life_pets","life_home","life_sign","life_estate","life_motor","life_finance","life_travel","life_heritage","life_kitchen","pos_plus"].includes(service))&&options.trialDays&&subscriptions.data.length)throw new Error("A Stripe trial has already been used.");
     const review = options.review;
     const coupon = review?.discount ? (service==="bundle"&&review.plan==="plus"&&review.period==="monthly" ? await checkoutLaunchCoupon() : await checkoutSavingCoupon()) : undefined;
     const reviewUrl = review ? returnUrl + "?" + new URLSearchParams({service,plan:review.plan,period:review.period}) : returnUrl;
