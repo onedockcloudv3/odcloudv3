@@ -5,4 +5,4 @@ Object.assign(iconPaths,{Convert:iconPaths.Transfer,Tools:iconPaths.Applications
 
 Object.assign(iconPaths,{"Creative Studio":'<path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.5-3.3 1.5 1.5 0 0 1 1.1-2.5H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/><circle cx="18" cy="11" r="1"/>',Family:'<circle cx="9" cy="7" r="3"/><circle cx="17" cy="8" r="2.5"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M17 14a5 5 0 0 1 5 5v2"/>'});
 Object.assign(iconPaths,{"Backup & Sync":iconPaths.Sync,Radio:'<path d="M3 10h18v10H3z M3 10l15-7 M7 15h2m5 0h4m-4 3h4"/>',Podcasts:'<path d="M9 18l1 4h4l1-4-1-6h-4z M8 15a6 6 0 1 1 8 0 M5 18a10 10 0 1 1 14 0"/>'});
-window.ZunkoIcons={paths:iconPaths,decorate:decorateNav};})();
+Object.assign(iconPaths,{Booking:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v3m-2-2h2"/>'});\nwindow.ZunkoIcons={paths:iconPaths,decorate:decorateNav};})();
