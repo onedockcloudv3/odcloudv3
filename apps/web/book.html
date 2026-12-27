@@ -3,34 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Book your appointment online with OneDock Booking. Choose a service, a time and confirm your visit.">
 <title>Book an appointment | OneDock</title>
 <link rel="icon" href="/onedock-icon.svg">
 <link rel="stylesheet" href="/brand.css">
-<link rel="stylesheet" href="/booking.css?v=1">
-<script src="/book.js?v=1" type="module"></script>
+<link rel="stylesheet" href="/booking.css?v=20261227-1">
+<script src="/book.js?v=20261227-1" type="module"></script>
 </head>
-<body>
+<body class="booking-public-body">
 <!-- zunko-navigation -->
-<main class="booking-page">
-<section class="booking-hero">
-<p class="booking-eyebrow">BOOKING</p>
-<h1 id="book-title">Book an appointment</h1>
-<p id="book-intro">Choose a service, a person and a time.</p>
+<main class="booking-public-page">
+<header class="booking-public-header"><a href="/" class="booking-public-brand"><img src="/onedock-icon.svg" alt="" width="32" height="32"><strong>OneDock</strong><span>Booking</span></a><span class="booking-secure-label">Simple online booking</span></header>
+<section class="booking-public-hero">
+<div class="booking-public-intro"><p class="booking-eyebrow">BOOK ONLINE</p><h1 id="book-title">Book your appointment.</h1><p id="book-intro">Choose the service and time that works for you. It only takes a moment.</p><div class="booking-public-points"><span>✓ Choose a service</span><span>✓ Pick a time</span><span>✓ Get confirmed</span></div></div>
+<div class="booking-public-card">
+<div class="booking-public-card-heading"><div><h2>Your appointment</h2><p id="book-business-caption">Choose a service to get started.</p></div><span class="booking-public-sparkle">✦</span></div>
+<div class="booking-progress" aria-label="Booking progress"><div class="booking-progress-step is-current" data-step-indicator="0"><span>1</span><small>Service</small></div><i></i><div class="booking-progress-step" data-step-indicator="1"><span>2</span><small>Date &amp; time</small></div><i></i><div class="booking-progress-step" data-step-indicator="2"><span>3</span><small>Your details</small></div></div>
+<p id="book-status" class="booking-public-status" role="status" aria-live="polite"></p>
+<form id="book-form" hidden>
+<section class="booking-public-step" data-book-step="0">
+<h3>Choose your service</h3><p class="booking-step-hint">Select the service you'd like to book.</p>
+<label class="booking-public-label" for="book-service">Service</label><select id="book-service" required><option value="">Choose a service</option></select>
+<div class="booking-public-service-info" id="book-service-info" hidden></div>
+<label class="booking-public-label" for="book-staff">Who would you like to see?</label><select id="book-staff" required><option value="">Choose a team member</option></select>
 </section>
-<p id="book-status" role="status"></p>
-<form id="book-form" class="booking-panel" hidden>
-<label>Service<select id="book-service" required></select></label>
-<label>Staff<select id="book-staff" required></select></label>
-<label>Date<input id="book-date" type="date" required></label>
-<label>Time<select id="book-slot" required></select></label>
-<label>Your name<input id="book-name" maxlength="80" required></label>
-<label>Email<input id="book-email" type="email" required></label>
-<button type="submit">Confirm booking</button>
+<section class="booking-public-step" data-book-step="1" hidden>
+<h3>Find a time that suits you</h3><p class="booking-step-hint" id="book-timezone"></p>
+<label class="booking-public-label" for="book-date">Choose a date</label><input id="book-date" type="date" required>
+<div class="booking-public-label">Available times</div><div id="book-slots" class="booking-slot-grid"><p class="booking-empty">Choose a date to see available times.</p></div>
+<input id="book-slot" type="hidden" required>
+</section>
+<section class="booking-public-step" data-book-step="2" hidden>
+<h3>Almost there</h3><p class="booking-step-hint">Add your details to confirm your appointment.</p>
+<div class="booking-summary" id="book-summary"></div>
+<label class="booking-public-label" for="book-name">Your name</label><input id="book-name" maxlength="80" autocomplete="name" required>
+<label class="booking-public-label" for="book-email">Email address</label><input id="book-email" type="email" maxlength="254" autocomplete="email" required>
+<label class="booking-public-label" for="book-phone">Phone number <span>Optional</span></label><input id="book-phone" type="tel" maxlength="32" autocomplete="tel">
+<label class="booking-public-label" for="book-notes">Anything we should know? <span>Optional</span></label><textarea id="book-notes" rows="2" maxlength="1000" placeholder="Add a note for the team"></textarea>
+</section>
+<div class="booking-public-actions"><button id="book-back" class="booking-button booking-button-secondary" type="button" hidden>Back</button><button id="book-next" class="booking-button booking-button-primary" type="button">Continue</button><button id="book-submit" class="booking-button booking-button-primary" type="submit" hidden>Confirm booking</button></div>
 </form>
-<section id="book-done" class="booking-panel" hidden>
-<h2>Booked</h2>
-<p id="book-result"></p>
+<section id="book-done" class="booking-confirmation" hidden><div class="booking-confirmation-icon">✓</div><p class="booking-eyebrow">YOU'RE ALL SET</p><h2>Booking confirmed</h2><p id="book-result"></p><div class="booking-confirmation-actions"><button id="book-cancel" class="booking-button booking-button-secondary" type="button">Cancel this booking</button><a href="/" class="booking-button booking-button-primary">Done</a></div></section>
+</div>
 </section>
+<footer class="booking-public-footer"><span>Powered by <strong>OneDock Booking</strong></span><a href="/">Your World. Stored.</a></footer>
 </main>
 </body>
 </html>
