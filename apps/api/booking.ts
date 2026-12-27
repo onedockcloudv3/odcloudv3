@@ -198,13 +198,8 @@ export async function handleBookingRequest(req:IncomingMessage,res:ServerRespons
     }
     fail(404,"Booking action not found.");
   }catch(error){
-    const status=error instanceof DriveError?error.status:500;
-    reply(res,status,{error:error instanceof Error?error.message:"Booking is unavailable."});
+    const status=error instanceof DriveError?error.status:((error as {code?:string})?.code==="23505"?409:500);
+    const message=status===409?"That booking link or time is already in use.":error instanceof Error?error.message:"Booking is unavailable.";
+    reply(res,status,{error:message});
   }
-  fail(404,"Booking action not found.");
- }catch(error){
-  const status=error instanceof DriveError?error.status:((error as {code?:string})?.code==="23505"?409:500);
-  const message=status===409?"That booking link or time is already in use.":error instanceof Error?error.message:"Booking is unavailable.";
-  reply(res,status,{error:message});
- }
 }
