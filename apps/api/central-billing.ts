@@ -10,9 +10,9 @@ import {reconcileOfficeCustomer} from "./office-billing.ts";
 import {reconcile as reconcilePhotosCustomer} from "./photos-billing.ts";
 import {DriveError} from "./drive.ts";
 import {storageUsage} from "./drive-files.ts";
-const services=["drive","office","photos","bundle","vault_shield","life_pets","life_home","life_sign","life_complete","life_estate","life_motor","life_finance","life_travel","life_heritage","life_kitchen"] as const;
+const services=["drive","office","photos","bundle","vault_shield","life_pets","life_home","life_sign","life_complete","life_estate","life_motor","life_finance","life_travel","life_heritage","life_kitchen","pos_plus"] as const;
 type Service=typeof services[number];
-const tables={drive:"drive_billing_customers",office:"office_billing_customers",photos:"photos_billing_customers",bundle:"central_bundle_customers",vault_shield:"vault_shield_customers",life_pets:"life_pets_customers",life_home:"life_home_customers",life_sign:"life_sign_customers",life_complete:"life_complete_customers",life_estate:"life_estate_customers",life_motor:"life_motor_customers",life_finance:"life_finance_customers",life_travel:"life_travel_customers",life_heritage:"life_heritage_customers",life_kitchen:"life_kitchen_customers"} as const;
+const tables={drive:"drive_billing_customers",office:"office_billing_customers",photos:"photos_billing_customers",bundle:"central_bundle_customers",vault_shield:"vault_shield_customers",life_pets:"life_pets_customers",life_home:"life_home_customers",life_sign:"life_sign_customers",life_complete:"life_complete_customers",life_estate:"life_estate_customers",life_motor:"life_motor_customers",life_finance:"life_finance_customers",life_travel:"life_travel_customers",life_heritage:"life_heritage_customers",life_kitchen:"life_kitchen_customers",pos_plus:"pos_plus_customers"} as const;
 export function bundlePrice(plan:string,period:string){
  if(!["plus","premium500","premium","ultimate","ultimate3","ultimate5"].includes(plan)||!["monthly","annual"].includes(period))return undefined;
  const value=process.env["STRIPE_PRICE_BUNDLE_"+plan.toUpperCase()+"_"+period.toUpperCase()];
@@ -42,7 +42,7 @@ export async function processCentralWebhook(pool:Pool,raw:Buffer,signature:strin
  if(object?.metadata?.platform&&object.metadata.platform!=="zunko")return 200;
  const customer=object?.customer;if(typeof customer!=="string"||!/^cus_[A-Za-z0-9]+$/.test(customer))return 200;
  const db=await pool.connect();try{await db.query("BEGIN");const inserted=await db.query("INSERT INTO central_stripe_events(event_id) VALUES($1) ON CONFLICT DO NOTHING RETURNING event_id",[event.id]);
- if(inserted.rowCount){if(!object?.metadata?.service||object.metadata.service==="business")await businessEvent(db,object);if(!object?.metadata?.service||object.metadata.service==="family")await familyEvent(db,object);for(const service of services){if(object?.metadata?.service&&object.metadata.service!==service)continue;const found=await db.query("SELECT 1 FROM "+tables[service]+" WHERE stripe_customer=$1",[customer]);if(!found.rowCount)continue;await ({drive:reconcileDriveCustomer,office:reconcileOfficeCustomer,photos:reconcilePhotosCustomer,bundle:reconcileBundle,vault_shield:reconcileVaultShield,life_pets:reconcileLifePets,life_home:reconcileLifeHome,life_sign:reconcileLifeSign,life_complete:reconcileLifeComplete,life_estate:reconcileLifeEstate,life_motor:reconcileLifeMotor,life_finance:reconcileLifeFinance,life_travel:reconcileLifeTravel,life_heritage:reconcileLifeHeritage,life_kitchen:reconcileLifeKitchen}[service])(db,customer);}}
+ if(inserted.rowCount){if(!object?.metadata?.service||object.metadata.service==="business")await businessEvent(db,object);if(!object?.metadata?.service||object.metadata.service==="family")await familyEvent(db,object);for(const service of services){if(object?.metadata?.service&&object.metadata.service!==service)continue;const found=await db.query("SELECT 1 FROM "+tables[service]+" WHERE stripe_customer=$1",[customer]);if(!found.rowCount)continue;await ({drive:reconcileDriveCustomer,office:reconcileOfficeCustomer,photos:reconcilePhotosCustomer,bundle:reconcileBundle,vault_shield:reconcileVaultShield,life_pets:reconcileLifePets,life_home:reconcileLifeHome,life_sign:reconcileLifeSign,life_complete:reconcileLifeComplete,life_estate:reconcileLifeEstate,life_motor:reconcileLifeMotor,life_finance:reconcileLifeFinance,life_travel:reconcileLifeTravel,life_heritage:reconcileLifeHeritage,life_kitchen:reconcileLifeKitchen,pos_plus:reconcilePosPlus}[service])(db,customer);}}
  await db.query("COMMIT");return 200;}catch(e){await db.query("ROLLBACK");throw e;}finally{db.release();}
 }
 export async function changeSubscription(pool:Pool,owner:string,origin:string,body:Record<string,unknown>){
@@ -176,3 +176,51 @@ export function lifeCompleteBillingReady(){if(process.env.STRIPE_BILLING_READY!=
 async function reconcileLifeComplete(db:PoolClient,customer:string){const {rows:[account]}=await db.query("SELECT owner_id FROM life_complete_customers WHERE stripe_customer=$1 FOR UPDATE",[customer]);if(!account)return;const result=await stripeRequest("subscriptions?"+new URLSearchParams({customer,status:"all",limit:"100"}));if(result.has_more)throw Error("Life Complete reconciliation requires pagination");const seen:string[]=[];for(const sub of result.data){if(sub.metadata?.platform!=="zunko"||sub.metadata?.service!=="life_complete"||sub.metadata?.owner_id!==account.owner_id)continue;if(sub.items?.data?.length!==1||!["monthly","annual"].some(p=>lifeCompletePrice(p)===sub.items.data[0].price.id))throw Error("Unknown Life Complete price");seen.push(sub.id);await db.query("INSERT INTO life_complete_subscriptions(owner_id,source_key,status,valid_until) VALUES($1,$2,$3,to_timestamp($4::double precision)) ON CONFLICT(source_key) DO UPDATE SET status=EXCLUDED.status,valid_until=EXCLUDED.valid_until,updated_at=now() WHERE life_complete_subscriptions.owner_id=EXCLUDED.owner_id",[account.owner_id,sub.id,sub.status,Number(sub.current_period_end??sub.items.data[0].current_period_end)||null]);}await db.query("UPDATE life_complete_subscriptions SET status='canceled',updated_at=now() WHERE owner_id=$1 AND NOT(source_key=ANY($2::text[])) AND status<>'canceled'",[account.owner_id,seen]);}
 export async function lifeCompleteStatus(pool:Pool,owner:string){const {rows:[row]}=await pool.query("SELECT status FROM life_complete_subscriptions WHERE owner_id=$1 AND status IN ('active','trialing') AND (valid_until IS NULL OR valid_until>now()) ORDER BY updated_at DESC LIMIT 1",[owner]);return {active:!!row,status:row?.status??null,available:lifeCompleteBillingReady(),periods:lifeCompleteBillingReady()?["monthly","annual"]:[]};}
 export async function lifeCompleteCheckout(pool:Pool,owner:string,origin:string,period:string){const price=lifeCompletePrice(period);if(!price||!lifeCompleteBillingReady())throw new DriveError(503,"Life Complete checkout is not fully configured yet.");const actual=await stripeRequest("prices/"+price);const expected=period==="monthly"?999:9999;if(!actual.active||actual.currency!=="usd"||actual.unit_amount!==expected||actual.recurring?.interval!==(period==="monthly"?"month":"year")||actual.recurring?.interval_count!==1)throw new DriveError(409,"Life Complete Stripe price must be $9.99 USD per month or $99.99 USD per year.");return startSubscriptionCheckout(pool,owner,"life_complete",price,origin+"/addons",{});}
+
+
+const posPlusPlans={
+ starter:{monthly:1999,annual:19999},
+ professional:{monthly:3999,annual:39999},
+ business:{monthly:7999,annual:79999},
+} as const;
+export function posPlusPrice(plan:string,period:string){
+ if(!(plan in posPlusPlans)||!(period==="monthly"||period==="annual"))return undefined;
+ const id=process.env["STRIPE_PRICE_POS_PLUS_"+plan.toUpperCase()+"_"+period.toUpperCase()];
+ return /^price_[A-Za-z0-9]+$/.test(id??"")?id:undefined;
+}
+export function posPlusBillingReady(){
+ if(process.env.STRIPE_BILLING_READY!=="true"||!/^whsec_[A-Za-z0-9+\/=]+$/.test((process.env.STRIPE_CENTRAL_WEBHOOK_SECRET??"").trim()))return false;
+ return (Object.keys(posPlusPlans) as Array<keyof typeof posPlusPlans>).every(plan=>
+  (["monthly","annual"] as const).every(period=>!!posPlusPrice(plan,period)));
+}
+async function reconcilePosPlus(db:PoolClient,customer:string){
+ const {rows:[account]}=await db.query("SELECT owner_id FROM pos_plus_customers WHERE stripe_customer=$1 FOR UPDATE",[customer]);
+ if(!account)return;
+ const pricePlans=new Map<string,{plan:string;period:string}>();
+ for(const plan of Object.keys(posPlusPlans))for(const period of ["monthly","annual"]){
+  const price=posPlusPrice(plan,period);if(price){if(pricePlans.has(price))throw Error("Duplicate POS+ Stripe price.");pricePlans.set(price,{plan,period});}
+ }
+ const result=await stripeRequest("subscriptions?"+new URLSearchParams({customer,status:"all",limit:"100"}));
+ if(result.has_more)throw Error("POS+ subscription reconciliation requires pagination.");
+ const seen:string[]=[];
+ for(const sub of result.data){
+  if(sub.metadata?.platform!=="zunko"||sub.metadata?.service!=="pos_plus"||sub.metadata?.owner_id!==account.owner_id)continue;
+  if(sub.items?.data?.length!==1)throw Error("Unknown POS+ subscription item.");
+  const selected=pricePlans.get(sub.items.data[0].price.id);if(!selected)throw Error("Unknown POS+ Stripe price.");
+  seen.push(sub.id);
+  await db.query("INSERT INTO pos_plus_subscriptions(owner_id,source_key,plan_key,billing_period,status,valid_until) VALUES($1,$2,$3,$4,$5,to_timestamp($6::double precision)) ON CONFLICT(source_key) DO UPDATE SET plan_key=EXCLUDED.plan_key,billing_period=EXCLUDED.billing_period,status=EXCLUDED.status,valid_until=EXCLUDED.valid_until,updated_at=now() WHERE pos_plus_subscriptions.owner_id=EXCLUDED.owner_id",[account.owner_id,sub.id,selected.plan,selected.period,sub.status,Number(sub.current_period_end??sub.items.data[0].current_period_end)||null]);
+ }
+ await db.query("UPDATE pos_plus_subscriptions SET status='canceled',updated_at=now() WHERE owner_id=$1 AND NOT(source_key=ANY($2::text[])) AND status<>'canceled'",[account.owner_id,seen]);
+}
+export async function posPlusStatus(pool:Pool,owner:string){
+ const {rows:[row]}=await pool.query("SELECT plan_key,billing_period,status,valid_until FROM pos_plus_subscriptions WHERE owner_id=$1 AND status IN ('active','trialing','past_due') AND (valid_until IS NULL OR valid_until>now()) ORDER BY updated_at DESC LIMIT 1",[owner]);
+ return {active:!!row&&["active","trialing"].includes(row.status),status:row?.status??"inactive",plan:row?.plan_key??null,period:row?.billing_period??null,validUntil:row?.valid_until??null,available:posPlusBillingReady(),periods:posPlusBillingReady()?["monthly","annual"]:[],trialDays:14,prices:{starter:posPlusPlans.starter,professional:posPlusPlans.professional,business:posPlusPlans.business}};
+}
+export async function posPlusCheckout(pool:Pool,owner:string,origin:string,plan:string,period:string){
+ const price=posPlusPrice(plan,period),selected=posPlusPlans[plan as keyof typeof posPlusPlans];
+ if(!selected||!price||!posPlusBillingReady())throw new DriveError(503,"OneDock POS+ checkout is not fully configured yet.");
+ const expected=selected[period as keyof typeof selected];
+ const actual=await stripeRequest("prices/"+price);
+ if(!actual.active||actual.currency!=="usd"||actual.unit_amount!==expected||actual.recurring?.interval!==(period==="monthly"?"month":"year")||actual.recurring?.interval_count!==1)throw new DriveError(409,"The configured POS+ Stripe price does not match the published price.");
+ return startSubscriptionCheckout(pool,owner,"pos_plus",price,origin+"/addons/pos-plus",{trialDays:14});
+}
