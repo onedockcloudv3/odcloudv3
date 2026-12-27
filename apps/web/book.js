@@ -52,7 +52,7 @@ form.addEventListener('submit',async event=>{
   try{
     const saved=await api('/api/booking/book',{slug,service:$('#book-service').value,staff:$('#book-staff').value,startsAt:$('#book-slot').value,name:$('#book-name').value,email:$('#book-email').value,phone:$('#book-phone').value,notes:$('#book-notes').value});
     form.hidden=true;$('#book-done').hidden=false;
-    $('#book-result').textContent=saved.service+' is booked for '+new Date(saved.startsAt).toLocaleString([],{timeZone:bookingTimezone})+'. A confirmation has been saved. You can cancel this booking from this page.';
+    $('#book-result').textContent=saved.service+' is booked for '+new Date(saved.startsAt).toLocaleString([],{timeZone:bookingTimezone})+(saved.price?' · '+saved.price:'')+'. A confirmation has been saved. You can cancel this booking from this page.';
     sessionStorage.setItem('onedock-booking-cancel',JSON.stringify({id:saved.id,token:saved.cancelToken}));
     message('Your appointment is confirmed.');
   }catch(error){message(error.message,true);}
