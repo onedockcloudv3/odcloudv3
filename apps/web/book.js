@@ -1,4 +1,4 @@
-const slug=location.pathname.split('/').filter(Boolean)[1]||'';
+const slug=location.pathname.split('/').filter(Boolean)[1]||'';\nlet bookingTimezone='UTC';
 const status=document.querySelector('#book-status'),form=document.querySelector('#book-form');
 const $=selector=>document.querySelector(selector);
 const option=(value,label)=>{const item=document.createElement('option');item.value=value;item.textContent=label;return item;};
@@ -17,7 +17,7 @@ async function slots(){
   try{
     const data=await api('/api/booking/slots?'+new URLSearchParams({slug,service,staff,date}));
     select.replaceChildren(option('','Choose an available time'));
-    for(const slot of data.slots)select.append(option(slot,new Date(slot).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})));
+    for(const slot of data.slots)select.append(option(slot,new Date(slot).toLocaleTimeString([],{timeZone:bookingTimezone,hour:'2-digit',minute:'2-digit'})));
     if(!data.slots.length)select.replaceChildren(option('','No available times — choose another date'));
     message(data.slots.length?'Available times loaded.':'No times are available on this date.');
   }catch(error){select.replaceChildren(option('','Availability unavailable'));message(error.message,true);}
@@ -51,7 +51,7 @@ form.addEventListener('submit',async event=>{
   try{
     const saved=await api('/api/booking/book',{slug,service:$('#book-service').value,staff:$('#book-staff').value,startsAt:$('#book-slot').value,name:$('#book-name').value,email:$('#book-email').value,phone:$('#book-phone').value,notes:$('#book-notes').value});
     form.hidden=true;$('#book-done').hidden=false;
-    $('#book-result').textContent=saved.service+' is booked for '+new Date(saved.startsAt).toLocaleString()+'. A confirmation has been saved. You can cancel this booking from this page.';
+    $('#book-result').textContent=saved.service+' is booked for '+new Date(saved.startsAt).toLocaleString([],{timeZone:bookingTimezone})+'. A confirmation has been saved. You can cancel this booking from this page.';
     sessionStorage.setItem('onedock-booking-cancel',JSON.stringify({id:saved.id,token:saved.cancelToken}));
     message('Your appointment is confirmed.');
   }catch(error){message(error.message,true);}
