@@ -12,8 +12,9 @@ try{
   for(const width of [390,768,1440]){
    const context=await browser.newContext({viewport:{width,height:900},colorScheme:theme==="dark"?"dark":"light"});
    try{
-    await context.addInitScript(t=>localStorage.setItem("zunko-theme",t),theme);
+    await context.addInitScript(t=>localStorage.setItem("zunko-theme-v2",t==="contrast"?"dark":t),theme);
     const page=await context.newPage();
+    if(theme==="contrast")await page.emulateMedia({contrast:"more"});
     page.on("pageerror",error=>warnings.push(`${theme}/${width}: browser error: ${error.message}`));
     for(const route of routes){
      try{
@@ -22,7 +23,8 @@ try{
       await page.waitForTimeout(150);
       const result=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+2,theme:document.documentElement.dataset.theme||null,title:document.title}));
       if(result.overflow)warnings.push(`${theme}/${width} ${route}: horizontal overflow`);
-      if(result.theme&&result.theme!==theme)throw Error("Theme mismatch: "+result.theme);
+      const expectedTheme=theme==="contrast"?"dark":theme;
+      if(result.theme&&result.theme!==expectedTheme)throw Error("Theme mismatch: expected "+expectedTheme+", received "+result.theme);
       const axe=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();
       const critical=axe.violations.filter(v=>v.impact==="critical");
       if(critical.length)throw Error("Critical accessibility violations: "+critical.map(v=>v.id).join(", "));
