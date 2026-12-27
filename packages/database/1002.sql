@@ -1,6 +1,17 @@
--- OneDock Life Batch B: encrypted household and contacts.
-CREATE TABLE life_households(owner_id uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,encrypted_data text NOT NULL,updated_at timestamptz NOT NULL DEFAULT now());
-CREATE TABLE life_household_members(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),owner_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,encrypted_data text NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),updated_at timestamptz NOT NULL DEFAULT now(),UNIQUE(owner_id,id));
-CREATE INDEX life_household_members_owner_idx ON life_household_members(owner_id,created_at);
-CREATE TABLE life_contacts(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),owner_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,category text NOT NULL CHECK(category IN ('family','friend','doctor','emergency','trusted','other')),encrypted_data text NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),updated_at timestamptz NOT NULL DEFAULT now(),UNIQUE(owner_id,id));
-CREATE INDEX life_contacts_owner_category_idx ON life_contacts(owner_id,category,created_at);
+CREATE TABLE IF NOT EXISTS pos_plus_customers (
+ owner_id uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+ stripe_customer text NOT NULL UNIQUE,
+ created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS pos_plus_subscriptions (
+ owner_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ source_key text PRIMARY KEY,
+ plan_key text NOT NULL CHECK(plan_key IN ('starter','professional','business')),
+ billing_period text NOT NULL CHECK(billing_period IN ('monthly','annual')),
+ status text NOT NULL,
+ valid_until timestamptz,
+ created_at timestamptz NOT NULL DEFAULT now(),
+ updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS pos_plus_subscriptions_owner_status
+ ON pos_plus_subscriptions(owner_id,status,updated_at DESC);
