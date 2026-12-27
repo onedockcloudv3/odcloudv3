@@ -22,7 +22,7 @@ async function ownerFor(pool:Pool,req:IncomingMessage,origin:string){
   const {rows:[user]}=await pool.query("SELECT users.id FROM sessions JOIN users ON users.id=sessions.owner_id WHERE sessions.token_hash=$1 AND sessions.expires_at>now() AND users.suspended_at IS NULL",[hash]);
   return (user?.id as string|undefined)??null;
 }
-function price(cents:number){return `$${(cents/100).toFixed(2)}`;}
+function price(cents:number){return `£${(cents/100).toFixed(2)}`;}
 function dateOnly(value:string){return /^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value+"T00:00:00Z"));}
 function localParts(date:Date,timezone:string){
   const parts=new Intl.DateTimeFormat("en-GB",{timeZone:timezone,year:"numeric",month:"2-digit",day:"2-digit",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(date);
