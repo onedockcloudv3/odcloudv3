@@ -53,7 +53,7 @@ export async function handleBookingRequest(req:IncomingMessage,res:ServerRespons
       const weekday=new Date(date+"T00:00:00Z").getUTCDay();
       const [hours,taken]=await Promise.all([
         options.pool.query("SELECT start_minute,end_minute FROM booking_hours WHERE owner_id=$1 AND staff_id=$2 AND weekday=$3 ORDER BY start_minute",[settings.owner_id,staffId,weekday]),
-        options.pool.query("SELECT starts_at,ends_at FROM booking_appointments WHERE owner_id=$1 AND staff_id=$2 AND status='confirmed' AND starts_at<$4::date+interval '1 day' AND ends_at>$4::date",[settings.owner_id,staffId,date])
+        options.pool.query("SELECT starts_at,ends_at FROM booking_appointments WHERE owner_id=$1 AND staff_id=$2 AND status='confirmed' AND starts_at<$3::date+interval '1 day' AND ends_at>$3::date",[settings.owner_id,staffId,date])
       ]);
       const slots:string[]=[];
       for(const block of hours.rows){
@@ -119,7 +119,7 @@ export async function handleBookingRequest(req:IncomingMessage,res:ServerRespons
     if(req.method==="POST"&&pathname==="/api/booking/setup"){
       const body=await readBody(req),business=String(body.business??"").trim().slice(0,80);
       if(business.length<2)fail(400,"Enter a business name.");
-      let slug=safeSlug(String(body.slug??business));
+      let slug=safeSlug(String(body.slug||business));
       const timezone=String(body.timezone??"UTC");
       try{new Intl.DateTimeFormat("en",{timeZone:timezone});}catch{fail(400,"Choose a valid time zone.");}
       const existing=await options.pool.query("SELECT slug FROM booking_settings WHERE owner_id=$1",[owner]);
