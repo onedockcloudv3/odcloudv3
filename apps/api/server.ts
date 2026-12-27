@@ -65,7 +65,8 @@ function siteNavigation(pathname: string, search: string, accounts: boolean, sto
     if(!accounts)return false;
     return storage||!["/photos","/music","/videos","/drive?view=music","/drive?view=videos","/sync","/transfer","/radio","/dj"].includes(item.href);
   });
-  if(accounts&&!items.some(item=>item.href==="/addons"))items.push({href:"/addons",label:"Add-ons",group:"More",desktop:true,mobile:true,icon:"Add-ons",badge:"",tier:"all"});
+  items.splice(0,items.length,...items.filter(item=>item.href!=="/addons"));
+  if(accounts&&!items.some(item=>item.href==="/store"))items.push({href:"/store",label:"OneDock Store",group:"More",desktop:true,mobile:true,icon:"Store",badge:"",tier:"all"});
   if(accounts&&!items.some(item=>item.href==="/status"))items.push({href:"/status",label:"System Status",group:"More",desktop:true,mobile:true,icon:"System Status",badge:"",tier:"all"});
   function menuLink(item:typeof items[number]) {
     const visibility=(item.desktop?"":" hide-desktop")+(item.mobile?"":" hide-mobile");
@@ -185,7 +186,7 @@ export function createOneDockServer(options?: AccountOptions) {
   const vault = webFile("vault.html");
   const themeScript = webFile("theme.js");
   const homeStyle = webFile("home.css");
-  const pages = accounts && new Map([["/offers", webFile("offers.html")], ["/memberships", webFile("memberships.html")], ["/premium", webFile("premium.html")], ["/business", webFile("business.html")], ["/booking", webFile("booking.html")], ["/client-portal",webFile("client-portal.html")], ["/sync", webFile("account.html")], ["/account", webFile("account.html")], ["/storage", webFile("account.html")], ["/addons", webFile("addons.html")], ...["home","pets","estate","motor","finance","travel","heritage","kitchen","sign","vault-shield","pos-plus"].map(slug=>["/addons/"+slug,webFile("addons.html")] as [string,string]), ["/storage/checkout", webFile("account.html")], ["/admin", webFile("admin.html")], ["/drive", webFile("drive.html")], ["/install", webFile("download.html").replace("<!-- signed-office-download -->", officeDownloadLink())]]);
+  const pages = accounts && new Map([["/offers", webFile("offers.html")], ["/memberships", webFile("memberships.html")], ["/premium", webFile("premium.html")], ["/business", webFile("business.html")], ["/booking", webFile("booking.html")], ["/client-portal",webFile("client-portal.html")], ["/sync", webFile("account.html")], ["/account", webFile("account.html")], ["/storage", webFile("account.html")], ["/addons", webFile("store.html")], ["/store", webFile("store.html")], ...["home","pets","estate","motor","finance","travel","heritage","kitchen","sign","vault-shield","pos-plus"].map(slug=>["/addons/"+slug,webFile("addons.html")] as [string,string]), ["/storage/checkout", webFile("account.html")], ["/admin", webFile("admin.html")], ["/drive", webFile("drive.html")], ["/install", webFile("download.html").replace("<!-- signed-office-download -->", officeDownloadLink())]]);
   const driveStyle = accounts && webFile("drive.css");
   const themeOverrideStyle = webFile("zunko-theme-overrides.css");
   const scripts = accounts && new Map([["/business.js", webFile("business.js")], ["/booking.js", webFile("booking.js")], ["/book.js", webFile("book.js")], ["/client-portal.js",webFile("client-portal.js")], ["/account.js", webFile("account.js")], ["/admin.js", webFile("admin.js")], ["/admin-operations.js",webFile("admin-operations.js")], ["/presentation-editor.js",webFile("presentation-editor.js")], ["/drive.js", webFile("drive.js")], ["/drive-module-bootstrap.js", webFile("drive-module-bootstrap.js")], ["/drive-route-init.js", webFile("drive-route-init.js")], ["/download.js", webFile("download.js")], ["/contact.js", webFile("contact.js")]]);
