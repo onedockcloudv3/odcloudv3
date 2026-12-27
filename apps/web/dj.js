@@ -694,3 +694,129 @@ document.querySelectorAll("[data-crate-filter]").forEach(button=>button.addEvent
  document.querySelectorAll("[data-crate-filter]").forEach(item=>item.classList.toggle("on",item===button));
  renderCrate();
 }));
+
+
+// Persist the DJ workspace locally so the current My Mix survives browser restarts.
+const DJ_MIX_STORAGE_KEY="onedock-dj-current-mix-v1";
+const DJ_MIX_DB_NAME="onedock-dj-workspace";
+const DJ_MIX_DB_STORE="local-audio";
+let djSaveTimer=null,djRestoreComplete=false,djSaveBusy=false;
+function openDjMixDb(){
+ return new Promise((resolve,reject)=>{
+  if(!window.indexedDB){reject(Error("IndexedDB is unavailable"));return}
+  const request=indexedDB.open(DJ_MIX_DB_NAME,1);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(DJ_MIX_DB_STORE))db.createObjectStore(DJ_MIX_DB_STORE)};
+  request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||Error("Could not open DJ storage"));
+ });
+}
+async function storeDjLocalAudio(track){
+ if(!track?.file||!track.id)return;
+ const db=await openDjMixDb();
+ try{await new Promise((resolve,reject)=>{const tx=db.transaction(DJ_MIX_DB_STORE,"readwrite");tx.objectStore(DJ_MIX_DB_STORE).put(track.file,track.id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error("Audio save cancelled"))})}finally{db.close()}
+}
+async function readDjLocalAudio(id){
+ const db=await openDjMixDb();
+ try{return await new Promise((resolve,reject)=>{const tx=db.transaction(DJ_MIX_DB_STORE,"readonly"),request=tx.objectStore(DJ_MIX_DB_STORE).get(id);request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error)})}finally{db.close()}
+}
+function serialiseDjTrack(track){
+ if(!track?.id||!track?.name)return null;
+ return{id:track.id,name:track.name,artist:track.artist||"",source:track.source||"drive",sourceLabel:track.sourceLabel||"",isLocal:!!track.file,fileType:track.file?.type||"",fileName:track.file?.name||track.name};
+}
+function djMixSnapshot(){
+ const deckState={};
+ for(const id of ["a","b"]){
+  const d=decks[id],audio=d?.audio;
+  deckState[id]={
+   track:serialiseDjTrack(d?.track),time:Number(audio?.currentTime)||0,
+   cue:Number(d?.cue)||0,loop:!!d?.loop,loopStart:Number(d?.loopStart)||0,loopEnd:Number(d?.loopEnd)||0,
+   hotCues:Array.isArray(d?.hotCues)?d.hotCues.map(value=>value===null?null:Number(value)||0):[null,null,null,null],
+   bpm:Number(d?.bpm)||null,beatOffset:Number(d?.beatOffset)||0,keylock:d?.keylock!==false,
+   gain:$("gain-"+id)?.value,low:$("low-"+id)?.value,mid:$("mid-"+id)?.value,high:$("high-"+id)?.value,
+   pitch:$("pitch-"+id)?.value,stemOn:{...(d?.stemOn||{})}
+  };
+ }
+ return{version:1,savedAt:Date.now(),crate:crate.map(item=>serialiseDjTrack(item.track)).filter(Boolean),decks:deckState,
+  crossfader:$("crossfader")?.value,channelA:$("channel-a")?.value,channelB:$("channel-b")?.value,
+  automixDuration:$("automix-duration")?.value,automixMode:$("automix-mode")?.value,automixEnergy:$("automix-energy")?.value,automixStyle:$("automix-style")?.value};
+}
+function scheduleDjMixSave(){
+ if(!djRestoreComplete)return;
+ clearTimeout(djSaveTimer);
+ djSaveTimer=setTimeout(()=>void saveDjMix(),350);
+}
+async function saveDjMix(){
+ if(!djRestoreComplete||djSaveBusy)return;
+ djSaveBusy=true;
+ try{
+  const snapshot=djMixSnapshot();
+  localStorage.setItem(DJ_MIX_STORAGE_KEY,JSON.stringify(snapshot));
+  const localTracks=snapshot.crate.filter(track=>track.isLocal);
+  for(const track of localTracks){const live=crate.find(item=>item.track.id===track.id)?.track;if(live?.file)await storeDjLocalAudio(live)}
+ }catch(error){console.warn("OneDock DJ workspace could not be saved:",error)}
+ finally{djSaveBusy=false}
+}
+function findRestoredTrack(saved){
+ if(!saved?.id)return null;
+ return [...libraryTracks,...flowTracks].find(track=>track.id===saved.id)||null;
+}
+async function restoreDjMix(){
+ let saved;
+ try{saved=JSON.parse(localStorage.getItem(DJ_MIX_STORAGE_KEY)||"null")}catch{return}
+ if(!saved||saved.version!==1)return;
+ const restored=new Map();
+ for(const item of Array.isArray(saved.crate)?saved.crate:[]){
+  let track=findRestoredTrack(item);
+  if(!track&&item.isLocal){
+   try{const file=await readDjLocalAudio(item.id);if(file){const restoredFile=new File([file],item.fileName||item.name,{type:item.fileType||file.type||"audio/mpeg"});track={id:item.id,name:item.name,file:restoredFile,url:URL.createObjectURL(restoredFile),sourceLabel:"Saved on this device"}}}catch(error){console.warn("Could not restore local DJ audio",item.name,error)}
+  }
+  if(track){restored.set(item.id,track);if(!crate.some(entry=>entry.track.id===track.id))crate.push({track})}
+ }
+ renderCrate();
+ for(const id of ["a","b"]){
+  const state=saved.decks?.[id];if(!state?.track)continue;
+  let track=restored.get(state.track.id)||findRestoredTrack(state.track);
+  if(!track&&state.track.isLocal){
+   try{const file=await readDjLocalAudio(state.track.id);if(file){const restoredFile=new File([file],state.track.fileName||state.track.name,{type:state.track.fileType||file.type||"audio/mpeg"});track={id:state.track.id,name:state.track.name,file:restoredFile,url:URL.createObjectURL(restoredFile),sourceLabel:"Saved on this device"};if(!crate.some(entry=>entry.track.id===track.id))crate.push({track})}}catch(error){console.warn("Could not restore local deck audio",error)}
+  }
+  if(!track){$("detail-"+id).textContent="Previously loaded track is no longer available in your OneDock library.";continue}
+  load(id,track,false);
+  const d=decks[id];
+  for(const key of ["gain","low","mid","high","pitch"]){const control=$(key+"-"+id);if(state[key]!==undefined&&control)control.value=state[key]}
+  d.gain.gain.value=Number(state.gain??1);d.low.gain.value=Number(state.low??0);d.mid.gain.value=Number(state.mid??0);d.high.gain.value=Number(state.high??0);
+  d.keylock=state.keylock!==false;d.audio.preservesPitch=d.keylock;
+  $("keylock-"+id).classList.toggle("active",d.keylock);$("keylock-"+id).textContent=d.keylock?"KEYLOCK ON":"KEYLOCK OFF";$("keylock-"+id).setAttribute("aria-pressed",String(d.keylock));
+  if(state.pitch!==undefined)setPitch(id);
+  d.cue=Number(state.cue)||0;d.loop=!!state.loop;d.loopStart=Number(state.loopStart)||0;d.loopEnd=Number(state.loopEnd)||0;
+  $("loop-"+id).classList.toggle("active",d.loop);$("loop-"+id).textContent=d.loop?"↻ Loop ON":"↻ Loop 4";
+  d.hotCues=Array.isArray(state.hotCues)?state.hotCues.slice(0,4):[null,null,null,null];
+  while(d.hotCues.length<4)d.hotCues.push(null);
+  d.hotCues.forEach((point,index)=>{const button=$("hotcue-"+id+"-"+(index+1));button.textContent=point===null?"HOT "+(index+1):"H"+(index+1)+" "+fmt(point);button.classList.toggle("active",point!==null)});
+  d.bpm=Number(state.bpm)||null;d.beatOffset=Number(state.beatOffset)||0;
+  if(d.bpm){$("bpm-"+id).value=d.bpm;$("bpm-info-"+id).textContent="Restored "+d.bpm.toFixed(1)+" BPM"}
+  if(state.stemOn){d.stemOn={...d.stemOn,...state.stemOn};for(const name of stemNames){const button=$("stem-"+id+"-"+name);button.classList.toggle("is-on",!!d.stemOn[name]);button.setAttribute("aria-pressed",String(!!d.stemOn[name]))}applyStems(id)}
+  const position=Math.max(0,Number(state.time)||0);
+  const restorePosition=()=>{if(Number.isFinite(d.audio.duration))d.audio.currentTime=Math.min(position,Math.max(0,d.audio.duration-.05));d.audio.removeEventListener("loadedmetadata",restorePosition)};
+  if(d.audio.readyState>=1)restorePosition();else d.audio.addEventListener("loadedmetadata",restorePosition);
+ }
+ for(const [control,value] of [["crossfader",saved.crossfader],["channel-a",saved.channelA],["channel-b",saved.channelB],["automix-duration",saved.automixDuration],["automix-mode",saved.automixMode],["automix-energy",saved.automixEnergy],["automix-style",saved.automixStyle]])if(value!==undefined&&$(control))$(control).value=value;
+ ensureAudio();updateCross();decks.a.channel.gain.value=Number(saved.channelA??1);decks.b.channel.gain.value=Number(saved.channelB??1);
+ renderCrate();
+ say("Your previous My Mix has been restored. Tracks are loaded paused and ready to play.");
+}
+async function initDjWorkspacePersistence(){
+ try{await refreshOneDockLibrary();await restoreDjMix()}catch(error){console.warn("DJ workspace restore was skipped:",error)}
+ djRestoreComplete=true;
+ // Persist ongoing crate/deck/control changes without waiting for the browser to close.
+ document.addEventListener("input",event=>{if(event.target.closest(".dj-shell"))scheduleDjMixSave()});
+ document.addEventListener("change",event=>{if(event.target.closest(".dj-shell"))scheduleDjMixSave()});
+ document.addEventListener("click",event=>{if(event.target.closest(".dj-shell button"))scheduleDjMixSave()});
+ for(const id of ["a","b"]){
+  decks[id].audio.addEventListener("timeupdate",scheduleDjMixSave);
+  decks[id].audio.addEventListener("pause",scheduleDjMixSave);
+ }
+ window.addEventListener("pagehide",()=>{clearTimeout(djSaveTimer);void saveDjMix()});
+ window.addEventListener("beforeunload",()=>{clearTimeout(djSaveTimer);void saveDjMix()});
+ setInterval(()=>void saveDjMix(),5000);
+ scheduleDjMixSave();
+}
+void initDjWorkspacePersistence();
