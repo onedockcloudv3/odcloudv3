@@ -326,7 +326,7 @@ async function armNextAutoMix(activeId,queuedId,button){
  if(!autoMixContinuous||!active?.track||!queued?.track)return;
  const duration=active.audio.duration;
  if(!Number.isFinite(duration)||duration<=0){say("Continuous AutoMix is waiting for the active track duration.");return}
- if(autoMixMode==="smart"||autoMixMode==="beatmatch"){
+ if(["smart","beatmatch","phrase","bass-swap"].includes(autoMixMode)){
   try{
    const activeBpm=await detectBpmForSmartMix(activeId);
    const queuedBpm=await detectBpmForSmartMix(queuedId);
@@ -374,13 +374,37 @@ async function startMixTransition(fromId,toId,duration,style,button){
  await startDeck(toId);
  const transitionStarted=performance.now();updateAutoMixProgress(fromId,toId,0,true,transitionStarted);
  const steps=Math.max(1,Math.round(duration*10));let count=0;
+ const resetTone=deck=>{if(!deck)return;deck.low.gain.value=0;deck.mid.gain.value=0;deck.high.gain.value=0};
+ resetTone(from);resetTone(to);
+ if(autoMixMode==="cut"){setMixCross(toId==="b"?0:1,style);from.audio.pause();from.audio.currentTime=Math.max(0,from.audio.duration-.05);setMixCross(toId==="b"?1:0,style);}
+
  autoMixFadeTimer=setInterval(()=>{
   count++;const progress=Math.min(1,count/steps);
   updateAutoMixProgress(fromId,toId,0,true,transitionStarted);
-  setMixCross(toId==="b"?progress:1-progress,style);
+  const incoming=toId==="b"?progress:1-progress,outgoing=1-incoming;
+  if(autoMixMode==="cut"){
+   if(progress>=.5)setMixCross(toId==="b"?1:0,style);
+   else setMixCross(toId==="b"?0:1,style);
+  }else setMixCross(incoming,style);
+  if(autoMixMode==="bass-swap"){
+   // Keep the outgoing low end until halfway, then hand bass to the incoming deck.
+   from.low.gain.value=progress<.5?0:Math.max(-18,-18*(progress-.5)*2);
+   to.low.gain.value=progress<.5?Math.min(0,-18+36*progress):0;
+   from.mid.gain.value=0;to.mid.gain.value=0;
+  }else if(autoMixMode==="filter"){
+   from.high.gain.value=-12*progress;from.low.gain.value=-5*progress;
+   to.high.gain.value=-12*(1-progress);to.low.gain.value=-5*(1-progress);
+  }else if(autoMixMode==="echo-out"){
+   // Echo-style tonal exit: progressively thin and lower the outgoing track.
+   from.high.gain.value=-2-10*progress;from.mid.gain.value=-3*progress;from.low.gain.value=-6*progress;
+  }else if(autoMixMode==="cut"){
+   from.low.gain.value=progress<.5?0:-18;to.low.gain.value=progress<.5?-18:0;
+  }else{
+   from.low.gain.value=0;to.low.gain.value=0;
+  }
   if(progress>=1){
    clearInterval(autoMixFadeTimer);autoMixFadeTimer=null;
-   from.audio.pause();$("play-"+fromId).textContent="▶ Play";$("disc-"+fromId).classList.remove("playing");
+   from.audio.pause();resetTone(from);resetTone(to);$("play-"+fromId).textContent="▶ Play";$("disc-"+fromId).classList.remove("playing");
    autoMixActiveDeck=toId;
    const justFinished=from.track;
    const next=nextCrateTrackAfter(to.track,justFinished);
@@ -413,7 +437,7 @@ $("automix").addEventListener("click",async()=>{
   // duration metadata has not arrived yet; play() can initiate media loading.
   if(a.audio.paused)await startDeck("a");
   if(!Number.isFinite(a.audio.duration)||a.audio.duration<=0)throw Error("Deck A started, but its duration is not available yet. Wait for the track time to appear and press AutoMix again.");
-  if(mode==="smart"||mode==="beatmatch"){
+  if(["smart","beatmatch","phrase","bass-swap"].includes(mode)){
    button.textContent="Deck A playing · analysing BPMs…";
    say("Deck A is playing. Analysing both tracks for the end-of-track transition…");
    const bpmA=await detectBpmForSmartMix("a");
