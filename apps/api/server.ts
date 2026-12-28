@@ -847,6 +847,12 @@ scripts.set("/sign.js",webFile("sign.js"));
         res.setHeader("Cache-Control","no-cache");
         res.end(Buffer.from(bytes));
       }).catch(()=>{res.statusCode=500;res.end("Unable to generate terms PDF. Please try again.");});
+    } else if (req.method === "GET" && pathname === "/student-mascot.webp") {
+      // Serve the Student Hub hero as binary WebP; webFile() is text-only and corrupts image bytes.
+      res.setHeader("Content-Type", "image/webp");
+      res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.end(readFileSync(new URL("../web/student-mascot.webp", import.meta.url)));
     } else if (req.method === "GET" && page) {
       res.setHeader("Content-Type", "text/html; charset=utf-8");
       res.setHeader("Referrer-Policy", "no-referrer");
