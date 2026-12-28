@@ -110,21 +110,18 @@ export function renderDrawer(options: DrawerOptions) {
       row("/my-addons", "My Add-ons", "Puzzle") +
       "</section>";
 
-    // System links are pinned to the lower utility area. Account actions live in
-    // a single profile popover so they do not compete with app navigation.
-    body += '<div class="od-system-footer" aria-label="System and support">' +
-      '<div class="od-section od-support">' +
+    // System and support stay in the same scrollable navigation flow as Plans & Perks.
+    body += '<section class="od-section od-support" aria-label="System and support">' +
       '<div class="od-section-title od-section-heading">System &amp; Support</div>' +
       row("/install", "Install OneDock", "Download") +
       row("/status", "System Status", "Activity") +
       row("/help", "Help Center", "CircleHelp") +
-      "</div>";
+      "</section>";
     if (accounts) {
       body += '<details class="od-account-menu" data-nav-group="Account">' +
         '<summary class="od-account-trigger"><span class="od-account-avatar" aria-hidden="true">♙</span><span class="od-account-label">My Account</span><span class="od-account-chevron" aria-hidden="true">' + chevron + '</span></summary>' +
         '<div class="od-account-links" data-zunko-account-links></div></details>';
     }
-    body += "</div>";
   } else {
     const entries: Array<[string, string, string]> = [[homeHref, "Home", "Home"], ["/features", "Features", ""], ["/#ecosystem", "Applications", ""], ["/#pricing", "Pricing", ""], ["/news", "News", ""]];
     body += '<div class="od-section">' + entries.map(([h, l, i]) => row(h, l, i)).join("") + "</div>";
