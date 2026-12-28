@@ -333,6 +333,7 @@ function smartTransitionPoint(active,queued,duration){
   const start=Math.max(0,Math.floor(trigger)),end=Math.min(analysis.vocalFrames.length-4,start+20);
   for(let t=start;t<end;t++){if(!analysis.vocalFrames.slice(t,t+4).some(Boolean)){trigger=t;break}}
  }
+ if(analysis&&analysis.outroStart<length-1)trigger=Math.min(trigger,Math.max(0,analysis.outroStart-duration*.6));
  return Math.max(0,Math.min(length-1,trigger));
 }
 async function armNextAutoMix(activeId,queuedId,button){
