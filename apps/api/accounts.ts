@@ -215,7 +215,7 @@ export function createAccounts({pool, origin, key, sendLink, storage, sendWelcom
     });
     if (account) {
       // Fragments keep one-time secrets out of HTTP request URLs and reverse proxy logs.
-      const path = purpose === "reset" && next === "/admin" ? "/account?next=%2Fadmin" : purpose === "verify" && typeof next === "string" && /^\/office\/accept#token=[a-f0-9]{64}$/.test(next) ? "/account?next="+encodeURIComponent(next) : "/account";
+      const path = purpose === "reset" && next === "/admin" ? "/account?next=%2Fadmin" : purpose === "verify" && next === "/student/portal" ? "/account?next=%2Fstudent%2Fportal" : purpose === "verify" && typeof next === "string" && /^\/office\/accept#token=[a-f0-9]{64}$/.test(next) ? "/account?next="+encodeURIComponent(next) : "/account";
       await sendLink(email, purpose, `${origin}${path}#${purpose}=${value}`);
     }
   }

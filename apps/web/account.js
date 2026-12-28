@@ -5,7 +5,7 @@ const content = document.querySelector("#content");
 const message = document.querySelector("#message");
 const next = new URLSearchParams(location.search).get("next");
 const referralCode = (new URLSearchParams(location.search).get("ref") || "").toUpperCase();
-const officeRoutes = ["/addons", "/sync", "/business", "/admin", "/backup", "/transfer", "/office", "/office/writer", "/office/sheets", "/office/slides", "/office/forms", "/office/notes", "/office/accept", "/api/account/companion/authorize"];
+const officeRoutes = ["/addons", "/sync", "/business", "/admin", "/backup", "/transfer", "/office", "/office/writer", "/office/sheets", "/office/slides", "/office/forms", "/office/notes", "/office/accept", "/student/portal", "/api/account/companion/authorize"];
 const destination = next?.split(/[?#]/)[0];
 const nextView = ["music", "videos", "photos"].includes(next) ? next : null;
 
@@ -148,6 +148,7 @@ function showEmailForm(action) {
   bindButton("signin", showLogin);
   submit(async fields => {
     if (!registering && next === "/admin") fields.next = "/admin";
+    if (registering && next === "/student/portal") fields.next = "/student/portal";
     if (registering && next && destination === "/office/accept" && /^\/office\/accept#token=[a-f0-9]{64}$/.test(next)) fields.next = next;
     await request(action, fields);
     const detail = registering
@@ -736,6 +737,7 @@ function showAccountLink() {
   const action = ["verify", "reset", "change-email","cancel-deletion"].find(item => link.has(item));
   if (!action) return false;
   const cleanPath = action === "reset" && next === "/admin" ? "/account?next=%2Fadmin" :
+    action === "verify" && next === "/student/portal" ? "/account?next=%2Fstudent%2Fportal" :
     location.pathname === "/storage" ? "/storage" : "/account";
   history.replaceState(null, "", cleanPath);
   if(action==="cancel-deletion"){
