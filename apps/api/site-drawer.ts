@@ -75,6 +75,7 @@ export function renderDrawer(options: DrawerOptions) {
     `<summary class="od-section-title"><span>${escapeHtml(label)}</span><span class="od-section-chevron" aria-hidden="true">${chevron}</span></summary>`;
 
   let body = "";
+  let accountDock = "";
   if (workspace) {
     // Core workspace is deliberately ungrouped and always visible.
     body += '<section class="od-section od-core" aria-label="Core and daily workspace"><div class="od-section-title od-section-heading">Core / Daily Workspace</div>' +
@@ -118,9 +119,9 @@ export function renderDrawer(options: DrawerOptions) {
       row("/help", "Help Center", "CircleHelp") +
       "</section>";
     if (accounts) {
-      body += '<details class="od-account-menu" data-nav-group="Account">' +
+      accountDock = '<div class="od-account-dock"><details class="od-account-menu" data-nav-group="Account">' +
         '<summary class="od-account-trigger"><span class="od-account-avatar" aria-hidden="true">♙</span><span class="od-account-label">My Account</span><span class="od-account-chevron" aria-hidden="true">' + chevron + '</span></summary>' +
-        '<div class="od-account-links" data-zunko-account-links></div></details>';
+        '<div class="od-account-links" data-zunko-account-links></div></details></div>';
     }
   } else {
     const entries: Array<[string, string, string]> = [[homeHref, "Home", "Home"], ["/features", "Features", ""], ["/#ecosystem", "Applications", ""], ["/#pricing", "Pricing", ""], ["/news", "News", ""]];
@@ -141,5 +142,5 @@ export function renderDrawer(options: DrawerOptions) {
   return `<div class="od-scrim" data-od-scrim hidden></div>` +
     `<aside class="od-drawer" id="od-drawer" aria-label="Main menu" data-workspace="${workspace}" aria-hidden="true" inert>` +
     `<div class="od-drawer-head"><a class="od-drawer-home" href="${escapeHtml(homeHref)}" target="_self" aria-label="Go Home" title="Go Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></a><a class="od-drawer-brand" href="/" target="_self">OneDock</a><button type="button" class="od-drawer-close" aria-label="Close menu">${closeIcon}</button></div>` +
-    `<nav class="od-drawer-nav" aria-label="Main menu">${body}<div class="od-section od-page-section" data-od-page-section hidden></div></nav>${storage}</aside>`;
+    `<nav class="od-drawer-nav" aria-label="Main menu">${body}<div class="od-section od-page-section" data-od-page-section hidden></div></nav>${accountDock}${storage}</aside>`;
 }
