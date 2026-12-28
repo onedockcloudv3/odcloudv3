@@ -518,7 +518,7 @@ export function createAccounts({pool, origin, key, sendLink, storage, studentVer
           if(action==="admin/capabilities")return respond(grant);
           authorize(grant,action.slice(6));
           await rateLimit("admin-read",actor.id,120,60);
-          return respond(await adminRead(pool,action.slice(6),serviceQuery,action.slice(6)==="student-verifications"?studentVerificationStorage:storage));
+          return respond(await adminRead(pool,action.slice(6),serviceQuery,action.slice(6)==="student-verifications"?studentVerificationStorage:storage,action.slice(6)==="student-verifications"?storage:undefined));
         }
         if (req.method !== "POST" || req.headers.origin !== origin || action !== "admin/action") {
           fail(403,"Admin action requires a same-origin request.");

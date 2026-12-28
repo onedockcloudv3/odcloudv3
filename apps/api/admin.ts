@@ -137,7 +137,18 @@ async function accountAccess(pool:Pool,id:string) {
     }))}};
 }
 
-export async function adminRead(pool: Pool, view: string, query: URLSearchParams, storage?:FileStorage) {
+async function studentEvidenceUrl(key:string,primary?:FileStorage,legacy?:FileStorage):Promise<string|null>{
+ for(const candidate of [primary,legacy]){
+  if(!candidate)continue;
+  try{
+   if(candidate.size)await candidate.size(key);
+   return await candidate.downloadUrl(key,undefined,300);
+  }catch{}
+ }
+ return null;
+}
+
+export async function adminRead(pool: Pool, view: string, query: URLSearchParams, storage?:FileStorage, legacyStorage?:FileStorage) {
  if(view==="student-verifications"){
   const status=query.get("status")||"pending";
   if(!["pending","approved","rejected","all"].includes(status))throw new DriveError(400,"Invalid verification status.");
@@ -151,8 +162,8 @@ export async function adminRead(pool: Pool, view: string, query: URLSearchParams
     id:row.id,ownerId:row.owner_id,email:row.email,institutionEmail:row.institution_email,
     emailVerifiedAt:row.email_verified_at,details:row.application_details??{},status:row.status,submittedAt:row.submitted_at,
     reviewedAt:row.reviewed_at,rejectionReason:row.rejection_reason,
-    studentIdUrl:storage?await storage.downloadUrl(row.student_id_object_key,undefined,300):null,
-    selfieUrl:storage?await storage.downloadUrl(row.selfie_object_key,undefined,300):null
+    studentIdUrl:await studentEvidenceUrl(row.student_id_object_key,storage,legacyStorage),
+    selfieUrl:await studentEvidenceUrl(row.selfie_object_key,storage,legacyStorage)
   })));
   return {submissions};
  }
