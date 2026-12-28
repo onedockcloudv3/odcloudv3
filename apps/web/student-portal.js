@@ -34,10 +34,10 @@ async function loadStudentVerification(){
  try{
   const {verification}=await accountRequest("student-verification-status");
   verificationWrap.hidden=true;
-  if(!verification){verificationState.textContent="Not yet verified — submit your student ID and selfie to unlock student-discount upgrades.";verificationWrap.classList.remove("hidden");return;}
-  if(verification.status==="approved"){verificationState.className="state approved";verificationState.textContent="Student status approved. Student-discount eligibility is unlocked for this account.";return;}
+  if(!verification){verificationState.textContent="Not yet verified — submit your student ID and selfie for review before accessing student-discount upgrades.";verificationWrap.hidden=false;verificationWrap.classList.remove("hidden");return;}
+  if(verification.status==="approved"){verificationState.className="state approved";verificationState.textContent="Student status approved. This account is eligible for student-discount plans during the approved period.";return;}
   if(verification.status==="pending"){verificationState.className="state";verificationState.textContent="Verification pending review. You can continue using your free account; student discounts unlock after approval.";return;}
-  verificationState.className="state rejected";verificationState.textContent="Your last submission was not approved. "+(verification.rejectionReason||"Please submit updated evidence for another review.");verificationWrap.classList.remove("hidden");
+  verificationState.className="state rejected";verificationState.textContent="Your last submission was not approved. "+(verification.rejectionReason||"Please submit updated evidence for another review.");verificationWrap.hidden=false;verificationWrap.classList.remove("hidden");
   verificationForm.elements.institutionEmail.value=verification.institutionEmail||"";
  }catch(e){verificationState.textContent=e.message||"Unable to load student verification status.";}
 }
