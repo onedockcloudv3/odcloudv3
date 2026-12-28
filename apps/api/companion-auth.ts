@@ -6,7 +6,7 @@ import {DriveError} from "./drive.ts";
 const tokenPattern=/^[A-Za-z0-9_-]{43}$/;
 export function companionExtensionId(){return (process.env.CHROME_COMPANION_EXTENSION_ID||"").trim();}
 export const PULSEDECK_CLIENT_ID="pulsedeck-web";
-export const PULSEDECK_REDIRECT_URI="https://pulsedeck.onedock.cloud/oauth/callback.html";
+export const PULSEDECK_REDIRECT_URI="https://pulsedeck-ym2j.onrender.com/oauth/callback.html";
 export function companionRedirectUri(){const id=companionExtensionId();if(!/^[a-p]{32}$/.test(id))throw new DriveError(503,"OneDock Companion is not registered yet.");return "https://"+id+".chromiumapp.org/onedock";}
 export function validateCompanionClient(clientId:string,redirectUri:string){
  if(clientId===PULSEDECK_CLIENT_ID&&redirectUri===PULSEDECK_REDIRECT_URI)return;
