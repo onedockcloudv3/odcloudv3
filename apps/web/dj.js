@@ -273,7 +273,7 @@ for(const id of ["a","b"]){wireDeck(id);drawWave(id)}
 $("crossfader").addEventListener("input",updateCross);
 $("channel-a").addEventListener("input",e=>{ensureAudio();decks.a.channel.gain.value=Number(e.target.value)});
 $("channel-b").addEventListener("input",e=>{ensureAudio();decks.b.channel.gain.value=Number(e.target.value)});
-$("stop-all").addEventListener("click",()=>{for(const id of ["a","b"]){if(decks[id]){decks[id].audio.pause();$("play-"+id).disabled=!decks[id].track;$("play-"+id).textContent="▶ Play";$("disc-"+id).classList.remove("playing")}}stopAutoMixTimers();$("automix").disabled=false;$("automix").textContent="▶ Start AutoMix";hideAutoMixProgress();say("Both decks stopped.")});
+$("stop-all").addEventListener("click",()=>{for(const id of ["a","b"]){if(decks[id]){decks[id].audio.pause();$("play-"+id).disabled=!decks[id].track;$("play-"+id).textContent="▶ Play";$("disc-"+id).classList.remove("playing")}}stopAutoMixTimers();$("automix").disabled=false;$("automix").textContent="▶ Start AutoMix";$("mix-in-now").disabled=true;hideAutoMixProgress();say("Both decks stopped.")});
 function setMixCross(value,style){const x=Math.max(0,Math.min(1,value));$("crossfader").value=String(x);if(!audioContext)return;const a=style==="linear"?1-x:Math.cos(x*Math.PI/2),b=style==="linear"?x:Math.sin(x*Math.PI/2);decks.a.cross.gain.setTargetAtTime(a,audioContext.currentTime,.025);decks.b.cross.gain.setTargetAtTime(b,audioContext.currentTime,.025)}
 function stopAutoMixTimers(){if(autoMixTimer){clearInterval(autoMixTimer);autoMixTimer=null}if(autoMixFadeTimer){clearInterval(autoMixFadeTimer);autoMixFadeTimer=null}}
 function updateAutoMixProgress(activeId,queuedId,triggerAt,transitioning=false,transitionStarted=0){
@@ -366,6 +366,7 @@ async function armNextAutoMix(activeId,queuedId,button){
  updateAutoMixProgress(activeId,queuedId,triggerAt);
  if(active.audio.currentTime>=triggerAt){await begin();return}
  button.disabled=false;button.textContent="Ⅱ Stop AutoMix";
+ $("mix-in-now").disabled=false;
  autoMixTimer=setInterval(()=>{if(!autoMixContinuous||autoMixFadeTimer)return;updateAutoMixProgress(activeId,queuedId,triggerAt);if(active.audio.ended||active.audio.currentTime>=triggerAt)void begin()},250);
  say("Continuous AutoMix armed. Deck "+activeId.toUpperCase()+" is playing; Deck "+queuedId.toUpperCase()+" will fade in near the end.");
 }
@@ -381,6 +382,16 @@ $("automix-queue-select").addEventListener("change",async event=>{
  say("Changing upcoming AutoMix track to "+selected.name+" and preparing it…");
  await armNextAutoMix(activeId,queuedId,$("automix"));
  if(autoMixContinuous)event.target.disabled=false;
+});
+$("mix-in-now").addEventListener("click",async()=>{
+ if(!autoMixContinuous||autoMixFadeTimer)return;
+ const fromId=autoMixActiveDeck,toId=fromId==="a"?"b":"a",button=$("automix");
+ if(!decks[fromId]?.track||!decks[toId]?.track){say("Load a track on the other deck before mixing in.");return}
+ if(autoMixTimer){clearInterval(autoMixTimer);autoMixTimer=null}
+ $("mix-in-now").disabled=true;
+ say("Mixing Deck "+toId.toUpperCase()+" in now. Skipping the remaining playback on Deck "+fromId.toUpperCase()+".");
+ try{await startMixTransition(fromId,toId,autoMixDuration,autoMixStyle,button)}
+ catch(error){$("mix-in-now").disabled=false;say("Could not mix in the next deck: "+(error?.message||"Please check the loaded track."))}
 });
 async function startMixTransition(fromId,toId,duration,style,button){
  const from=decks[fromId],to=decks[toId];
@@ -421,6 +432,7 @@ async function startMixTransition(fromId,toId,duration,style,button){
    clearInterval(autoMixFadeTimer);autoMixFadeTimer=null;
    from.audio.pause();resetTone(from);resetTone(to);$("play-"+fromId).textContent="▶ Play";$("disc-"+fromId).classList.remove("playing");
    autoMixActiveDeck=toId;
+   $("mix-in-now").disabled=!autoMixContinuous;
    const justFinished=from.track;
    const next=nextCrateTrackAfter(to.track,justFinished);
    if(autoMixContinuous&&next){
