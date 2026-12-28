@@ -427,6 +427,44 @@ export function createAccounts({pool, origin, key, sendLink, storage, studentVer
         if(req.headers.origin!==extensionOrigin&&req.headers.origin!==pulsedeckOrigin)fail(403,"Unregistered application origin.");
         return respond(await revokeCompanionToken(pool,req.headers.authorization));
       }
+      if(action==="pulsedeck/music/files"&&req.method==="GET"){
+        const owner=await companionOwner(pool,req.headers.authorization,"music.read");
+        if(!storage)fail(404,"Music storage is unavailable.");
+        const query=new URLSearchParams(req.url?.split("?")[1]);query.set("view","music");
+        return respond(await listFiles(pool,owner,query));
+      }
+      if(action==="pulsedeck/music/playlists"&&req.method==="GET"){
+        const owner=await companionOwner(pool,req.headers.authorization,"music.read");
+        if(!storage)fail(404,"Music storage is unavailable.");
+        const query=new URLSearchParams(req.url?.split("?")[1]);query.set("kind","audio");
+        return respond(await listPlaylists(pool,owner,query));
+      }
+      if(action==="pulsedeck/music/flow"&&req.method==="GET"){
+        await companionOwner(pool,req.headers.authorization,"music.read");
+        await requireService(pool,["music"]);
+        res.setHeader("Cache-Control","private, no-store");
+        return respond({tracks:await flowCatalogue(pool)});
+      }
+      if(action==="pulsedeck/music/stream"&&req.method==="GET"){
+        const owner=await companionOwner(pool,req.headers.authorization,"music.read");
+        if(!storage)fail(404,"Music storage is unavailable.");
+        await requireService(pool,["music"]);
+        const query=new URLSearchParams(req.url?.split("?")[1]),isFlow=query.get("source")==="flow",id=folderId(query.get("id"),isFlow?"track":"file");
+        const url=isFlow?await flowStream(pool,storage,id):await openFileMedia(pool,storage,owner,new URLSearchParams({id}),"audio");
+        const mediaType=isFlow?"audio/mpeg":await mediaContentType(pool,owner,new URLSearchParams({id}),"audio");
+        const range=req.headers.range;if(range&&!/^bytes=\\d*-\\d*$/.test(range))fail(416,"Invalid media range.");
+        const controller=new AbortController(),abort=()=>controller.abort();res.once("close",abort);
+        try{
+          const upstream=await fetch(url,{headers:range?{Range:range}:{},signal:controller.signal,redirect:"error"});
+          if(![200,206,416].includes(upstream.status)){await upstream.body?.cancel();fail(502,"Music stream unavailable.");}
+          res.setHeader("Cache-Control","private, no-store");res.setHeader("X-Content-Type-Options","nosniff");res.setHeader("Content-Type",mediaType||"application/octet-stream");
+          for(const key of ["content-length","content-range","accept-ranges"]){const value=upstream.headers.get(key);if(value)res.setHeader(key,value);}
+          res.statusCode=upstream.status;
+          if(upstream.body){const reader=upstream.body.getReader();try{while(!controller.signal.aborted){const {done,value}=await reader.read();if(done)break;if(!res.write(value))await new Promise<void>(resolve=>{const finish=()=>{res.off("drain",finish);res.off("close",finish);resolve();};res.once("drain",finish);res.once("close",finish);});}}finally{await reader.cancel().catch(()=>{});}}
+          res.end();
+        }catch(error){if(res.headersSent||controller.signal.aborted){res.destroy();return;}throw error;}finally{res.off("close",abort);}
+        return;
+      }
       const serviceQuery = new URLSearchParams(req.url?.split("?")[1]);
       if(action==="cancel-deletion"&&req.method==="POST"){
         if(req.headers.origin!==origin)fail(403,"Same-origin request required.");
