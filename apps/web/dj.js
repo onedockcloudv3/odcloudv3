@@ -10,7 +10,7 @@ document.addEventListener("click",event=>{
 
 import {uploadResumable} from "/upload-transfer.js?v=dj-drive-save-1";
 const $=id=>document.getElementById(id);
-const message=$("dj-message"),crate=[],decks={};
+const message=$("dj-message"),crate=[],decks={},upNext=[];
 const sourceOf=track=>track.file?"computer":track.source==="flow"?"flow":"drive";
 const sourceNames={computer:"COMPUTER",drive:"MY MUSIC",flow:"FLOW"};
 let audioContext,master,recordDestination,recorder,recorded=[],autoMixTimer=null,autoMixFadeTimer=null,autoMixContinuous=false,autoMixMode="smart",autoMixDuration=30,autoMixStyle="equal",autoMixActiveDeck="a",cueBus,cueStream,cueAudio,lastRecording=null,recordingStartedAt=0,recordingClock=null,midiAccess=null,headphoneSinkId="default";
@@ -101,8 +101,44 @@ function load(id,input,addToCrate=true){
 }
 function addCrate(file){const id="local:"+file.name+":"+file.size+":"+file.lastModified;const existing=crate.find(item=>item.track.id===id);if(existing)return existing.track;const track={name:file.name,file,url:URL.createObjectURL(file),id};crate.push({track});renderCrate();$("library-count").textContent=crate.length+" tracks in My Mix";return track}
 function addCrateTrack(track){if(!track?.id||!track?.name)return;if(!crate.some(item=>item.track.id===track.id)){crate.push({track});renderCrate()}$("library-count").textContent=crate.length+" tracks in My Mix"}
-function renderCrate(){const visible=crate.filter(item=>crateFilter==="all"||sourceOf(item.track)===crateFilter);$("crate-empty").hidden=visible.length>0;$("crate-list").replaceChildren();visible.forEach(item=>{const row=document.createElement("div");row.className="crate-row";const name=document.createElement("strong");name.textContent=item.track.name;const badge=document.createElement("span");badge.className="dj-source-tag is-"+sourceOf(item.track);badge.textContent=sourceNames[sourceOf(item.track)];row.append(name,badge);for(const id of ["a","b"]){const button=document.createElement("button");button.type="button";button.textContent=id.toUpperCase();button.className="crate-load"+(decks[id]?.track?.id===item.track.id?" is-hot":"");button.addEventListener("click",()=>load(id,item.track));row.append(button)}$("crate-list").append(row)});refreshNextPreview()
-$("library-count").textContent=crate.length+" tracks in My Mix"}
+function addToUpNext(track){
+ if(!track?.id||upNext.some(item=>item.id===track.id))return;
+ upNext.push(track);renderUpNext();renderCrate();say(track.name+" added to Up Next.");
+}
+function renderUpNext(){
+ const list=$("upnext-list"),empty=$("upnext-empty"),count=$("upnext-count");if(!list)return;
+ list.replaceChildren();empty.hidden=upNext.length>0;count.textContent=upNext.length+" "+(upNext.length===1?"track":"tracks");
+ upNext.forEach((track,index)=>{
+  const row=document.createElement("li");row.className="dj-upnext-row";row.draggable=true;row.dataset.trackId=track.id;
+  const grip=document.createElement("span");grip.className="dj-upnext-grip";grip.textContent="⠿";grip.title="Drag to reorder";
+  const number=document.createElement("span");number.className="dj-upnext-number";number.textContent=String(index+1).padStart(2,"0");
+  const title=document.createElement("strong");title.textContent=track.name.replace(/\.[^.]+$/,"");
+  const remove=document.createElement("button");remove.type="button";remove.className="dj-upnext-remove";remove.textContent="×";remove.setAttribute("aria-label","Remove "+track.name+" from Up Next");
+  remove.addEventListener("click",()=>{upNext.splice(index,1);renderUpNext();renderCrate()});
+  row.append(grip,number,title,remove);
+  row.addEventListener("dragstart",event=>{event.dataTransfer.setData("text/onedock-track-id",track.id);event.dataTransfer.setData("text/onedock-queue-index",String(index));event.dataTransfer.effectAllowed="move";row.classList.add("is-dragging")});
+  row.addEventListener("dragend",()=>row.classList.remove("is-dragging"));
+  row.addEventListener("dragover",event=>{event.preventDefault();row.classList.add("is-drop-target")});
+  row.addEventListener("dragleave",()=>row.classList.remove("is-drop-target"));
+  row.addEventListener("drop",event=>{event.preventDefault();row.classList.remove("is-drop-target");const from=Number(event.dataTransfer.getData("text/onedock-queue-index"));const id=event.dataTransfer.getData("text/onedock-track-id");if(event.dataTransfer.getData("text/onedock-queue-index")!==""){if(Number.isInteger(from)&&from>=0&&from<upNext.length){const [moved]=upNext.splice(from,1);upNext.splice(Math.min(index,upNext.length),0,moved)}}else{const added=crate.find(item=>item.track.id===id)?.track;if(added&&!upNext.some(item=>item.id===id))upNext.splice(index,0,added)}renderUpNext();renderCrate()});
+  list.append(row);
+ });
+}
+$("upnext-dropzone")?.addEventListener("dragover",event=>{event.preventDefault();event.dataTransfer.dropEffect="copy";$("upnext-dropzone").classList.add("is-drop-target")});
+$("upnext-dropzone")?.addEventListener("dragleave",event=>{if(!event.currentTarget.contains(event.relatedTarget))$("upnext-dropzone").classList.remove("is-drop-target")});
+$("upnext-dropzone")?.addEventListener("drop",event=>{event.preventDefault();$("upnext-dropzone").classList.remove("is-drop-target");const id=event.dataTransfer.getData("text/onedock-track-id");const track=crate.find(item=>item.track.id===id)?.track;if(track)addToUpNext(track)});
+function renderCrate(){
+ const visible=crate.filter(item=>crateFilter==="all"||sourceOf(item.track)===crateFilter);$("crate-empty").hidden=visible.length>0;$("crate-list").replaceChildren();
+ visible.forEach(item=>{
+  const row=document.createElement("div");row.className="crate-row";row.draggable=true;row.addEventListener("dragstart",event=>{event.dataTransfer.setData("text/onedock-track-id",item.track.id);event.dataTransfer.effectAllowed="copy"});
+  const name=document.createElement("strong");name.textContent=item.track.name;
+  const badge=document.createElement("span");badge.className="dj-source-tag is-"+sourceOf(item.track);badge.textContent=sourceNames[sourceOf(item.track)];row.append(name,badge);
+  const queue=document.createElement("button");queue.type="button";queue.className="crate-load";const queued=upNext.some(track=>track.id===item.track.id);queue.textContent=queued?"✓ Queued":"+ Queue";queue.disabled=queued;queue.addEventListener("click",()=>addToUpNext(item.track));row.append(queue);
+  for(const id of ["a","b"]){const button=document.createElement("button");button.type="button";button.textContent=id.toUpperCase();button.className="crate-load"+(decks[id]?.track?.id===item.track.id?" is-hot":"");button.addEventListener("click",()=>load(id,item.track));row.append(button)}
+  $("crate-list").append(row);
+ });
+ refreshNextPreview();renderUpNext();$("library-count").textContent=crate.length+" tracks in My Mix";
+}
 function refreshNextPreview(){if(autoMixContinuous)return;const next=$("automix-next");if(!next)return;const queued=decks.b?.track||crate.map(item=>item.track).find(track=>track?.id&&track.id!==decks.a?.track?.id);next.textContent=queued?queued.name.replace(/\.[^.]+$/,""):"Load a track on Deck B"}
 function waitForDeckReady(id,timeoutMs=30000){
  const d=decks[id],audio=d?.audio;
@@ -264,6 +300,7 @@ function updateAutoMixProgress(activeId,queuedId,triggerAt,transitioning=false,t
 function hideAutoMixProgress(){const panel=$("automix-progress");if(panel)panel.hidden=true}
 
 function nextCrateTrackAfter(track,previousTrack=null){
+ while(upNext.length){const queued=upNext.shift();if(queued?.id&&queued.id!==track?.id){renderUpNext();renderCrate();return queued}}
  if(!track?.id||crate.length<2)return null;
  // Randomly choose from the whole crate, excluding the track currently
  // playing and (when the crate has 3+ tracks) the track that just finished.
