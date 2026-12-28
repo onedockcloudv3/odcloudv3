@@ -335,11 +335,7 @@ function smartTransitionPoint(active,queued,duration){
  }
  return Math.max(0,Math.min(length-1,trigger));
 }
-function applyIncomingSectionCue(deck){
- const section=deck.analysis;
- if(section?.introEnd>1&&deck.audio.currentTime===0)deck.audio.currentTime=Math.min(section.introEnd,Math.max(0,section.duration-2));
-}
-\nasync function armNextAutoMix(activeId,queuedId,button){
+async function armNextAutoMix(activeId,queuedId,button){
  const active=decks[activeId],queued=decks[queuedId];
  if(!autoMixContinuous||!active?.track||!queued?.track)return;
  const duration=active.audio.duration;
