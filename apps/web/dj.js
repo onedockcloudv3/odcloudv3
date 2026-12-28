@@ -9,6 +9,7 @@ document.addEventListener("click",event=>{
 });
 
 import {uploadResumable} from "/upload-transfer.js?v=dj-drive-save-1";
+import {analyseSections,phraseAlignedStart} from "/dj-analysis.js?v=phrase-analysis-20261228";
 const $=id=>document.getElementById(id);
 const message=$("dj-message"),crate=[],decks={},upNext=[],playedTrackIds=new Set();
 const sourceOf=track=>track.file?"computer":track.source==="flow"?"flow":"drive";
@@ -33,7 +34,7 @@ function ensureAudio(){
   source.connect(gain);gain.connect(low);low.connect(mid);mid.connect(high);
   const stem=makeStems(high,channel);
   channel.connect(cross);cross.connect(master);channel.connect(cueGain);cueGain.connect(cueBus);
-  decks[id]={audio,source,gain,low,mid,high,channel,cross,file:null,url:null,track:null,loop:false,cue:0,fx:null,bpm:null,beatOffset:0,keylock:true,cueGain,hotCues:[null,null,null,null],stem,stemOn:{vocal:true,melody:true,bass:true,drum:true}};
+  decks[id]={audio,source,gain,low,mid,high,channel,cross,file:null,url:null,track:null,loop:false,cue:0,fx:null,bpm:null,beatOffset:0,analysis:null,keylock:true,cueGain,hotCues:[null,null,null,null],stem,stemOn:{vocal:true,melody:true,bass:true,drum:true}};
  }
  updateCross();
 }
@@ -93,7 +94,7 @@ function load(id,input,addToCrate=true){
  if(!input)return;ensureAudio();const d=decks[id];
  const track=input instanceof File?addCrate(input):input;
  if(d.url&&d.url!==track.url&&!crate.some(item=>item.track.url===d.url))URL.revokeObjectURL(d.url);
- d.track=track;d.bpm=null;d.beatOffset=0;d.hotCues=[null,null,null,null];d.cueGain.gain.setTargetAtTime(0,audioContext.currentTime,.01);for(let n=1;n<=4;n++)$("hotcue-"+id+"-"+n).textContent="HOT "+n;for(let n=1;n<=4;n++)$("hotcue-"+id+"-"+n).classList.remove("active");d.keylock=true;d.audio.preservesPitch=true;if("webkitPreservesPitch" in d.audio)d.audio.webkitPreservesPitch=true;if("mozPreservesPitch" in d.audio)d.audio.mozPreservesPitch=true;$("keylock-"+id).classList.add("active");$("keylock-"+id).textContent="KEYLOCK ON";$("keylock-"+id).setAttribute("aria-pressed","true");d.file=track.file||null;d.url=track.file?track.url:null;d.audio.src=track.url||("/api/account/drive/listen?"+new URLSearchParams({id:track.id}));
+ d.track=track;d.bpm=null;d.beatOffset=0;d.analysis=null;d.hotCues=[null,null,null,null];d.cueGain.gain.setTargetAtTime(0,audioContext.currentTime,.01);for(let n=1;n<=4;n++)$("hotcue-"+id+"-"+n).textContent="HOT "+n;for(let n=1;n<=4;n++)$("hotcue-"+id+"-"+n).classList.remove("active");d.keylock=true;d.audio.preservesPitch=true;if("webkitPreservesPitch" in d.audio)d.audio.webkitPreservesPitch=true;if("mozPreservesPitch" in d.audio)d.audio.mozPreservesPitch=true;$("keylock-"+id).classList.add("active");$("keylock-"+id).textContent="KEYLOCK ON";$("keylock-"+id).setAttribute("aria-pressed","true");d.file=track.file||null;d.url=track.file?track.url:null;d.audio.src=track.url||("/api/account/drive/listen?"+new URLSearchParams({id:track.id}));
  d.audio.load();d.loop=false;d.cue=0;
  $("title-"+id).textContent=track.name.replace(/\.[^.]+$/,"");$("detail-"+id).textContent=track.sourceLabel||(track.file?((track.file.type||"Audio file")+" · "+(track.file.size/1048576).toFixed(1)+" MB"):"OneDock Music · Drive");const origin=$("origin-"+id);if(origin){origin.hidden=false;origin.textContent=sourceNames[sourceOf(track)];origin.className="dj-source-tag is-"+sourceOf(track);}$("status-"+id).textContent="LOADED";$("status-"+id).classList.add("loaded");refreshNextPreview();
  ["play","cue","loop","sync","detect"].forEach(key=>$(key+"-"+id).disabled=false);$("bpm-info-"+id).textContent="Ready to analyse";$("play-"+id).textContent="▶ Play";$("disc-"+id).classList.remove("playing");
@@ -192,7 +193,7 @@ async function detectBpm(id){
   bpm=Math.max(60,Math.min(200,bpm));const rounded=Math.round(bpm*10)/10;if(job!==bpmAnalysisJobs[id])return;
   const period=60/rounded;let bestOffset=0,bestPhase=-Infinity;
   for(let p=0;p<40;p++){const offset=p/40*period;let score=0;for(let t=0;t<duration;t+=period){const frame=Math.round((t+offset)*frameRate);if(frame>=0&&frame<frames)score+=energy[frame]}if(score>bestPhase){bestPhase=score;bestOffset=offset}}
-  d.beatOffset=bestOffset;setDeckBpm(id,rounded,1);
+  d.beatOffset=bestOffset;d.analysis=analyseSections(decoded,rounded,bestOffset);setDeckBpm(id,rounded,1);
   say("Deck "+id.toUpperCase()+" analysed: "+rounded.toFixed(1)+" BPM. Use Sync on the other deck to align its beat grid.")
  }catch(error){if(job===bpmAnalysisJobs[id]){$("bpm-info-"+id).textContent="BPM detection unavailable";say(error.message)}}
  finally{if(job===bpmAnalysisJobs[id]){button.disabled=!d.track;button.textContent="Detect BPM"}}
@@ -321,7 +322,24 @@ function nextCrateTrackAfter(track,previousTrack=null){
  }
  return choices[Math.floor(Math.random()*choices.length)];
 }
-async function armNextAutoMix(activeId,queuedId,button){
+function smartTransitionPoint(active,queued,duration){
+ const length=active.audio.duration,desired=Math.max(0,length-duration),analysis=active.analysis;
+ let trigger=analysis?phraseAlignedStart(analysis,desired):desired;
+ // Prefer a detected breakdown near the planned hand-off, then release on its following energy rise.
+ const breakdown=(analysis?.breakdowns||[]).find(section=>section.start>=Math.max(0,desired-24)&&section.start<=Math.min(length-duration+8,desired+24));
+ if(breakdown)trigger=breakdown.start;
+ // If both tracks are likely vocal-led, favour a vocal gap in the outgoing track.
+ if(analysis&&queued.analysis&&queued.analysis.vocalLikelihood>.2){
+  const start=Math.max(0,Math.floor(trigger)),end=Math.min(analysis.vocalFrames.length-4,start+20);
+  for(let t=start;t<end;t++){if(!analysis.vocalFrames.slice(t,t+4).some(Boolean)){trigger=t;break}}
+ }
+ return Math.max(0,Math.min(length-1,trigger));
+}
+function applyIncomingSectionCue(deck){
+ const section=deck.analysis;
+ if(section?.introEnd>1&&deck.audio.currentTime===0)deck.audio.currentTime=Math.min(section.introEnd,Math.max(0,section.duration-2));
+}
+\nasync function armNextAutoMix(activeId,queuedId,button){
  const active=decks[activeId],queued=decks[queuedId];
  if(!autoMixContinuous||!active?.track||!queued?.track)return;
  const duration=active.audio.duration;
@@ -341,7 +359,7 @@ async function armNextAutoMix(activeId,queuedId,button){
   say("Continuous AutoMix paused: "+error.message);return;
  }
  if(!autoMixContinuous)return;
- const triggerAt=Math.max(0,active.audio.duration-autoMixDuration);
+ const triggerAt=smartTransitionPoint(active,queued,autoMixDuration);
  const begin=async()=>{
   if(!autoMixContinuous)return;
   if(autoMixTimer){clearInterval(autoMixTimer);autoMixTimer=null}
@@ -455,7 +473,7 @@ $("automix").addEventListener("click",async()=>{
   }
   // Initial Deck B must also be fully ready before Deck A reaches its fade window.
   await waitForDeckReady("b");
-  const triggerAt=Math.max(0,a.audio.duration-duration);
+  const triggerAt=smartTransitionPoint(a,b,duration);
   updateAutoMixProgress("a","b",triggerAt);
   if(a.audio.currentTime>=triggerAt){
    button.disabled=false;button.textContent="Ⅱ Stop AutoMix";
