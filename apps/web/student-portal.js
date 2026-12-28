@@ -30,12 +30,14 @@ void initialise();
 const verificationState=document.getElementById("student-verification-state");
 const verificationWrap=document.getElementById("student-verification-form-wrap");
 const verificationForm=document.getElementById("student-verification-form");
+const studentUpgrades=document.getElementById("student-upgrades");
+const checkoutStatus=document.getElementById("student-checkout-status");
 async function loadStudentVerification(){
  try{
   const {verification}=await accountRequest("student-verification-status");
   verificationWrap.hidden=true;
   if(!verification){verificationState.textContent="Not yet verified — submit your student ID and selfie for review before accessing student-discount upgrades.";verificationWrap.hidden=false;verificationWrap.classList.remove("hidden");return;}
-  if(verification.status==="approved"){verificationState.className="state approved";verificationState.textContent="Student status approved. This account is eligible for student-discount plans during the approved period.";return;}
+  if(verification.status==="approved"){studentUpgrades.hidden=false;verificationState.className="state approved";verificationState.textContent="Student status approved. This account is eligible for student-discount plans during the approved period.";return;}
   if(verification.status==="pending"){verificationState.className="state";verificationState.textContent="Verification pending review. You can continue using your free account; student discounts unlock after approval.";return;}
   verificationState.className="state rejected";verificationState.textContent="Your last submission was not approved. "+(verification.rejectionReason||"Please submit updated evidence for another review.");verificationWrap.hidden=false;verificationWrap.classList.remove("hidden");
   verificationForm.elements.institutionEmail.value=verification.institutionEmail||"";
@@ -56,3 +58,19 @@ verificationForm?.addEventListener("submit",async event=>{
  finally{submit.disabled=false;}
 });
 void loadStudentVerification();
+
+document.querySelectorAll("[data-student-plan]").forEach(button=>{
+ button.addEventListener("click",async()=>{
+  if(button.disabled)return;
+  document.querySelectorAll("[data-student-plan]").forEach(item=>item.disabled=true);
+  checkoutStatus.hidden=false;checkoutStatus.textContent="Preparing secure Stripe checkout…";
+  try{
+   const result=await accountRequest("student-checkout",{plan:button.dataset.studentPlan});
+   if(!result.url||!/^https:\/\//.test(result.url))throw new Error("Checkout could not be started.");
+   location.assign(result.url);
+  }catch(error){
+   checkoutStatus.textContent=error.message||"Student checkout is unavailable.";
+   document.querySelectorAll("[data-student-plan]").forEach(item=>item.disabled=false);
+  }
+ });
+});

@@ -38,7 +38,7 @@ import {manageDevice,syncManifest,deviceOwner,authenticatedDevice} from "./sync.
 import {resumable, cleanupUploads} from "./resumable.ts";
 import {photosBilling,photosPlans,photosReady} from "./photos-billing.ts";
 import {officeBilling} from "./office-billing.ts";
-import {billingOverview, startCheckout, billingPortal, billingHistory} from "./billing.ts";
+import {billingOverview, startCheckout, startStudentCheckout, billingPortal, billingHistory} from "./billing.ts";
 import {brand} from "../../packages/shared/brand.ts";
 import {purgePhotoTrash, purgeTrash} from "./drive-trash.ts";
 import {sharedAlbumFiles,sharedAlbumActivity,sharedAlbumMediaOwner,albumCollaboration,changeAlbumCollaboration,albums,changeAlbum,photoPreferences,savePhotoPreferences,savePhotoMetadata,photoThumbnail,savePhotoThumbnail} from "./photos.ts";
@@ -1327,6 +1327,12 @@ export function createAccounts({pool, origin, key, sendLink, storage, sendWelcom
       if(action==="trial-checkout"&&req.method==="POST"){if(req.headers.origin!==origin)fail(403,"Same-origin request required.");const user=await sessionUser(pool,sessionHash);await rateLimit("trial-checkout",user.id,5,900);return respond(await stripeTrialCheckout(pool,user.id,origin,body));}
       if(action==="trial-activate"&&req.method==="POST"){if(req.headers.origin!==origin)fail(403,"Same-origin request required.");const user=await sessionUser(pool,sessionHash);await rateLimit("trial-activate",user.id,5,900);return respond(await activateTrial(pool,user.id));}
       if(action==="subscription-change"&&req.method==="POST"){if(req.headers.origin!==origin)fail(403,"Same-origin request required.");const user=await sessionUser(pool,sessionHash);await rateLimit("subscription-change",user.id,20,900);return respond(await changeSubscription(pool,user.id,origin,body));}
+      if(action==="student-checkout"&&req.method==="POST"){
+        if(req.headers.origin!==origin)fail(403,"Same-origin request required.");
+        const user=await sessionUser(pool,sessionHash);
+        await rateLimit("student-checkout",user.id,5,900);
+        return respond(await startStudentCheckout(pool,user.id,origin,String(body.plan)));
+      }
       if (["billing-checkout","billing-portal","billing-history"].includes(action)) {
         const user=await sessionUser(pool,sessionHash);
         await rateLimit("billing",user.id,20,900);

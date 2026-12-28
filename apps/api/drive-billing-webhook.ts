@@ -1,5 +1,5 @@
 import type {Pool, PoolClient} from "pg";
-import {drivePlans, stripePrice, stripeRequest, processSubscriptionWebhook} from "./billing.ts";
+import {drivePlans, studentDrivePlans, stripePrice, studentDrivePrice, stripeRequest, processSubscriptionWebhook} from "./billing.ts";
 
 type StripeSubscription = {
   id: string;
@@ -18,13 +18,15 @@ export async function reconcileDriveCustomer(db: PoolClient, customer: string) {
   );
   if (account) {
     const {owner_id: owner} = account;
-    const prices = new Map<string, (typeof drivePlans)[number]>();
+    const prices = new Map<string, {id:string;bytes:number}>();
     for (const plan of drivePlans) {
       for (const period of ["monthly", "annual"]) {
         const price = stripePrice(plan.id, period);
         if (price) prices.set(price, plan);
       }
     }
+
+    for (const plan of studentDrivePlans) { const price=studentDrivePrice(plan.id); if(price) prices.set(price,plan); }
 
     // Read current provider state so delayed events and replays cannot restore old access.
     const subscriptions = await stripeRequest("subscriptions?" + new URLSearchParams({
@@ -36,7 +38,7 @@ export async function reconcileDriveCustomer(db: PoolClient, customer: string) {
       "SELECT stripe_id, plan_key FROM drive_billing_subscriptions WHERE owner_id = $1", [owner],
     );
     const previouslyTracked = new Map(previous.map(row => [row.stripe_id, row.plan_key]));
-    let paidPlan: (typeof drivePlans)[number] = drivePlans[0];
+    let paidPlan: {bytes:number} = drivePlans[0];
     let hasDriveSubscription = false;
     for (const subscription of subscriptions.data) {
       const metadata = subscription.metadata;
