@@ -267,3 +267,24 @@ body.od-drawer-open :is(.chase-launcher,.onedock-back-to-top,.onedock-activity-t
 }
 
 
+
+
+/* My Account stays docked below the scrolling navigation; its dropdown opens upward. */
+.od-account-dock{
+  position:relative;z-index:5;flex:none;padding:9px 18px max(10px,env(safe-area-inset-bottom));
+  border-top:1px solid rgba(92,149,218,.28);
+  background:linear-gradient(180deg,#071a38 0%,#06152f 100%);
+}
+.od-account-menu{position:relative;display:block;margin:0;padding:0;border:0}
+.od-account-trigger{width:100%;min-height:54px}
+.od-account-links{
+  position:absolute;left:0;right:0;bottom:calc(100% + 9px);
+  display:none;max-height:min(52dvh,360px);overflow-y:auto;overscroll-behavior:contain;
+  padding:9px;background:#0b2344;border:1px solid rgba(93,157,229,.42);
+  border-radius:15px;box-shadow:0 14px 38px rgba(0,0,0,.48);
+}
+.od-account-menu[open]>.od-account-links{display:grid}
+.od-account-links .zunko-nav-link,.od-account-links .od-link{min-height:42px;padding:8px 11px;border-radius:9px;color:#e7f1ff;text-decoration:none}
+.od-account-links .zunko-nav-link:hover,.od-account-links .od-link:hover{background:rgba(35,125,220,.24)}
+.od-account-menu[open]>.od-account-trigger{border-color:#279bff;background:rgba(24,91,158,.58)}
+@media(max-width:520px){.od-account-dock{padding-left:12px;padding-right:12px}}
