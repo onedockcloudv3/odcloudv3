@@ -573,16 +573,18 @@ export function createAccounts({pool, origin, key, sendLink, storage, studentVer
           const jpeg=bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff;
           const png=bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
           if(!(match[1]==="application/pdf"&&pdf)&&!(match[1]==="image/jpeg"&&jpeg)&&!(match[1]==="image/png"&&png))fail(400,label+" file contents do not match the selected file type.");
-          return bytes;
+          return {bytes,mimeType:match[1]};
         };
-        const idBytes=decode(body.studentId,"Student ID",["application/pdf","image/jpeg","image/png"]);
-        const selfieBytes=decode(body.selfie,"Selfie",["image/jpeg","image/png"]);
+        const idFile=decode(body.studentId,"Student ID",["application/pdf","image/jpeg","image/png"]);
+        const selfieFile=decode(body.selfie,"Selfie",["image/jpeg","image/png"]);
+        applicationDetails.studentIdMimeType=idFile.mimeType;
+        applicationDetails.selfieMimeType=selfieFile.mimeType;
         const idKey="student-verification/"+user.id+"/"+token();
         const selfieKey="student-verification/"+user.id+"/"+token();
         let idStored=false,selfieStored=false;
         try{
-          await studentVerificationStorage.upload(idKey,idBytes);idStored=true;
-          await studentVerificationStorage.upload(selfieKey,selfieBytes);selfieStored=true;
+          await studentVerificationStorage.upload(idKey,idFile.bytes,idFile.mimeType);idStored=true;
+          await studentVerificationStorage.upload(selfieKey,selfieFile.bytes,selfieFile.mimeType);selfieStored=true;
           const result=await transaction(async db=>{
             await db.query("SELECT id FROM users WHERE id=$1 FOR UPDATE",[user.id]);
             await sessionUser(db,sessionHash);
