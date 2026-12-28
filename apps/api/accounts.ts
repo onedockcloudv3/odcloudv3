@@ -437,7 +437,7 @@ export function createAccounts({pool, origin, key, sendLink, storage, studentVer
         const owner=await companionOwner(pool,req.headers.authorization,"music.read");
         if(!storage)fail(404,"Music storage is unavailable.");
         const query=new URLSearchParams(req.url?.split("?")[1]);query.set("kind","audio");
-        return respond(await listPlaylists(pool,owner,query));
+        return respond(query.has("id")?await playlistDetails(pool,owner,query.get("id")):await listPlaylists(pool,owner,query));
       }
       if(action==="pulsedeck/music/flow"&&req.method==="GET"){
         await companionOwner(pool,req.headers.authorization,"music.read");
