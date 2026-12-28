@@ -54,7 +54,7 @@ import {
   checkPassword, digest, hashPassword, makeTotpSecret, matchingStep,
   openSecret, sealSecret, token,
 } from "./account-crypto.ts";
-import {companionConsentPage,issueCompanionCode,exchangeCompanionCode,companionOwner,revokeCompanionToken,validateCompanionClient,companionExtensionId} from "./companion-auth.ts";
+import {companionConsentPage,issueCompanionCode,exchangeCompanionCode,companionOwner,revokeCompanionToken,validateCompanionClient,companionExtensionId,PULSEDECK_CLIENT_ID,PULSEDECK_REDIRECT_URI} from "./companion-auth.ts";
 
 const prefix = "/api/account/";
 const sessionAge = 60 * 60 * 24 * 7;
@@ -398,9 +398,10 @@ export function createAccounts({pool, origin, key, sendLink, storage, studentVer
     const action = pathname.slice(prefix.length);
     const sessionHash = requestSessionHash(req,origin);
     const respond = (value: object) => res.end(JSON.stringify(value));
-    const extensionOrigin="chrome-extension://"+companionExtensionId();
-    if(companionExtensionId()&&req.headers.origin===extensionOrigin){res.setHeader("Access-Control-Allow-Origin",extensionOrigin);res.setHeader("Access-Control-Allow-Methods","GET,POST,OPTIONS");res.setHeader("Access-Control-Allow-Headers","Authorization,Content-Type,X-Zunko-File-Name,X-Vault-Metadata-Iv,X-Vault-Metadata,X-Vault-Content-Iv,X-Zunko-File-Name");res.setHeader("Vary","Origin");}
-    if(req.method==="OPTIONS"&&req.headers.origin===extensionOrigin){res.statusCode=204;res.end();return;}
+    const extensionOrigin="chrome-extension://"+companionExtensionId(),pulsedeckOrigin="https://pulsedeck.onedock.cloud";
+    const allowedClientOrigin=req.headers.origin===extensionOrigin&&Boolean(companionExtensionId())?extensionOrigin:req.headers.origin===pulsedeckOrigin?pulsedeckOrigin:"";
+    if(allowedClientOrigin){res.setHeader("Access-Control-Allow-Origin",allowedClientOrigin);res.setHeader("Access-Control-Allow-Methods","GET,POST,OPTIONS");res.setHeader("Access-Control-Allow-Headers","Authorization,Content-Type,Range");res.setHeader("Access-Control-Expose-Headers","Content-Length,Content-Range,Accept-Ranges,Content-Type");res.setHeader("Vary","Origin");}
+    if(req.method==="OPTIONS"&&allowedClientOrigin){res.statusCode=204;res.end();return;}
     try {
       if(action==="companion/authorize"&&req.method==="GET"){
         const q=new URL(req.url??"/",origin).searchParams,clientId=q.get("client_id")??"",redirectUri=q.get("redirect_uri")??"",challenge=q.get("code_challenge")??"",state=q.get("state")??"";
@@ -418,12 +419,12 @@ export function createAccounts({pool, origin, key, sendLink, storage, studentVer
         return respond({redirect:redirectUri+"?code="+encodeURIComponent(code)+"&state="+encodeURIComponent(state)});
       }
       if(action==="companion/token"&&req.method==="POST"){
-        if(req.headers.origin!==extensionOrigin)fail(403,"Unregistered extension origin.");
+        if(req.headers.origin!==extensionOrigin&&req.headers.origin!==pulsedeckOrigin)fail(403,"Unregistered application origin.");
         const body=await readBody(req,4096);
         return respond(await exchangeCompanionCode(pool,field(body,"code"),field(body,"code_verifier"),field(body,"client_id"),field(body,"redirect_uri")));
       }
       if(action==="companion/revoke"&&req.method==="POST"){
-        if(req.headers.origin!==extensionOrigin)fail(403,"Unregistered extension origin.");
+        if(req.headers.origin!==extensionOrigin&&req.headers.origin!==pulsedeckOrigin)fail(403,"Unregistered application origin.");
         return respond(await revokeCompanionToken(pool,req.headers.authorization));
       }
       const serviceQuery = new URLSearchParams(req.url?.split("?")[1]);
