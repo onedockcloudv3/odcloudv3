@@ -83,43 +83,70 @@ body{margin:0;background:var(--z-bg,#f4f8fd);color:var(--z-text,var(--st-ink));f
 .student-promo-rule strong{color:#123d6b}
 @media(max-width:800px){.student-pricing-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.student-pricing-grid{grid-template-columns:1fr}}
+
+.student-hero-mockup{display:block;min-height:0;padding:clamp(24px,4vw,48px);border:1px solid #a9d0f4;border-radius:24px;background-image:linear-gradient(90deg,#f5fafffa 0%,#f5faffef 43%,#f5faff9c 59%,#f5faff08 82%),var(--student-hero-image);background-size:cover;background-position:center 43%;box-shadow:0 18px 48px #123c6b18}
+.student-hero-copy{max-width:760px;position:relative;z-index:2}
+.student-hero-mockup .student-kicker{background:#fff}
+.student-hero-mockup h1{max-width:720px;margin:13px 0 0;font-size:clamp(2.8rem,6vw,5rem);line-height:.98;color:#082b70;letter-spacing:-.065em}
+.student-hero-mockup h1 span{display:block;color:#0874e5}
+.student-hero-mockup h2{margin:12px 0 0;color:#082b70;font-size:clamp(1.05rem,2.2vw,1.65rem);line-height:1.2;letter-spacing:-.025em}
+.student-motto{margin:10px 0 16px;color:#124b9a;font-weight:800;font-size:clamp(15px,2vw,21px)}
+.student-motto i{color:#0874e5;font-style:normal;padding:0 5px}
+.student-free-callout{display:flex;align-items:center;gap:16px;max-width:660px;padding:12px 22px;border:4px solid #ffd21a;border-radius:22px;background:linear-gradient(110deg,#0875e8,#0647b5);color:white;box-shadow:0 8px 22px #0647b533}
+.student-gift{font-size:clamp(34px,4vw,54px);line-height:1}
+.student-free-callout strong{display:block;font-size:clamp(1.5rem,3.6vw,2.65rem);line-height:1.05;letter-spacing:-.04em}
+.student-free-callout em{color:#ffdc28;font-style:normal}
+.student-free-callout span:last-child{display:block;font-weight:750;font-size:clamp(13px,1.5vw,18px)}
+.student-hero-prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;max-width:760px;margin-top:12px;overflow:hidden;border:4px solid #ffd21a;border-radius:20px;background:#fff;box-shadow:0 8px 22px #0647b533}
+.student-hero-prices-title{grid-column:1/-1;padding:7px 12px;text-align:center;background:linear-gradient(90deg,#0875e8,#0647b5);color:white;font-size:clamp(15px,2vw,21px);font-weight:850}
+.student-hero-price{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:9px 5px 8px;text-align:center;color:#092c70}
+.student-hero-price+.student-hero-price{border-left:2px solid #1789ef}
+.student-hero-price strong{font-size:clamp(12px,1.45vw,17px)}
+.student-hero-price b{white-space:nowrap;color:#0965d5;font-size:clamp(1.6rem,3vw,2.5rem);line-height:1.1;letter-spacing:-.04em}
+.student-hero-price small{font-size:.42em;letter-spacing:0;color:#092c70}
+.student-hero-price>span{padding:2px 13px;border-radius:999px;background:#ffd21a;color:#092c70;font-size:12px;font-weight:850}
+.student-hero-mockup .student-actions{margin-top:14px}
+.student-feature-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:18px}
+.student-feature-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:112px;padding:12px 8px;border:1px solid #d2e5f8;border-radius:17px;background:linear-gradient(145deg,#fff,#eaf5ff);box-shadow:0 7px 18px #173d6410;text-align:center;color:#092c70;font-weight:800;line-height:1.15}
+.student-feature-tile span{font-size:clamp(25px,3vw,38px);line-height:1;color:#0872df}
+.student-feature-tile:nth-child(2) span{color:#e65c25}
+.student-education-line{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:18px;padding:20px;border-radius:18px;background:linear-gradient(110deg,#062b80,#075bc8,#078de8);color:#fff;text-align:center;font-size:clamp(1.15rem,3vw,2rem);font-weight:850;letter-spacing:-.03em}
+@media(max-width:850px){.student-hero-mockup{background-position:60% center}.student-hero-copy{max-width:680px}.student-feature-strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.student-hero-mockup{padding:19px 15px;background-image:linear-gradient(90deg,#f5fafffa 0%,#f5faffee 100%),var(--student-hero-image);background-position:63% center}.student-hero-mockup h1{font-size:clamp(2.55rem,12vw,3.8rem)}.student-free-callout{padding:10px 13px;gap:10px;border-width:3px}.student-hero-prices{border-width:3px}.student-hero-price{padding:8px 2px}.student-hero-price strong{font-size:11px}.student-hero-price b{font-size:clamp(1.3rem,7vw,1.8rem)}.student-hero-price>span{padding:2px 7px;font-size:10px}.student-feature-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.student-feature-tile{min-height:95px}.student-education-line{gap:9px;padding:16px 10px}}
 @media(prefers-reduced-motion:no-preference){.student-card{transition:transform .18s ease,box-shadow .18s ease}.student-card:hover{transform:translateY(-3px);box-shadow:0 14px 28px #173d6418}}
 </style>
 </head>
 <body>
 <!-- zunko-navigation -->
 <main class="student-page">
-<section class="student-hero" aria-labelledby="student-title">
-<div>
+<section class="student-hero student-hero-mockup" aria-labelledby="student-title">
+<div class="student-hero-copy">
 <span class="student-kicker">✦ OneDock Student Hub</span>
-<h1 id="student-title">Make more room for <span>student life.</span></h1>
-<p>Your study space, files, projects and media — together in OneDock. Explore student-focused discounts and promotions designed to help you do more for less.</p>
-<div class="student-actions"><a class="student-btn" href="/account?mode=register">Create your free account <span aria-hidden="true">→</span></a><a class="student-btn secondary" href="#student-offers">Explore student offers</a></div>
+<h1 id="student-title">OneDock <span>Student Hub</span></h1>
+<h2>Student Discounts &amp; Exclusive Promos</h2>
+<p class="student-motto">Learn <i>•</i> Store <i>•</i> Create <i>•</i> Achieve</p>
+<div class="student-free-callout"><span class="student-gift" aria-hidden="true">♙</span><div><strong>Get <em>20 GB</em> Free</strong><span>Plus Student Membership Offers!</span></div></div>
+<div class="student-hero-prices" aria-label="Student storage monthly prices">
+<div class="student-hero-prices-title">Student Storage Deals</div>
+<div class="student-hero-price"><strong>500 GB Student</strong><b>$3.99<small>/month</small></b><span>Save 20%</span></div>
+<div class="student-hero-price"><strong>1 TB Student</strong><b>$7.99<small>/month</small></b><span>Save 20%</span></div>
+<div class="student-hero-price"><strong>2 TB Student</strong><b>$12.99<small>/month</small></b><span>Save 13%</span></div>
 </div>
+<div class="student-actions"><a class="student-btn" href="/account?mode=register">Create your free account →</a><a class="student-btn secondary" href="/contact?subject=Student%20discount">Ask about student offers</a></div>
+</div>
+</section>
 
-</section>
-<section class="student-section" id="student-offers" aria-labelledby="offers-title">
-<header class="student-heading"><p class="student-eyebrow">Exclusive student pricing</p><h2 id="offers-title">More storage. Less student spend.</h2><p>Student monthly rates for larger OneDock plans. Prices below are in USD.</p></header>
-<div class="student-pricing-grid">
-<article class="student-price-card"><span class="student-pill">Student plan</span><h3>500 GB</h3><p class="student-price"><strong>$3.99</strong><span>/ month</span></p><p class="student-was">Standard $4.99 / month</p><p>Room for coursework, projects, photos and everyday files.</p><a class="student-price-link" href="/contact?subject=Student%20discount">Request student access →</a></article>
-<article class="student-price-card popular"><span class="student-pill">Most popular</span><h3>1 TB</h3><p class="student-price"><strong>$7.99</strong><span>/ month</span></p><p class="student-was">Standard $9.99 / month</p><p>Extra space for larger projects, media libraries and backups.</p><a class="student-price-link" href="/contact?subject=Student%20discount">Request student access →</a></article>
-<article class="student-price-card"><span class="student-pill">Student plan</span><h3>2 TB</h3><p class="student-price"><strong>$12.99</strong><span>/ month</span></p><p class="student-was">Standard $14.99 / month</p><p>More room for demanding study, creative work and personal storage.</p><a class="student-price-link" href="/contact?subject=Student%20discount">Request student access →</a></article>
-</div>
-<div class="student-promo-rule"><strong>One offer per subscription.</strong> Student pricing replaces other introductory promotions and cannot be combined with them. For example, the 500 GB student rate is $3.99/month and does not stack with the separate $3 first-month 500 GB promotion. Choose the offer that suits you; both cannot be applied to the same subscription.</div>
-<p class="student-note">Student pricing is reserved for eligible students and requires eligibility confirmation. The rates shown are proposed student subscription prices; access and checkout pricing must be enabled for verified student accounts before purchase.</p>
-</section>
 <section class="student-section" aria-labelledby="tools-title">
 <header class="student-heading"><p class="student-eyebrow">Your digital study kit</p><h2 id="tools-title">Everything for campus and beyond.</h2><p>OneDock brings useful tools into one connected workspace.</p></header>
-<div class="student-benefits">
-<div class="student-benefit"><strong>☁ Cloud storage</strong><span>Keep assignments and resources in one place.</span></div>
-<div class="student-benefit"><strong>▤ Office tools</strong><span>Work with documents, spreadsheets and PDFs.</span></div>
-<div class="student-benefit"><strong>⇄ Backup &amp; sync</strong><span>Help keep important work backed up.</span></div>
-<div class="student-benefit"><strong>⬡ Vault</strong><span>Protect sensitive personal documents.</span></div>
-<div class="student-benefit"><strong>♫ Media</strong><span>Keep your personal media organised.</span></div>
-<div class="student-benefit"><strong>▦ Organizer</strong><span>Bring notes, tasks and plans together.</span></div>
-<div class="student-benefit"><strong>↗ File transfer</strong><span>Share larger files with convenient links.</span></div>
-<div class="student-benefit"><strong>✦ More tools</strong><span>Explore more features as your needs grow.</span></div>
+<div class="student-feature-strip">
+<div class="student-feature-tile"><span aria-hidden="true">☁</span>Cloud<br>Storage</div>
+<div class="student-feature-tile"><span aria-hidden="true">▣</span>Office<br>Online</div>
+<div class="student-feature-tile"><span aria-hidden="true">♢</span>Backup &amp;<br>Vault</div>
+<div class="student-feature-tile"><span aria-hidden="true">▶</span>Media<br>Player</div>
+<div class="student-feature-tile"><span aria-hidden="true">▦</span>Organizer</div>
+<div class="student-feature-tile"><span aria-hidden="true">％</span>Special<br>Student Deals</div>
 </div>
+<div class="student-education-line"><span aria-hidden="true">🎓</span>Your Education. Our Support.</div>
 </section>
 <section class="student-section" aria-labelledby="how-title">
 <header class="student-heading"><p class="student-eyebrow">Getting started</p><h2 id="how-title">Your student offer journey.</h2></header>
