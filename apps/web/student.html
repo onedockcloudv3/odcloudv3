@@ -66,6 +66,78 @@ body{margin:0;background:var(--z-bg,#f4f8fd);color:var(--z-text,var(--st-ink));f
 @media(max-width:800px){.student-hero{grid-template-columns:1fr}.student-hero-photo{position:relative;grid-column:1;width:100%;height:230px;object-position:68% center;mask-image:linear-gradient(180deg,transparent 0%,#000 22%);-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 22%)}.student-hero-copy{grid-row:1}}
 .student-hero-mockup h1{font-size:clamp(2.55rem,12vw,3.8rem)}.student-free-callout{padding:10px 13px;gap:10px;border-width:3px}.student-hero-prices{border-width:3px}.student-hero-price{padding:8px 2px}.student-hero-price strong{font-size:11px}.student-hero-price b{font-size:clamp(1.3rem,7vw,1.8rem)}.student-hero-price>span{padding:2px 7px;font-size:10px}.student-feature-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.student-feature-tile{min-height:95px}.student-education-line{gap:9px;padding:16px 10px}}
 @media(prefers-reduced-motion:no-preference){.student-card{transition:transform .18s ease,box-shadow .18s ease}.student-card:hover{transform:translateY(-3px);box-shadow:0 14px 28px #173d6418}}
+
+/* Student Hub approved-mockup hero: high-contrast copy and visible campus photo. */
+.student-hero.student-hero-mockup{
+  grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);
+  align-items:stretch;
+  gap:0;
+  min-height:590px;
+  padding:34px;
+  border:0;
+  border-radius:24px;
+  background:linear-gradient(135deg,#f7fbff 0%,#e4f3ff 48%,#cce8ff 100%);
+  box-shadow:0 18px 48px rgba(10,48,100,.16);
+}
+.student-hero.student-hero-mockup:after{display:none}
+.student-hero-copy{grid-column:1;grid-row:1;z-index:2;max-width:none;padding:12px 22px 12px 10px}
+.student-hero-mockup .student-kicker{background:#fff;color:#124b91;border-color:#a9cbed}
+.student-hero-mockup h1{max-width:720px;margin:16px 0 8px;color:#092d70;font-size:clamp(2.7rem,5.1vw,4.6rem);line-height:.98;letter-spacing:-.055em;text-shadow:none}
+.student-hero-mockup h1 span{display:block;color:#0876df}
+.student-hero-mockup h2{margin:10px 0 4px;color:#092d70;font-size:clamp(1.1rem,2vw,1.55rem);font-weight:850;line-height:1.2}
+.student-hero-mockup .student-motto{margin:0;color:#0759b8;font-size:clamp(15px,1.7vw,20px);font-weight:800}
+.student-motto i{padding:0 5px;color:#0b8ce5;font-style:normal}
+.student-free-callout{display:flex;align-items:center;gap:16px;margin-top:20px;padding:13px 18px;border:3px solid #ffd326;border-radius:20px;background:linear-gradient(110deg,#0754c5,#087be8);color:#fff;box-shadow:0 8px 18px rgba(0,58,145,.22)}
+.student-gift{flex:none;font-size:42px;line-height:1}
+.student-free-callout strong{display:block;color:#fff;font-size:clamp(1.45rem,2.8vw,2.25rem);font-weight:900;line-height:1.05}
+.student-free-callout strong em{color:#ffdf24;font-style:normal}
+.student-free-callout div>span{display:block;margin-top:3px;color:#fff;font-size:14px;font-weight:750}
+.student-hero-prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;margin-top:13px;overflow:hidden;border:3px solid #ffd32b;border-radius:19px;background:#fff;box-shadow:0 8px 20px rgba(10,55,115,.12)}
+.student-hero-prices-title{grid-column:1/-1;padding:5px 10px;background:linear-gradient(90deg,#0753bf,#0879e4);color:#fff;text-align:center;font-size:17px;font-weight:900;line-height:1.3}
+.student-hero-price{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:10px 5px 9px;color:#082d70;text-align:center}
+.student-hero-price+.student-hero-price{border-left:2px solid #29a0ed}
+.student-hero-price strong{color:#092d70;font-size:clamp(10px,1.05vw,14px);font-weight:850;white-space:nowrap}
+.student-hero-price b{color:#075bd0;font-size:clamp(1.3rem,2.6vw,2.1rem);font-weight:950;line-height:1;white-space:nowrap}
+.student-hero-price small{margin-left:3px;color:#092d70;font-size:11px;font-weight:750}
+.student-hero-price>span{padding:3px 10px;border-radius:999px;background:#ffdb25;color:#092d70;font-size:11px;font-weight:900}
+.student-hero-photo{position:relative;z-index:1;grid-column:2;grid-row:1;width:100%;height:100%;min-height:520px;object-fit:cover;object-position:69% center;border-radius:18px;mask-image:none;-webkit-mask-image:none;box-shadow:0 12px 28px rgba(9,43,93,.18)}
+.student-actions{gap:9px;margin-top:15px}
+.student-actions .student-btn{min-height:42px;padding:0 13px;font-size:13px}
+.student-feature-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:22px}
+.student-feature-tile{display:flex;min-width:0;min-height:128px;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 7px;border:1px solid #d2e5f7;border-radius:18px;background:linear-gradient(150deg,#fff,#eaf5ff);color:#082d70;text-align:center;font-size:15px;font-weight:850;line-height:1.15;box-shadow:0 8px 20px rgba(9,53,105,.10)}
+.student-feature-tile span{color:#0874df;font-size:38px;line-height:1}
+.student-education-line{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:15px;padding:19px 14px;border-radius:18px;background:linear-gradient(110deg,#073b9b,#0757c9 65%,#087fe5);color:#fff;text-align:center;font-size:clamp(1.35rem,3vw,2.25rem);font-weight:900;line-height:1.15;box-shadow:0 12px 28px rgba(8,57,143,.2)}
+.student-education-line span{font-size:1.35em}
+@media(max-width:900px){
+ .student-hero.student-hero-mockup{grid-template-columns:1fr;min-height:0;padding:24px}
+ .student-hero-copy{grid-column:1;grid-row:1;padding:8px 4px 18px}
+ .student-hero-photo{grid-column:1;grid-row:2;width:100%;height:360px;min-height:0;object-position:68% 38%}
+ .student-feature-strip{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .student-hero-price strong{font-size:12px}
+}
+@media(max-width:560px){
+ .student-hero.student-hero-mockup{padding:17px;border-radius:18px}
+ .student-hero-copy{padding:4px 0 15px}
+ .student-hero-mockup h1{font-size:clamp(2.45rem,12vw,3.4rem)}
+ .student-free-callout{gap:10px;padding:11px 12px}
+ .student-gift{font-size:34px}
+ .student-free-callout strong{font-size:1.55rem}
+ .student-free-callout div>span{font-size:12px}
+ .student-hero-prices-title{font-size:14px}
+ .student-hero-price{padding:9px 2px}
+ .student-hero-price strong{font-size:10px}
+ .student-hero-price b{font-size:clamp(1.1rem,6vw,1.5rem)}
+ .student-hero-price small{font-size:9px}
+ .student-hero-price>span{padding:3px 6px;font-size:9px}
+ .student-actions{flex-direction:column}
+ .student-actions .student-btn{width:100%}
+ .student-hero-photo{height:260px;object-position:68% 35%}
+ .student-feature-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .student-feature-tile{min-height:105px;font-size:14px}
+ .student-feature-tile span{font-size:32px}
+ .student-education-line{gap:9px;padding:16px 10px;font-size:1.35rem}
+}
+
 </style>
 </head>
 <body>
