@@ -20,4 +20,3 @@ CREATE INDEX IF NOT EXISTS student_verifications_status_submitted_idx
   ON student_verifications(status, submitted_at DESC);
 CREATE INDEX IF NOT EXISTS student_verifications_owner_idx
   ON student_verifications(owner_id, submitted_at DESC);
-INSERT INTO schema_migrations(version) VALUES ('2012') ON CONFLICT (version) DO NOTHING;
