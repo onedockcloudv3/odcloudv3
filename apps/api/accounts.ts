@@ -539,6 +539,37 @@ export function createAccounts({pool, origin, key, sendLink, storage, sendWelcom
         }
         return respond(result.result);
       }
+      if(action==="student-planner"&&(req.method==="GET"||req.method==="PUT")){
+        const user=await sessionUser(pool,sessionHash);
+        res.setHeader("Cache-Control","private, no-store");
+        if(req.method==="GET"){
+          const {rows:[record]}=await pool.query("SELECT items,updated_at FROM student_planner_data WHERE owner_id=$1",[user.id]);
+          return respond({items:record?.items??[],updatedAt:record?.updated_at??null});
+        }
+        if(req.headers.origin!==origin)fail(403,"Same-origin request required.");
+        await rateLimit("student-planner-write",user.id,120,60);
+        const body=await readBody(req,300000);
+        if(!Array.isArray(body.items)||body.items.length>500)fail(400,"Planner data must contain no more than 500 items.");
+        const serialized=JSON.stringify(body.items);
+        if(Buffer.byteLength(serialized,"utf8")>262144)fail(413,"Planner data is too large.");
+        const allowedKinds=new Set(["task","exam","session","goal"]);
+        for(const item of body.items){
+          if(!item||typeof item!=="object"||Array.isArray(item)||typeof item.id!=="string"||item.id.length>100||
+             !allowedKinds.has(item.kind)||typeof item.title!=="string"||!item.title.trim()||item.title.length>120||
+             (item.subject!==undefined&&(typeof item.subject!=="string"||item.subject.length>80))||
+             (item.date!==undefined&&(typeof item.date!=="string"||item.date.length>10))||
+             (item.notes!==undefined&&(typeof item.notes!=="string"||item.notes.length>1000))||
+             (item.done!==undefined&&typeof item.done!=="boolean")||
+             (item.target!==undefined&&(!Number.isInteger(item.target)||item.target<1||item.target>80))||
+             (item.doneCount!==undefined&&(!Number.isInteger(item.doneCount)||item.doneCount<0||item.doneCount>80))||
+             (item.duration!==undefined&&(!Number.isInteger(item.duration)||item.duration<15||item.duration>600)))
+            fail(400,"One or more planner items are invalid.");
+        }
+        const {rows:[record]}=await pool.query(`INSERT INTO student_planner_data(owner_id,items,updated_at)
+          VALUES($1,$2::jsonb,now()) ON CONFLICT(owner_id) DO UPDATE SET items=EXCLUDED.items,updated_at=now()
+          RETURNING updated_at`,[user.id,serialized]);
+        return respond({saved:true,updatedAt:record.updated_at});
+      }
       if(action==="student-verification-status"&&req.method==="GET"){
         const user=await sessionUser(pool,sessionHash);
         res.setHeader("Cache-Control","private, no-store");
