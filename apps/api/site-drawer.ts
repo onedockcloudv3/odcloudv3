@@ -58,11 +58,11 @@ export function renderDrawer(options: DrawerOptions) {
   const isCurrent = (href: string) => href === current;
 
   const link = (href: string, label: string, icon = "", extra = "") =>
-    \`<a class="od-link" href="\${escapeHtml(href)}" target="_self"\${icon ? \` data-nav-icon="\${escapeHtml(icon)}"\` : ""}\${isCurrent(href) ? ' aria-current="page"' : ""}\${extra}>\${escapeHtml(label)}</a>\`;
+    `<a class="od-link" href="${escapeHtml(href)}" target="_self"${icon ? ` data-nav-icon="${escapeHtml(icon)}"` : ""}${isCurrent(href) ? ' aria-current="page"' : ""}${extra}>${escapeHtml(label)}</a>`;
 
   function row(href: string, label: string, icon = "", badge = "") {
-    const badgeMarkup = badge ? \`<span class="od-nav-badge" aria-label="\${escapeHtml(badge)}">\${escapeHtml(badge)}</span>\` : "";
-    return \`<div class="od-item" data-od-app="\${escapeHtml(href)}"><div class="od-row">\${link(href, label, icon)}\${badgeMarkup}</div></div>\`;
+    const badgeMarkup = badge ? `<span class="od-nav-badge" aria-label="${escapeHtml(badge)}">${escapeHtml(badge)}</span>` : "";
+    return `<div class="od-item" data-od-app="${escapeHtml(href)}"><div class="od-row">${link(href, label, icon)}${badgeMarkup}</div></div>`;
   }
 
   const byHref = new Map(items.map(item => [appRoute(item.href), item]));
@@ -72,7 +72,7 @@ export function renderDrawer(options: DrawerOptions) {
     return row(href, label, item.icon || icon, item.badge || "");
   };
   const sectionTitle = (label: string) =>
-    \`<summary class="od-section-title"><span>\${escapeHtml(label)}</span><span class="od-section-chevron" aria-hidden="true">\${chevron}</span></summary>\`;
+    `<summary class="od-section-title"><span>${escapeHtml(label)}</span><span class="od-section-chevron" aria-hidden="true">${chevron}</span></summary>`;
 
   let body = "";
   if (workspace) {
@@ -91,13 +91,13 @@ export function renderDrawer(options: DrawerOptions) {
       app("/photos", "Photos"), app("/music", "Music"), app("/videos", "Videos"),
       app("/dj", "DJ Studio"), app("/radio", "Radio")
     ].join("");
-    if (media) body += \`<details class="od-section od-collapsible" data-nav-group="Media & Studio">\${sectionTitle("Media & Studio")}\${media}</details>\`;
+    if (media) body += `<details class="od-section od-collapsible" data-nav-group="Media & Studio">${sectionTitle("Media & Studio")}${media}</details>`;
 
     const utilities = [
       app("/tools", "Tools"), app("/convert", "Convert"), app("/transfer", "Transfer"),
       app("/booking", "Booking"), app("/life", "Life")
     ].join("");
-    if (utilities) body += \`<details class="od-section od-collapsible" data-nav-group="Utilities & Tools">\${sectionTitle("Utilities & Tools")}\${utilities}</details>\`;
+    if (utilities) body += `<details class="od-section od-collapsible" data-nav-group="Utilities & Tools">${sectionTitle("Utilities & Tools")}${utilities}</details>`;
 
     // Plans and perks are always visible; Students is a permanent discovery link.
     body += '<section class="od-section od-plans" aria-label="Plans and perks">' +
@@ -141,8 +141,8 @@ export function renderDrawer(options: DrawerOptions) {
     ? '<div class="od-drawer-foot zunko-rail-storage"><strong>Storage</strong><progress max="100" value="0" hidden></progress><small>Loading…</small></div>'
     : "";
 
-  return \`<div class="od-scrim" data-od-scrim hidden></div>\` +
-    \`<aside class="od-drawer" id="od-drawer" aria-label="Main menu" data-workspace="\${workspace}" aria-hidden="true" inert>\` +
-    \`<div class="od-drawer-head"><a class="od-drawer-home" href="\${escapeHtml(homeHref)}" target="_self" aria-label="Go Home" title="Go Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></a><a class="od-drawer-brand" href="/" target="_self">OneDock</a><button type="button" class="od-drawer-close" aria-label="Close menu">\${closeIcon}</button></div>\` +
-    \`<nav class="od-drawer-nav" aria-label="Main menu">\${body}<div class="od-section od-page-section" data-od-page-section hidden></div></nav>\${storage}</aside>\`;
+  return `<div class="od-scrim" data-od-scrim hidden></div>` +
+    `<aside class="od-drawer" id="od-drawer" aria-label="Main menu" data-workspace="${workspace}" aria-hidden="true" inert>` +
+    `<div class="od-drawer-head"><a class="od-drawer-home" href="${escapeHtml(homeHref)}" target="_self" aria-label="Go Home" title="Go Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></a><a class="od-drawer-brand" href="/" target="_self">OneDock</a><button type="button" class="od-drawer-close" aria-label="Close menu">${closeIcon}</button></div>` +
+    `<nav class="od-drawer-nav" aria-label="Main menu">${body}<div class="od-section od-page-section" data-od-page-section hidden></div></nav>${storage}</aside>`;
 }
