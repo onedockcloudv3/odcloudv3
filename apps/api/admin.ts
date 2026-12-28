@@ -139,17 +139,18 @@ async function accountAccess(pool:Pool,id:string) {
 
 export async function adminRead(pool: Pool, view: string, query: URLSearchParams, storage?:FileStorage) {
  if(view==="student-verifications"){
+  await pool.query("ALTER TABLE student_verifications ADD COLUMN IF NOT EXISTS application_details jsonb NOT NULL DEFAULT '{}'::jsonb");
   const status=query.get("status")||"pending";
   if(!["pending","approved","rejected","all"].includes(status))throw new DriveError(400,"Invalid verification status.");
   const {rows}=await pool.query(`SELECT v.id,v.owner_id,u.email,v.institution_email,v.email_verified_at,
-    v.status,v.submitted_at,v.reviewed_at,v.rejection_reason,
+    v.application_details,v.status,v.submitted_at,v.reviewed_at,v.rejection_reason,
     v.student_id_object_key,v.selfie_object_key
     FROM student_verifications v JOIN users u ON u.id=v.owner_id
     WHERE ($1='all' OR v.status=$1) ORDER BY
       CASE WHEN v.status='pending' THEN 0 ELSE 1 END,v.submitted_at DESC LIMIT 100`,[status]);
   const submissions=await Promise.all(rows.map(async row=>({
     id:row.id,ownerId:row.owner_id,email:row.email,institutionEmail:row.institution_email,
-    emailVerifiedAt:row.email_verified_at,status:row.status,submittedAt:row.submitted_at,
+    emailVerifiedAt:row.email_verified_at,details:row.application_details??{},status:row.status,submittedAt:row.submitted_at,
     reviewedAt:row.reviewed_at,rejectionReason:row.rejection_reason,
     studentIdUrl:storage?await storage.downloadUrl(row.student_id_object_key,undefined,300):null,
     selfieUrl:storage?await storage.downloadUrl(row.selfie_object_key,undefined,300):null
