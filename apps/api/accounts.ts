@@ -541,10 +541,11 @@ export function createAccounts({pool, origin, key, sendLink, storage, sendWelcom
       }
       if(action==="student-verification-status"&&req.method==="GET"){
         const user=await sessionUser(pool,sessionHash);
+        await pool.query("ALTER TABLE student_verifications ADD COLUMN IF NOT EXISTS application_details jsonb NOT NULL DEFAULT '{}'::jsonb");
         res.setHeader("Cache-Control","private, no-store");
-        const {rows:[record]}=await pool.query(`SELECT id,institution_email,email_verified_at,status,submitted_at,reviewed_at,rejection_reason
+        const {rows:[record]}=await pool.query(`SELECT id,institution_email,email_verified_at,application_details,status,submitted_at,reviewed_at,rejection_reason
           FROM student_verifications WHERE owner_id=$1 ORDER BY submitted_at DESC LIMIT 1`,[user.id]);
-        return respond({verification:record?{status:record.status,institutionEmail:record.institution_email,emailVerifiedAt:record.email_verified_at,submittedAt:record.submitted_at,reviewedAt:record.reviewed_at,rejectionReason:record.rejection_reason}:null});
+        return respond({verification:record?{status:record.status,institutionEmail:record.institution_email,emailVerifiedAt:record.email_verified_at,details:record.application_details??{},submittedAt:record.submitted_at,reviewedAt:record.reviewed_at,rejectionReason:record.rejection_reason}:null});
       }
       if(action==="student-verification-submit"&&req.method==="POST"){
         if(req.headers.origin!==origin)fail(403,"Same-origin request required.");
@@ -552,8 +553,17 @@ export function createAccounts({pool, origin, key, sendLink, storage, sendWelcom
         if(!storage)fail(503,"Secure document storage is unavailable.");
         await rateLimit("student-verification-submit",user.id,3,86400);
         const body=await readBody(req,9*1024*1024);
+        await pool.query("ALTER TABLE student_verifications ADD COLUMN IF NOT EXISTS application_details jsonb NOT NULL DEFAULT '{}'::jsonb");
         const institutionEmail=field(body,"institutionEmail").trim().toLowerCase();
+        const institutionName=field(body,"institutionName").trim().slice(0,160);
+        const course=field(body,"course").trim().slice(0,160);
+        const graduationYear=Number(body.graduationYear);
         if(!validEmail(institutionEmail))fail(400,"Enter a valid college or university email address.");
+        if(institutionName.length<2)fail(400,"Enter your college or university name.");
+        if(course.length<2)fail(400,"Enter your course or programme.");
+        if(!Number.isInteger(graduationYear)||graduationYear<2026||graduationYear>2045)fail(400,"Enter a valid expected graduation year.");
+        if(body.consent!==true)fail(400,"Please confirm the student application declaration.");
+        const applicationDetails={institutionName,course,graduationYear};
         const decode=(value:unknown,label:string,allowed:string[])=>{
           if(typeof value!=="string"||value.length>4*1024*1024*1.4)fail(400,label+" file is too large or invalid.");
           const match=/^data:(application\/pdf|image\/jpeg|image\/png);base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
@@ -580,8 +590,8 @@ export function createAccounts({pool, origin, key, sendLink, storage, sendWelcom
             const {rows:[latest]}=await db.query("SELECT status,student_id_object_key,selfie_object_key FROM student_verifications WHERE owner_id=$1 ORDER BY submitted_at DESC LIMIT 1 FOR UPDATE",[user.id]);
             if(latest?.status==="approved")fail(409,"Your student status is already approved.");
             if(latest?.status==="pending")fail(409,"Your student verification is already awaiting review.");
-            const {rows:[created]}=await db.query(`INSERT INTO student_verifications(owner_id,institution_email,student_id_object_key,selfie_object_key,status)
-              VALUES($1,$2,$3,$4,'pending') RETURNING id,status,submitted_at`,[user.id,institutionEmail,idKey,selfieKey]);
+            const {rows:[created]}=await db.query(`INSERT INTO student_verifications(owner_id,institution_email,student_id_object_key,selfie_object_key,status,application_details)
+              VALUES($1,$2,$3,$4,'pending',$5::jsonb) RETURNING id,status,submitted_at`,[user.id,institutionEmail,idKey,selfieKey,JSON.stringify(applicationDetails)]);
             return {created,previous:latest?{id:latest.student_id_object_key,selfie:latest.selfie_object_key}:null};
           });
           if(result.previous){await storage.remove(result.previous.id).catch(()=>{});await storage.remove(result.previous.selfie).catch(()=>{});}

@@ -1112,8 +1112,12 @@ async function renderStudentVerifications(sequence){
   if(!data.submissions.length){list.append(node("p","No submissions in this queue."));return;}
   for(const item of data.submissions){
    const card=node("article");card.className="admin-card";
-   card.append(node("h3",item.email),node("p","Institution email: "+item.institutionEmail),
-    node("p","Email verified: "+(item.emailVerifiedAt?date(item.emailVerifiedAt):"Not verified")),
+   const details=item.details||{};
+   card.append(node("h3",item.email),node("p","Institution: "+(details.institutionName||"Not supplied")),
+    node("p","Institution email: "+item.institutionEmail),
+    node("p","Course: "+(details.course||"Not supplied")),
+    node("p","Expected graduation: "+(details.graduationYear||"Not supplied")),
+    node("p","Institution email verified: "+(item.emailVerifiedAt?date(item.emailVerifiedAt):"Not independently verified")),
     node("p","Submitted: "+date(item.submittedAt)),node("p","Status: "+item.status));
    const docs=node("div");docs.className="controls";
    for(const [label,url] of [["Student ID",item.studentIdUrl],["Selfie",item.selfieUrl]]){
@@ -1145,8 +1149,12 @@ async function renderStudentVerifications(sequence){
   if(!data.submissions.length){list.append(node("p","No submissions in this queue."));return;}
   for(const item of data.submissions){
    const card=node("article");card.className="admin-card";
-   card.append(node("h3",item.email),node("p","Institution email: "+item.institutionEmail),
-    node("p","Email verified: "+(item.emailVerifiedAt?date(item.emailVerifiedAt):"Not verified")),
+   const details=item.details||{};
+   card.append(node("h3",item.email),node("p","Institution: "+(details.institutionName||"Not supplied")),
+    node("p","Institution email: "+item.institutionEmail),
+    node("p","Course: "+(details.course||"Not supplied")),
+    node("p","Expected graduation: "+(details.graduationYear||"Not supplied")),
+    node("p","Institution email verified: "+(item.emailVerifiedAt?date(item.emailVerifiedAt):"Not independently verified")),
     node("p","Submitted: "+date(item.submittedAt)),node("p","Status: "+item.status));
    const docs=node("div");docs.className="controls";
    for(const [label,url] of [["Student ID",item.studentIdUrl],["Selfie",item.selfieUrl]]){
