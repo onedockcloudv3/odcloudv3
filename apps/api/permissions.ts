@@ -9,7 +9,6 @@ export const scopes={
   reports:{label:"Analyst",views:["analytics","registrations","subscription-revenue"],actions:[]},
   operations:{label:"Application operator",views:["overview","services"],actions:["service"]},
   audit:{label:"Audit viewer",views:["audit"],actions:[]},
-  student_verification:{label:"Student verification reviewer",views:["student-verifications"],actions:["student-verification-review"]},
   student_verification:{label:"Student verification reviewer",views:["student-verifications"],actions:["student-verification-review"]}
 };
 type Scope=keyof typeof scopes;
