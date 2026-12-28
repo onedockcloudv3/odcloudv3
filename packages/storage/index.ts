@@ -32,7 +32,7 @@ export class S3Storage implements Storage {
    Bucket: this.config.bucket,
    Key: key,
    ResponseContentType: filename ? "application/octet-stream" : undefined,
-   ResponseContentDisposition: encoded ? `attachment; filename*=UTF-8''${encoded}` : undefined,
+   ResponseContentDisposition: encoded ? `attachment; filename=\"${encoded}\"; filename*=UTF-8''${encoded}` : undefined,
   }), {expiresIn: lifetime});
  }
  async mediaUrl(key: string, contentType: string) {
