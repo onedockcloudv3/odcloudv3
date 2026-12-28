@@ -399,9 +399,9 @@ async function startMixTransition(fromId,toId,duration,style,button){
  autoMixFadeTimer=setInterval(()=>{
   count++;const progress=Math.min(1,count/steps);
   updateAutoMixProgress(fromId,toId,0,true,transitionStarted);
-  const incoming=toId==="b"?progress:1-progress,outgoing=1-incoming;
+  const incoming=toId==="b"?mixProgress:1-mixProgress,outgoing=1-incoming;
   if(autoMixMode==="cut"){
-   if(progress>=.5)setMixCross(toId==="b"?1:0,style);
+   if(mixProgress>=.5)setMixCross(toId==="b"?1:0,style);
    else setMixCross(toId==="b"?0:1,style);
   }else setMixCross(incoming,style);
   if(autoMixMode==="bass-swap"){
@@ -416,7 +416,7 @@ async function startMixTransition(fromId,toId,duration,style,button){
    // Echo-style tonal exit: progressively thin and lower the outgoing track.
    from.high.gain.value=-2-10*progress;from.mid.gain.value=-3*progress;from.low.gain.value=-6*progress;
   }else if(autoMixMode==="cut"){
-   from.low.gain.value=progress<.5?0:-18;to.low.gain.value=progress<.5?-18:0;
+   from.low.gain.value=mixProgress<.5?0:-18;to.low.gain.value=mixProgress<.5?-18:0;
   }else{
    from.low.gain.value=0;to.low.gain.value=0;
   }
