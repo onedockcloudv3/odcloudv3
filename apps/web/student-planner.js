@@ -8,13 +8,13 @@
  const formTitle=document.getElementById("planner-form-title");
  const formError=document.getElementById("planner-form-error");
  const lists={task:document.getElementById("planner-task-list"),exam:document.getElementById("planner-exam-list"),session:document.getElementById("planner-session-list"),goal:document.getElementById("planner-goal-list")};
- let items=load();
+ let items=[];
  let editingId=null;
  const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
  const dateValue=d=>{const x=new Date(d+"T00:00:00");return Number.isNaN(x.getTime())?"":x.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})};
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(v)?v:[]}catch{return[]}}
- function save(){localStorage.setItem(KEY,JSON.stringify(items))}
+ function save(){localStorage.setItem(KEY,JSON.stringify(items));window.OneDockStudentStore?.save("planner",{items}).catch(()=>{})}
  function daysUntil(date){return Math.ceil((new Date(date+"T00:00:00")-today())/86400000)}
  function empty(label){return '<p class="planner-empty">'+label+"</p>"}
  function actionButtons(item){return '<div class="planner-item-actions"><button type="button" data-edit="'+item.id+'">Edit</button><button type="button" data-delete="'+item.id+'">Delete</button></div>'}
@@ -106,5 +106,5 @@
   });
  }
  notifyUpcoming();
- render();
+ window.OneDockStudentStore?.load("planner",{items:load()}).then(({data})=>{items=Array.isArray(data)?data:(Array.isArray(data?.items)?data.items:[]);render()}).catch(()=>{items=load();render()});
 })();
