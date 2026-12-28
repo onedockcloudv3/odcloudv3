@@ -7,7 +7,7 @@
 <link rel="icon" href="/onedock-icon.svg">
 <link rel="stylesheet" href="/brand.css">
 <link rel="stylesheet" href="/admin.css?v=ad-rail2">
-<script type="module" src="/admin.js?v=ad90"></script>
+<script type="module" src="/admin.js?v=ad91"></script>
 <script type="module" src="/news-admin.js?v=1"></script>
 </head>
 <body>
@@ -19,7 +19,7 @@
   <section id="admin-login" class="admin-login" aria-labelledby="admin-login-title">
     <h2 id="admin-login-title">Sign in to OneDock Admin</h2>
     <p>Use your OneDock account credentials. Administrator access is checked after sign-in.</p>
-    <form id="admin-login-form">
+    <form id="admin-login-form" method="post" action="/admin">
       <label for="admin-login-email">Email address</label>
       <input id="admin-login-email" name="identifier" type="email" autocomplete="username" required maxlength="254">
       <label for="admin-login-password">Password</label>
