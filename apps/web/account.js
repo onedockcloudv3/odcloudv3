@@ -737,6 +737,7 @@ function showAccountLink() {
   const action = ["verify", "reset", "change-email","cancel-deletion"].find(item => link.has(item));
   if (!action) return false;
   const cleanPath = action === "reset" && next === "/admin" ? "/account?next=%2Fadmin" :
+    action === "verify" && next === "/student/portal" ? "/account?next=%2Fstudent%2Fportal" :
     location.pathname === "/storage" ? "/storage" : "/account";
   history.replaceState(null, "", cleanPath);
   if(action==="cancel-deletion"){
