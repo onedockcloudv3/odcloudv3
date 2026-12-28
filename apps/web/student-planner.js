@@ -14,7 +14,29 @@
  const dateValue=d=>{const x=new Date(d+"T00:00:00");return Number.isNaN(x.getTime())?"":x.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})};
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(v)?v:[]}catch{return[]}}
- function save(){localStorage.setItem(KEY,JSON.stringify(items))}
+ let syncReady=false,syncTimer=null,syncBusy=false;
+ const syncNote=document.querySelector(".planner-storage-note");
+ function setSyncMessage(message,failed=false){if(syncNote){syncNote.textContent=message;syncNote.style.color=failed?"#922d25":"#526985"}}
+ async function syncToAccount(){
+  if(syncBusy)return;syncBusy=true;
+  try{
+   const response=await fetch("/api/account/student-planner",{method:"PUT",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({items})});
+   if(!response.ok)throw new Error("Planner sync failed ("+response.status+").");
+   setSyncMessage("Synced to your OneDock account. Your planner is available on your other signed-in devices.");
+  }catch(error){setSyncMessage("Saved on this device. Account sync will retry when your connection is available.",true)}
+  finally{syncBusy=false}
+ }
+ function save(){localStorage.setItem(KEY,JSON.stringify(items));if(syncReady){clearTimeout(syncTimer);syncTimer=setTimeout(syncToAccount,450)}}
+ async function syncFromAccount(){
+  try{
+   const response=await fetch("/api/account/student-planner",{credentials:"same-origin",cache:"no-store"});
+   if(!response.ok)throw new Error("Unable to load account planner.");
+   const data=await response.json();
+   if(Array.isArray(data.items)&&data.items.length){items=data.items;localStorage.setItem(KEY,JSON.stringify(items))}
+   else if(items.length){await syncToAccount()}
+   syncReady=true;setSyncMessage("Synced to your OneDock account. Your planner is available on your other signed-in devices.");render();
+  }catch(error){syncReady=true;setSyncMessage("Account sync is temporarily unavailable. Your changes are saved on this device and will retry.",true)}
+ }
  function daysUntil(date){return Math.ceil((new Date(date+"T00:00:00")-today())/86400000)}
  function empty(label){return '<p class="planner-empty">'+label+"</p>"}
  function actionButtons(item){return '<div class="planner-item-actions"><button type="button" data-edit="'+item.id+'">Edit</button><button type="button" data-delete="'+item.id+'">Delete</button></div>'}
@@ -107,4 +129,5 @@
  }
  notifyUpcoming();
  render();
+ void syncFromAccount();
 })();
