@@ -4,12 +4,12 @@ import {readFileSync} from "node:fs";
 import {renderDrawer, renderToggle} from "../apps/api/site-drawer.ts";
 import {createOneDockServer} from "../apps/api/server.ts";
 
-const items=[
+const items=([
   ["/drive","Drive"],["/office","Office Suite"],["/sign","Sign"],["/sync","Backup & Sync"],["/vault","Vault"],
   ["/photos","Photos"],["/drive?view=music","Music"],["/drive?view=videos","Videos"],["/dj","DJ Studio"],["/radio","Radio"],
   ["/tools","Tools"],["/convert","Convert"],["/transfer","Transfer"],["/booking","Booking"],["/life","Life"],
   ["/family","Family"],["/business","Business"],["/store","OneDock Store"]
-].map(([href,label])=>({href,label,group:"Applications",desktop:true,mobile:true,icon:label,badge:"",tier:"all"}));
+] as [string,string][]).map(([href,label])=>({href,label,group:"Applications",desktop:true,mobile:true,icon:label,badge:"",tier:"all"}));
 const base={homeHref:"/home",items,groups:[],accounts:true,appRoute:(h:string)=>h==="/drive?view=music"?"/music":h==="/drive?view=videos"?"/videos":h};
 
 test("workspace drawer renders the approved navigation order and always-visible groups",()=>{
