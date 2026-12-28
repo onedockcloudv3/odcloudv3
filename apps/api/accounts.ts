@@ -409,7 +409,7 @@ export function createAccounts({pool, origin, key, sendLink, storage, studentVer
         validateCompanionClient(clientId,redirectUri);
         if(q.get("code_challenge_method")!=="S256")fail(400,"Unsupported PKCE method.");
         if(!/^[A-Za-z0-9_-]{43}$/.test(challenge)||!/^[A-Za-z0-9_-]{16,128}$/.test(state))fail(400,"Invalid authorisation request.");
-        try{await sessionUser(pool,sessionHash);}catch(error){if(error instanceof AccountError&&error.status===401){const next=req.url??"/api/account/companion/authorize";res.writeHead(302,{Location:"/account?next="+encodeURIComponent(next),"Cache-Control":"no-store"}).end();return;}throw error;}
+        try{await sessionUser(pool,sessionHash);}catch(error){if(error instanceof AccountError&&error.status===401){const next=req.url??"/api/account/companion/authorize";res.writeHead(302,{Location:new URL("/account?next="+encodeURIComponent(next),origin).toString(),"Cache-Control":"no-store"}).end();return;}throw error;}
         res.writeHead(200,{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'"}).end(companionConsentPage(clientId,redirectUri,challenge,state));return;
       }
       if(action==="companion/approve"&&req.method==="POST"){
