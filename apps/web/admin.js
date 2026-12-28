@@ -1100,6 +1100,39 @@ function renderInfrastructure(data){
  $("infra-refresh").onclick=()=>load();
 }
 
+
+async function renderStudentVerifications(sequence){
+ const list=$("student-verification-list"),filter=$("student-verification-filter");
+ if(!filter.dataset.bound){filter.onchange=()=>load();$("student-verification-refresh").onclick=()=>load();filter.dataset.bound="true";}
+ list.replaceChildren(node("p","Loading submissions…"));
+ try{
+  const data=await api("student-verifications?status="+encodeURIComponent(filter.value));
+  if(sequence!==loading)return;
+  list.replaceChildren();
+  if(!data.submissions.length){list.append(node("p","No submissions in this queue."));return;}
+  for(const item of data.submissions){
+   const card=node("article");card.className="admin-card";
+   card.append(node("h3",item.email),node("p","Institution email: "+item.institutionEmail),
+    node("p","Email verified: "+(item.emailVerifiedAt?date(item.emailVerifiedAt):"Not verified")),
+    node("p","Submitted: "+date(item.submittedAt)),node("p","Status: "+item.status));
+   const docs=node("div");docs.className="controls";
+   for(const [label,url] of [["Student ID",item.studentIdUrl],["Selfie",item.selfieUrl]]){
+    const wrap=node("div");wrap.append(node("h4",label));
+    if(url){const link=node("a","Open private "+label.toLowerCase());link.href=url;link.target="_blank";link.rel="noopener noreferrer";wrap.append(link);}
+    else wrap.append(node("p","Private file preview unavailable."));
+    docs.append(wrap);
+   }
+   card.append(docs);
+   if(item.status==="pending"){
+    const reason=node("textarea");reason.placeholder="Reason for rejection (required only when rejecting)";reason.maxLength=500;reason.rows=3;
+    card.append(reason,button("Approve student discount",()=>change({action:"student-verification-review",id:item.id,status:"approved"},"Approve this student's discount eligibility?")),
+      button("Reject submission",()=>{if(!reason.value.trim()){notice.textContent="Enter a rejection reason first.";reason.focus();return;}void change({action:"student-verification-review",id:item.id,status:"rejected",reason:reason.value.trim()},"Reject this student verification?");}));
+   }else if(item.rejectionReason)card.append(node("p","Rejection reason: "+item.rejectionReason));
+   list.append(card);
+  }
+ }catch(error){if(sequence===loading)list.replaceChildren(node("p","Could not load student submissions: "+error.message));}
+}
+
 async function load(focus=false) {
   const sequence = ++loading;
   const current = view;
@@ -1119,6 +1152,8 @@ async function load(focus=false) {
     } else if(current==="storage-admin"){
       const data=await api("storage-admin");
       if(sequence===loading)renderStorageAdmin(data);
+    } else if(current==="student-verifications"){
+      await renderStudentVerifications(sequence);
     } else if(current==="media-admin"){
       const data=await api("media-admin");
       if(sequence===loading)renderMediaAdmin(data);
