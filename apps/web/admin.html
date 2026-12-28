@@ -33,7 +33,7 @@
     <nav class="admin-nav" aria-label="Admin sections">
       <button type="button" data-view="overview" aria-pressed="true">Overview</button>
       <button type="button" data-view="flow" aria-pressed="false">Flow</button>
-      <button type="button" data-view="accounts" aria-pressed="false">Accounts</button><button type="button" data-view="student-verifications" aria-pressed="false">Student verification</button>
+      <button type="button" data-view="accounts" aria-pressed="false">Accounts</button><button type="button" data-view="student-verifications" aria-pressed="false">Student verification</button><button type="button" data-view="student-verifications" aria-pressed="false">Student verification</button>
       <button type="button" data-view="homepage" aria-pressed="false">Homepage</button>
       <button type="button" data-view="dashboard" aria-pressed="false">Dashboard</button>
       <button type="button" data-view="branding" aria-pressed="false">Branding</button>
@@ -213,6 +213,13 @@
         <small id="app-summary" role="status"></small>
       </div>
       <ul id="service-list" class="admin-list"></ul>
+    </section>
+
+    <section id="student-verifications" hidden aria-labelledby="student-verifications-title">
+      <h2 id="student-verifications-title">Student discount verification</h2>
+      <p>Review institution email verification, student ID and selfie together. Approvals and rejections are recorded in the audit log.</p>
+      <div class="controls"><label for="student-verification-filter">Status</label><select id="student-verification-filter"><option value="pending">Pending review</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="all">All submissions</option></select><button type="button" id="student-verification-refresh">Refresh queue</button></div>
+      <div id="student-verification-list" class="admin-list" aria-live="polite"></div>
     </section>
 
     <section id="student-verifications" hidden aria-labelledby="student-verifications-title">
