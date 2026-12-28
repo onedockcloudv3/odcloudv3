@@ -8,7 +8,8 @@ export const scopes={
   news:{label:"News editor",views:["news"],actions:["news-save","news-delete"]},
   reports:{label:"Analyst",views:["analytics","registrations","subscription-revenue"],actions:[]},
   operations:{label:"Application operator",views:["overview","services"],actions:["service"]},
-  audit:{label:"Audit viewer",views:["audit"],actions:[]}
+  audit:{label:"Audit viewer",views:["audit"],actions:[]},
+  student_verification:{label:"Student verification reviewer",views:["student-verifications"],actions:["student-verification-review"]}
 };
 type Scope=keyof typeof scopes;
 export function ownerEmail(email:string){
