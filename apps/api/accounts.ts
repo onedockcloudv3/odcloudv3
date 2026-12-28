@@ -541,6 +541,7 @@ export function createAccounts({pool, origin, key, sendLink, storage, sendWelcom
       }
       if(action==="student-planner"&&(req.method==="GET"||req.method==="PUT")){
         const user=await sessionUser(pool,sessionHash);
+        await pool.query("CREATE TABLE IF NOT EXISTS student_planner_data (owner_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, items JSONB NOT NULL DEFAULT '[]'::jsonb, updated_at TIMESTAMPTZ NOT NULL DEFAULT now())");
         res.setHeader("Cache-Control","private, no-store");
         if(req.method==="GET"){
           const {rows:[record]}=await pool.query("SELECT items,updated_at FROM student_planner_data WHERE owner_id=$1",[user.id]);
