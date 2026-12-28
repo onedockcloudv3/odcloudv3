@@ -65,7 +65,7 @@ export function renderDrawer(options: DrawerOptions) {
     return `<div class="od-item" data-od-app="${escapeHtml(href)}"><div class="od-row">${link(href, label, icon)}${badgeMarkup}</div></div>`;
   }
 
-  const byHref = new Map(items.map(item => [appRoute(item.href), item]));
+  const byHref = new Map<string, DrawerItem>(items.map(item => [appRoute(item.href), item] as const));
   const app = (href: string, label: string, icon = label) => {
     const item = byHref.get(href);
     if (!item || !(item.desktop || item.mobile)) return "";
