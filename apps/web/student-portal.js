@@ -33,23 +33,24 @@ const verificationForm=document.getElementById("student-verification-form");
 const studentUpgrades=document.getElementById("student-upgrades");
 const checkoutStatus=document.getElementById("student-checkout-status");
 const offerEligibility=document.getElementById("student-offer-eligibility");
+function setOfferEligibility(message,className){if(!offerEligibility)return;offerEligibility.textContent=message;if(className)offerEligibility.className=className;}
 let studentCheckoutEligible=false;
 document.querySelectorAll("[data-student-plan]").forEach(button=>button.disabled=true);
 async function loadStudentVerification(){
  try{
   const {verification}=await accountRequest("student-verification-status");
   verificationWrap.hidden=true;
-  if(!verification){verificationState.textContent="Not yet verified. You can browse all student offers now; submit your student ID and selfie to unlock discounted checkout.";verificationWrap.hidden=false;verificationWrap.classList.remove("hidden");offerEligibility.textContent="Verify your student status to unlock these discounted prices at checkout.";return;}
-  if(verification.status==="approved"){studentCheckoutEligible=true;verificationState.className="state approved";verificationState.textContent="Student status approved. This account is eligible for student-discount checkout during the approved period.";offerEligibility.className="state approved";offerEligibility.textContent="Verified student — discounted checkout is available.";document.querySelectorAll("[data-student-plan]").forEach(button=>button.disabled=false);return;}
-  if(verification.status==="pending"){verificationState.className="state";verificationState.textContent="Verification pending review. You can continue using your account and browse offers; discounts unlock after approval.";offerEligibility.textContent="Your verification is being reviewed. Discounted checkout unlocks after approval.";return;}
+  if(!verification){verificationState.textContent="Not yet verified. You can browse all student offers now; submit your student ID and selfie to unlock discounted checkout.";verificationWrap.hidden=false;verificationWrap.classList.remove("hidden");setOfferEligibility("Verify your student status to unlock these discounted prices at checkout.");return;}
+  if(verification.status==="approved"){studentCheckoutEligible=true;verificationState.className="state approved";verificationState.textContent="Student status approved. This account is eligible for student-discount checkout during the approved period.";setOfferEligibility("Verified student — discounted checkout is available.","state approved");document.querySelectorAll("[data-student-plan]").forEach(button=>button.disabled=false);return;}
+  if(verification.status==="pending"){verificationState.className="state";verificationState.textContent="Verification pending review. You can continue using your account and browse offers; discounts unlock after approval.";setOfferEligibility("Your verification is being reviewed. Discounted checkout unlocks after approval.");return;}
   verificationState.className="state rejected";verificationState.textContent="Your last submission was not approved. "+(verification.rejectionReason||"Please submit updated evidence for another review.");verificationWrap.hidden=false;verificationWrap.classList.remove("hidden");verificationForm.elements.institutionEmail.value=verification.institutionEmail||"";
   const details=verification.details||{};
   verificationForm.elements.institutionName.value=details.institutionName||"";
   verificationForm.elements.course.value=details.course||"";
   verificationForm.elements.graduationYear.value=details.graduationYear||"";
-  offerEligibility.textContent="Update your verification evidence to unlock discounted checkout.";
+  setOfferEligibility("Update your verification evidence to unlock discounted checkout.");
   verificationForm.elements.institutionEmail.value=verification.institutionEmail||"";
- }catch(e){verificationState.textContent=e.message||"Unable to load student verification status.";offerEligibility.textContent="Student eligibility could not be checked. Please refresh before attempting checkout.";document.querySelectorAll("[data-student-plan]").forEach(button=>button.disabled=true);}
+ }catch(e){verificationState.textContent=e.message||"Unable to load student verification status.";setOfferEligibility("Student eligibility could not be checked. Please refresh before attempting checkout.");document.querySelectorAll("[data-student-plan]").forEach(button=>button.disabled=true);}
 }
 verificationForm?.addEventListener("submit",async event=>{
  event.preventDefault();
@@ -78,7 +79,7 @@ document.querySelectorAll("[data-student-plan]").forEach(button=>{
  button.addEventListener("click",async()=>{
   if(button.disabled)return;
   document.querySelectorAll("[data-student-plan]").forEach(item=>item.disabled=true);
-  checkoutStatus.hidden=false;checkoutStatus.textContent="Preparing secure Stripe checkout…";
+  if(!checkoutStatus){verificationState.textContent="Student checkout status is unavailable on this page. Please open Student Offers to continue.";return;}checkoutStatus.hidden=false;checkoutStatus.textContent="Preparing secure Stripe checkout…";
   try{
    const result=await accountRequest("student-checkout",{plan:button.dataset.studentPlan});
    if(!result.url||!/^https:\/\//.test(result.url))throw new Error("Checkout could not be started.");
