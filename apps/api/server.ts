@@ -707,6 +707,36 @@ scripts.set("/sign.js",webFile("sign.js"));
       void handleChaseRequest(req,res,options);
       return;
     }
+    if (accounts && pathname === "/api/account/student-workspace") {
+      void (async () => {
+        try {
+          if (!options?.pool) throw new Error("Student storage is unavailable.");
+          const policy = await sessionPolicy(options.pool, requestSessionHash(req, options.origin));
+          if (!policy?.owner_id) { res.statusCode = 401; res.end(JSON.stringify({error:"Sign in to sync your student workspace."})); return; }
+          const url = new URL(req.url ?? "/", options.origin);
+          const tool = url.searchParams.get("tool") ?? "";
+          if (!/^(planner|career|money|study)$/.test(tool)) { res.statusCode = 400; res.end(JSON.stringify({error:"Invalid student workspace."})); return; }
+          await options.pool.query("CREATE TABLE IF NOT EXISTS student_workspace_data (owner_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE, tool text NOT NULL, data jsonb NOT NULL DEFAULT '{}'::jsonb, updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(owner_id, tool))");
+          res.setHeader("Content-Type","application/json; charset=utf-8");
+          res.setHeader("Cache-Control","private, no-store");
+          if (req.method === "GET") {
+            const result = await options.pool.query("SELECT data, updated_at FROM student_workspace_data WHERE owner_id=$1 AND tool=$2",[policy.owner_id,tool]);
+            res.end(JSON.stringify({data:result.rows[0]?.data ?? null,updatedAt:result.rows[0]?.updated_at ?? null})); return;
+          }
+          if (req.method === "PUT") {
+            if (req.headers.origin !== options.origin) { res.statusCode=403; res.end(JSON.stringify({error:"Same-origin request required."})); return; }
+            const chunks:Buffer[]=[]; let size=0;
+            for await (const chunk of req) { const part=Buffer.from(chunk); size+=part.length; if(size>1048576){res.statusCode=413;res.end(JSON.stringify({error:"Student workspace data is too large."}));return;} chunks.push(part); }
+            let body:any; try { body=JSON.parse(Buffer.concat(chunks).toString("utf8")); } catch { res.statusCode=400;res.end(JSON.stringify({error:"Invalid JSON."}));return; }
+            if (!body || typeof body.data !== "object" || body.data === null || Array.isArray(body.data)) { res.statusCode=400;res.end(JSON.stringify({error:"Invalid student workspace data."}));return; }
+            const result=await options.pool.query("INSERT INTO student_workspace_data(owner_id,tool,data,updated_at) VALUES($1,$2,$3::jsonb,now()) ON CONFLICT(owner_id,tool) DO UPDATE SET data=EXCLUDED.data,updated_at=now() RETURNING updated_at",[policy.owner_id,tool,JSON.stringify(body.data)]);
+            res.end(JSON.stringify({ok:true,updatedAt:result.rows[0].updated_at})); return;
+          }
+          res.statusCode=405;res.setHeader("Allow","GET, PUT");res.end(JSON.stringify({error:"Method not allowed."}));
+        } catch (error) { res.statusCode=500;res.end(JSON.stringify({error:"Student workspace sync is temporarily unavailable."})); }
+      })();
+      return;
+    }
     if (accounts && pathname.startsWith("/api/account/")) {
       if(options)res.once("finish",()=>{
         if(res.statusCode>=400)void recordFailure(options.pool,pathname,res.statusCode).catch(()=>{});
