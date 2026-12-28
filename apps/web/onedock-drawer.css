@@ -228,8 +228,8 @@ body.od-drawer-open :is(.chase-launcher,.onedock-back-to-top,.onedock-activity-t
 @media(max-width:520px){.od-drawer{width:min(484px,94vw)}.od-drawer-head{min-height:72px;gap:10px;padding-left:12px}.od-drawer-home{flex-basis:46px;width:46px;height:46px}.od-drawer-brand{font-size:23px}.od-drawer-nav{padding:8px 10px 16px}}
 
 
-/* Revised workspace information architecture: fixed core and perks, optional app groups. */
-.od-drawer-nav{display:flex;flex-direction:column}
+/* Revised workspace information architecture: all menu groups remain in one scrollable flow. */
+.od-drawer-nav{display:block;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .od-core,.od-plans{flex:none}
 .od-section-heading{cursor:default;list-style:none}
 .od-section-heading:hover{background:transparent}
@@ -241,8 +241,7 @@ body.od-drawer-open :is(.chase-launcher,.onedock-back-to-top,.onedock-activity-t
   border-radius:999px;background:linear-gradient(110deg,rgba(0,129,255,.28),rgba(36,91,210,.22));
   color:#9cddff;font:800 10px/1 system-ui,sans-serif;letter-spacing:.08em;
 }
-.od-system-footer{margin-top:auto;padding-top:8px}
-.od-support{margin-bottom:6px}
+.od-support{margin-bottom:8px}
 .od-account-menu{display:block;margin-top:8px;padding-top:8px;border-top:1px solid rgba(117,159,211,.28)}
 .od-account-trigger{
   display:flex;align-items:center;gap:11px;min-height:50px;padding:7px 12px;
@@ -267,9 +266,4 @@ body.od-drawer-open :is(.chase-launcher,.onedock-back-to-top,.onedock-activity-t
   .od-account-links{padding-left:34px}
 }
 
-/* Keep system shortcuts and the account popover reachable at the bottom of the drawer. */
-.od-system-footer{
-  position:sticky;bottom:0;z-index:2;
-  padding:10px 0 max(8px,env(safe-area-inset-bottom));
-  background:linear-gradient(180deg,rgba(6,21,47,.88),#06152f 16%);
-}
+
