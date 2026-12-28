@@ -90,7 +90,7 @@
           <select id="automix-style" hidden><option value="equal" selected>Smooth · equal power</option><option value="linear">Linear fade</option></select>
           <div class="dj-next-up"><small>NEXT UP</small><strong id="automix-next">Load a track on Deck B</strong><label class="automix-queue-picker">Change upcoming track<select id="automix-queue-select" aria-label="Change upcoming AutoMix track"><option value="">Choose a track</option></select></label></div>
           <div id="automix-progress" class="automix-progress" hidden aria-live="polite"><div class="automix-progress-top"><strong id="automix-phase">WAITING FOR TRANSITION</strong><strong>Next transition <span id="automix-countdown">0:00</span></strong></div><div class="automix-track"><span id="automix-progress-bar"></span></div><div class="automix-track-names"><div><small>CURRENT SONG</small><strong id="automix-current">—</strong></div><div><small>NEXT SONG · QUEUED</small><span id="automix-next-live">—</span></div></div></div>
-          <div class="dj-automix-actions"><button id="automix" type="button">▶ Start AutoMix</button><button id="stop-all" type="button">■ Stop all</button></div>
+          <div class="dj-automix-actions"><button id="automix" type="button">▶ Start AutoMix</button><button id="mix-in-now" type="button" disabled>⏭ Mix in now</button><button id="stop-all" type="button">■ Stop all</button></div>
         </div>
       </section>
       <section class="dj-mixer" aria-label="Main mixer">
@@ -137,6 +137,6 @@
   <p id="dj-message" class="dj-message" role="status">Ready when you are. Load two tracks and start mixing.</p>
   <footer class="dj-footer">OneDock DJ Studio · Your World. Stored.</footer>
 </main>
-<script type="module" src="/dj.js?v=section-analysis-20261228"></script>
+<script type="module" src="/dj.js?v=mix-in-now-20261228"></script>
 </body>
 </html>
