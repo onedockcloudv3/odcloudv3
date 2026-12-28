@@ -35,6 +35,14 @@ export function accountConfig(env = process.env): AccountOptions | undefined {
   return {
     origin: url.origin,
     storage: env.DRIVE_FILES_ENABLED === "true" ? new S3Storage(storageConfig(env)) : undefined,
+    studentVerificationStorage: env.STUDENT_VERIFICATION_R2_ENDPOINT?.trim() && env.STUDENT_VERIFICATION_R2_BUCKET_NAME?.trim() && env.STUDENT_VERIFICATION_R2_ACCESS_KEY_ID?.trim() && env.STUDENT_VERIFICATION_R2_SECRET_ACCESS_KEY?.trim()
+      ? new S3Storage({
+          endpoint: new URL(required(env, "STUDENT_VERIFICATION_R2_ENDPOINT")).href,
+          bucket: required(env, "STUDENT_VERIFICATION_R2_BUCKET_NAME"),
+          accessKeyId: required(env, "STUDENT_VERIFICATION_R2_ACCESS_KEY_ID"),
+          secretAccessKey: required(env, "STUDENT_VERIFICATION_R2_SECRET_ACCESS_KEY"),
+          region: "auto",
+        }) : undefined,
     key, pool,
     async sendLink(email, purpose, link) {
       const subject = purpose === "verify" ? "Verify your OneDock email"
