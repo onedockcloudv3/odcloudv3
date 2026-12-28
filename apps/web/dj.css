@@ -249,3 +249,29 @@ body.onedock-dj-page #dj-main :is(.dj-automix p,.dj-monitor-panel p){color:var(-
     grid-column: 2 / -1;
   }
 }
+
+/* Up Next: ordered, draggable AutoMix queue */
+.dj-upnext{display:grid;gap:10px;margin:0 0 12px;padding:14px;border:1px solid #315477;border-radius:14px;background:linear-gradient(145deg,#14263d,#0d1929);box-shadow:0 8px 24px #02091455}
+.dj-upnext-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dj-upnext-head h2{margin:3px 0 2px;font-size:1.1rem;color:#f8fafc}
+.dj-upnext-head p{margin:0;color:#b8c8dc;font-size:.72rem}
+.dj-upnext-count{flex:none;padding:5px 9px;border:1px solid #315477;border-radius:999px;background:#102b49;color:#93cfff;font-size:.65rem;font-weight:800}
+.dj-upnext-dropzone{min-height:54px;padding:5px;border:1px dashed #46627e;border-radius:10px;background:#0a1524;transition:border-color .15s,background .15s}
+.dj-upnext-dropzone.is-drop-target{border-color:#60b8ff;background:#102b49}
+.dj-upnext-empty{padding:12px 8px;color:#9fb2c9;text-align:center;font-size:.72rem}
+.dj-upnext-empty[hidden]{display:none}
+.dj-upnext-list{display:grid;gap:5px;margin:0;padding:0;list-style:none}
+.dj-upnext-row{display:grid;grid-template-columns:20px 25px minmax(0,1fr) 30px;align-items:center;gap:8px;min-width:0;padding:8px 9px;border:1px solid #2c4059;border-radius:8px;background:#17263a;color:#f8fafc;cursor:grab}
+.dj-upnext-row:active{cursor:grabbing}
+.dj-upnext-row.is-dragging{opacity:.4}
+.dj-upnext-row.is-drop-target{border-color:#60b8ff;background:#1b3a5b}
+.dj-upnext-grip{color:#80a6ca;font-size:1.1rem;line-height:1;text-align:center}
+.dj-upnext-number{color:#72bfff;font-size:.66rem;font-weight:850;font-variant-numeric:tabular-nums}
+.dj-upnext-row strong{overflow:hidden;color:#f8fafc;font-size:.73rem;text-overflow:ellipsis;white-space:nowrap}
+.dj-upnext-remove{width:28px;min-height:28px;padding:0;border:1px solid #40536b;border-radius:7px;background:#22334a;color:#dbeafe;font-size:1.05rem;line-height:1}
+.dj-upnext-remove:hover{background:#71333b;border-color:#a64a54}
+@media(max-width:760px){
+ .dj-upnext{margin-bottom:10px;padding:11px}
+ .dj-upnext-row{grid-template-columns:18px 22px minmax(0,1fr) 30px;padding:9px 7px}
+ .dj-upnext-row strong{font-size:.75rem}
+}
