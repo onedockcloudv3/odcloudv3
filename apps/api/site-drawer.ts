@@ -54,54 +54,86 @@ export function renderToggle() {
 }
 
 export function renderDrawer(options: DrawerOptions) {
-  const {current, workspace, homeHref, items, groups, accounts, appRoute} = options;
+  const {current, workspace, homeHref, items, accounts, appRoute} = options;
   const isCurrent = (href: string) => href === current;
 
   const link = (href: string, label: string, icon = "", extra = "") =>
-    `<a class="od-link" href="${escapeHtml(href)}" target="_self"${icon ? ` data-nav-icon="${escapeHtml(icon)}"` : ""}${isCurrent(href) ? ' aria-current="page"' : ""}${extra}>${escapeHtml(label)}</a>`;
+    \`<a class="od-link" href="\${escapeHtml(href)}" target="_self"\${icon ? \` data-nav-icon="\${escapeHtml(icon)}"\` : ""}\${isCurrent(href) ? ' aria-current="page"' : ""}\${extra}>\${escapeHtml(label)}</a>\`;
 
-  /** One main-menu row; becomes an expandable row with a vertical submenu when children exist. */
-  function row(href: string, label: string, icon: string, badge: string, kids: Child[] | undefined) {
-    const text = badge ? `${label} · ${badge}` : label;
-    if (!kids?.length) return `<div class="od-item" data-od-app="${escapeHtml(href)}"><div class="od-row">${link(href, text, icon)}</div></div>`;
-    const id = "od-sub-" + slug(href);
-    const open = isCurrent(href) || kids.some(([h]) => isCurrent(h));
-    const list = kids.map(([h, l]) => `<li>${link(h, l)}</li>`).join("");
-    return `<div class="od-item od-has-sub${open ? " is-open" : ""}" data-od-app="${escapeHtml(href)}"><div class="od-row">${link(href, text, icon)}` +
-      `<button type="button" class="od-expand" aria-expanded="${open}" aria-controls="${id}" aria-label="${escapeHtml(label)} pages">${chevron}</button></div>` +
-      `<ul class="od-sub" id="${id}" data-od-static${open ? "" : " hidden"}>${list}</ul></div>`;
+  function row(href: string, label: string, icon = "", badge = "") {
+    const badgeMarkup = badge ? \`<span class="od-nav-badge" aria-label="\${escapeHtml(badge)}">\${escapeHtml(badge)}</span>\` : "";
+    return \`<div class="od-item" data-od-app="\${escapeHtml(href)}"><div class="od-row">\${link(href, label, icon)}\${badgeMarkup}</div></div>\`;
   }
+
+  const byHref = new Map(items.map(item => [appRoute(item.href), item]));
+  const app = (href: string, label: string, icon = label) => {
+    const item = byHref.get(href);
+    if (!item || !(item.desktop || item.mobile)) return "";
+    return row(href, label, item.icon || icon, item.badge || "");
+  };
+  const sectionTitle = (label: string) =>
+    \`<summary class="od-section-title"><span>\${escapeHtml(label)}</span><span class="od-section-chevron" aria-hidden="true">\${chevron}</span></summary>\`;
 
   let body = "";
   if (workspace) {
-    const visible = items.filter(item => (item.desktop || item.mobile) && item.href !== "/install" && item.href !== "/status" && item.href !== "/help");
-    body += `<div class="od-section"><div class="od-item" data-od-app="${escapeHtml(homeHref)}"><div class="od-row">${link(homeHref, "Home", "Home")}</div></div></div>`;
-    for (const group of groups) {
-      const entries = visible.filter(item => item.group === group);
-      if (!entries.length) continue;
-      body += `<details class="od-section od-collapsible" data-nav-group="${escapeHtml(group)}" open><summary class="od-section-title"><span>${escapeHtml(group)}</span><span class="od-section-chevron" aria-hidden="true">${chevron}</span></summary>` +
-        entries.map(item => {
-          const href = item.href === "/addons" ? "/addons" : appRoute(item.href);
-          return row(href, item.label, item.icon || item.label, item.badge || "", children[href]);
-        }).join("") + "</details>";
-    }
-    body += '<details class="od-section od-collapsible od-support" data-nav-group="Support" open><summary class="od-section-title"><span>Support</span><span class="od-section-chevron" aria-hidden="true">' + chevron + '</span></summary>' +
-      row("/install", "Install OneDock", "Download", "", undefined) +
-      row("/status", "System Status", "Activity", "", undefined) +
-      row("/help", "Help Center", "CircleHelp", "", undefined) + "</details>";
+    // Core workspace is deliberately ungrouped and always visible.
+    body += '<section class="od-section od-core" aria-label="Core and daily workspace">' +
+      row(homeHref, "Home", "Home") +
+      app("/drive", "Drive") +
+      app("/office", "Office Suite") +
+      app("/sign", "Sign") +
+      app("/sync", "Backup & Sync") +
+      app("/vault", "Vault") +
+      "</section>";
+
+    // Creative and occasional-use apps stay available without dominating the menu.
+    const media = [
+      app("/photos", "Photos"), app("/music", "Music"), app("/videos", "Videos"),
+      app("/dj", "DJ Studio"), app("/radio", "Radio")
+    ].join("");
+    if (media) body += \`<details class="od-section od-collapsible" data-nav-group="Media & Studio">\${sectionTitle("Media & Studio")}\${media}</details>\`;
+
+    const utilities = [
+      app("/tools", "Tools"), app("/convert", "Convert"), app("/transfer", "Transfer"),
+      app("/booking", "Booking"), app("/life", "Life")
+    ].join("");
+    if (utilities) body += \`<details class="od-section od-collapsible" data-nav-group="Utilities & Tools">\${sectionTitle("Utilities & Tools")}\${utilities}</details>\`;
+
+    // Plans and perks are always visible; Students is a permanent discovery link.
+    body += '<section class="od-section od-plans" aria-label="Plans and perks">' +
+      '<div class="od-section-title od-section-heading">Plans &amp; Perks</div>' +
+      row("/student", "Students", "GraduationCap", "SAVE") +
+      row("/family", "Family", "Users") +
+      row("/business", "Business", "Briefcase") +
+      row("/store", "OneDock Store", "Store") +
+      row("/storage", "Subscriptions", "Database") +
+      row("/my-addons", "My Add-ons", "Puzzle") +
+      "</section>";
+
+    // System links are pinned to the lower utility area. Account actions live in
+    // a single profile popover so they do not compete with app navigation.
+    body += '<div class="od-system-footer" aria-label="System and support">' +
+      '<div class="od-section od-support">' +
+      '<div class="od-section-title od-section-heading">System &amp; Support</div>' +
+      row("/install", "Install OneDock", "Download") +
+      row("/status", "System Status", "Activity") +
+      row("/help", "Help Center", "CircleHelp") +
+      "</div>";
     if (accounts) {
-      body += '<details class="od-section od-collapsible od-account" data-nav-group="Account" open><summary class="od-section-title"><span>Account</span><span class="od-section-chevron" aria-hidden="true">' + chevron + '</span></summary>' +
+      body += '<details class="od-account-menu" data-nav-group="Account">' +
+        '<summary class="od-account-trigger"><span class="od-account-avatar" aria-hidden="true">♙</span><span class="od-account-label">My Account</span><span class="od-account-chevron" aria-hidden="true">' + chevron + '</span></summary>' +
         '<div class="od-account-links" data-zunko-account-links></div></details>';
     }
+    body += "</div>";
   } else {
     const entries: Array<[string, string, string]> = [[homeHref, "Home", "Home"], ["/features", "Features", ""], ["/#ecosystem", "Applications", ""], ["/#pricing", "Pricing", ""], ["/news", "News", ""]];
-    body += '<div class="od-section">' + entries.map(([h, l, i]) => row(h, l, i, "", undefined)).join("") + "</div>";
+    body += '<div class="od-section">' + entries.map(([h, l, i]) => row(h, l, i)).join("") + "</div>";
     body += '<div class="od-section"><div class="od-section-title">Support</div>' +
-      row("/help", "Help Center", "", "", publicChildren["/help"]) + row("/about", "About OneDock", "", "", undefined) +
-      row("/terms", "Legal", "", "", publicChildren["/terms"]) + "</div>";
+      row("/help", "Help Center", "CircleHelp") + row("/about", "About OneDock") +
+      row("/terms", "Legal") + "</div>";
     if (accounts) {
       body += '<div class="od-section od-account"><div class="od-section-title">Account</div>' +
-        row("/account", "Sign In", "Account", "", undefined) + row("/account?mode=register", "Create free account", "", "", undefined) + "</div>";
+        row("/account", "Sign In", "Account") + row("/account?mode=register", "Create free account") + "</div>";
     }
   }
 
@@ -109,8 +141,8 @@ export function renderDrawer(options: DrawerOptions) {
     ? '<div class="od-drawer-foot zunko-rail-storage"><strong>Storage</strong><progress max="100" value="0" hidden></progress><small>Loading…</small></div>'
     : "";
 
-  return `<div class="od-scrim" data-od-scrim hidden></div>` +
-    `<aside class="od-drawer" id="od-drawer" aria-label="Main menu" data-workspace="${workspace}" aria-hidden="true" inert>` +
-    `<div class="od-drawer-head"><a class="od-drawer-home" href="${escapeHtml(homeHref)}" target="_self" aria-label="Go Home" title="Go Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></a><a class="od-drawer-brand" href="/" target="_self">OneDock</a><button type="button" class="od-drawer-close" aria-label="Close menu">${closeIcon}</button></div>` +
-    `<nav class="od-drawer-nav" aria-label="Main menu">${body}<div class="od-section od-page-section" data-od-page-section hidden></div></nav>${storage}</aside>`;
+  return \`<div class="od-scrim" data-od-scrim hidden></div>\` +
+    \`<aside class="od-drawer" id="od-drawer" aria-label="Main menu" data-workspace="\${workspace}" aria-hidden="true" inert>\` +
+    \`<div class="od-drawer-head"><a class="od-drawer-home" href="\${escapeHtml(homeHref)}" target="_self" aria-label="Go Home" title="Go Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></a><a class="od-drawer-brand" href="/" target="_self">OneDock</a><button type="button" class="od-drawer-close" aria-label="Close menu">\${closeIcon}</button></div>\` +
+    \`<nav class="od-drawer-nav" aria-label="Main menu">\${body}<div class="od-section od-page-section" data-od-page-section hidden></div></nav>\${storage}</aside>\`;
 }
