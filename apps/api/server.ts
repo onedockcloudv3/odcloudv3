@@ -198,7 +198,11 @@ if (pages && scripts) {
   pages.set("/student/portal",webFile("student-portal.html"));
   pages.set("/student/offers",webFile("student-offers.html"));
   pages.set("/student/deals",webFile("student-deals.html"));
+  pages.set("/student/study",webFile("student-study.html"));
+  pages.set("/student/career",webFile("student-career.html"));
   scripts.set("/student-deals.js",webFile("student-deals.js"));
+  scripts.set("/student-study.js",webFile("student-study.js"));
+  scripts.set("/student-career.js",webFile("student-career.js"));
   scripts.set("/student-offers.js",webFile("student-offers.js"));
   scripts.set("/student-portal.js",webFile("student-portal.js"));
   scripts.set("/student-planner.js",webFile("student-planner.js"));
