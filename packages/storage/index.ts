@@ -1,14 +1,14 @@
 import {S3Client,PutObjectCommand,GetObjectCommand,CopyObjectCommand,DeleteObjectCommand,HeadObjectCommand,CreateMultipartUploadCommand,UploadPartCommand,UploadPartCopyCommand,CompleteMultipartUploadCommand,AbortMultipartUploadCommand} from "@aws-sdk/client-s3";
 import {getSignedUrl} from "@aws-sdk/s3-request-presigner";
 export type Part={partNumber:number;etag:string};
-export interface Storage {upload(key:string,body:Uint8Array):Promise<void>;download(key:string):Promise<Uint8Array>;downloadUrl(key:string,filename?:string,expiresIn?:number):Promise<string>;remove(key:string):Promise<void>;size(key:string):Promise<number|undefined>;begin(key:string):Promise<string>;partUrl(key:string,id:string,part:number):Promise<string>;complete(key:string,id:string,parts:Part[]):Promise<void>;abort(key:string,id:string):Promise<void>;}
+export interface Storage {upload(key:string,body:Uint8Array,contentType?:string):Promise<void>;download(key:string):Promise<Uint8Array>;downloadUrl(key:string,filename?:string,expiresIn?:number):Promise<string>;remove(key:string):Promise<void>;size(key:string):Promise<number|undefined>;begin(key:string):Promise<string>;partUrl(key:string,id:string,part:number):Promise<string>;complete(key:string,id:string,parts:Part[]):Promise<void>;abort(key:string,id:string):Promise<void>;}
 export function orderedParts(parts:Part[]){if(!parts.length||parts.length>10000)throw new Error("Invalid parts");const sorted=[...parts].sort((a,b)=>a.partNumber-b.partNumber);if(sorted.some((p,i)=>p.partNumber!==i+1||!p.etag.trim()))throw new Error("Invalid part sequence");return sorted;}
 export class S3Storage implements Storage {
  private client:S3Client;
  private installerClient?:S3Client;
  private config:{endpoint:string;accessKeyId:string;secretAccessKey:string;bucket:string;region?:string};
  constructor(config:{endpoint:string;accessKeyId:string;secretAccessKey:string;bucket:string;region?:string}){this.config=config;this.client=new S3Client({region:config.region??"auto",endpoint:config.endpoint,credentials:{accessKeyId:config.accessKeyId,secretAccessKey:config.secretAccessKey}});}
- async upload(key:string,body:Uint8Array){await this.client.send(new PutObjectCommand({Bucket:this.config.bucket,Key:key,Body:body}),{abortSignal:AbortSignal.timeout(30_000)});}
+ async upload(key:string,body:Uint8Array,contentType?:string){await this.client.send(new PutObjectCommand({Bucket:this.config.bucket,Key:key,Body:body,ContentType:contentType}),{abortSignal:AbortSignal.timeout(30_000)});}
  async installerUploadUrl(key: string, bytes: number) {
   this.installerClient ??= new S3Client({
    region: this.config.region ?? "auto", endpoint: this.config.endpoint,
