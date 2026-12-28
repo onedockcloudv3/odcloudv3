@@ -562,7 +562,7 @@ export function createAccounts({pool, origin, key, sendLink, storage, studentVer
         if(course.length<2||course.length>160)fail(400,"Enter your course or programme.");
         if(!Number.isInteger(graduationYear)||graduationYear<2026||graduationYear>2045)fail(400,"Enter a valid expected graduation year.");
         if(body.consent!==true)fail(400,"Confirm the student verification declaration before submitting.");
-        const applicationDetails={institutionName,course,graduationYear,consent:true,consentedAt:new Date().toISOString()};
+        const applicationDetails:Record<string,unknown>={institutionName,course,graduationYear,consent:true,consentedAt:new Date().toISOString()};
         const decode=(value:unknown,label:string,allowed:string[])=>{
           if(typeof value!=="string"||value.length>4*1024*1024*1.4)fail(400,label+" file is too large or invalid.");
           const match=/^data:(application\/pdf|image\/jpeg|image\/png);base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
