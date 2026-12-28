@@ -398,8 +398,9 @@ export function createAccounts({pool, origin, key, sendLink, storage, studentVer
     const action = pathname.slice(prefix.length);
     const sessionHash = requestSessionHash(req,origin);
     const respond = (value: object) => res.end(JSON.stringify(value));
-    const extensionOrigin="chrome-extension://"+companionExtensionId(),pulsedeckOrigin="https://pulsedeck.onedock.cloud";
-    const allowedClientOrigin=req.headers.origin===extensionOrigin&&Boolean(companionExtensionId())?extensionOrigin:req.headers.origin===pulsedeckOrigin?pulsedeckOrigin:"";
+    const extensionOrigin="chrome-extension://"+companionExtensionId(),pulsedeckOrigins=new Set(["https://pulsedeck.onedock.cloud","https://pulsedeck-ym2j.onrender.com"]);
+    const requestOrigin=req.headers.origin??"";
+    const allowedClientOrigin=requestOrigin===extensionOrigin&&Boolean(companionExtensionId())?extensionOrigin:pulsedeckOrigins.has(requestOrigin)?requestOrigin:"";
     if(allowedClientOrigin){res.setHeader("Access-Control-Allow-Origin",allowedClientOrigin);res.setHeader("Access-Control-Allow-Methods","GET,POST,OPTIONS");res.setHeader("Access-Control-Allow-Headers","Authorization,Content-Type,Range");res.setHeader("Access-Control-Expose-Headers","Content-Length,Content-Range,Accept-Ranges,Content-Type");res.setHeader("Vary","Origin");}
     if(req.method==="OPTIONS"&&allowedClientOrigin){res.statusCode=204;res.end();return;}
     try {
@@ -419,7 +420,7 @@ export function createAccounts({pool, origin, key, sendLink, storage, studentVer
         return respond({redirect:redirectUri+"?code="+encodeURIComponent(code)+"&state="+encodeURIComponent(state)});
       }
       if(action==="companion/token"&&req.method==="POST"){
-        if(req.headers.origin!==extensionOrigin&&req.headers.origin!==pulsedeckOrigin)fail(403,"Unregistered application origin.");
+        if(req.headers.origin!==extensionOrigin&&!pulsedeckOrigins.has(req.headers.origin??""))fail(403,"Unregistered application origin.");
         const body=await readBody(req,4096);
         return respond(await exchangeCompanionCode(pool,field(body,"code"),field(body,"code_verifier"),field(body,"client_id"),field(body,"redirect_uri")));
       }
