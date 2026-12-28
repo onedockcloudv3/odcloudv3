@@ -138,6 +138,24 @@ async function accountAccess(pool:Pool,id:string) {
 }
 
 export async function adminRead(pool: Pool, view: string, query: URLSearchParams, storage?:FileStorage) {
+ if(view==="student-verifications"){
+  const status=query.get("status")||"pending";
+  if(!["pending","approved","rejected","all"].includes(status))throw new DriveError(400,"Invalid verification status.");
+  const {rows}=await pool.query(`SELECT v.id,v.owner_id,u.email,v.institution_email,v.email_verified_at,
+    v.status,v.submitted_at,v.reviewed_at,v.rejection_reason,
+    v.student_id_object_key,v.selfie_object_key
+    FROM student_verifications v JOIN users u ON u.id=v.owner_id
+    WHERE ($1='all' OR v.status=$1) ORDER BY
+      CASE WHEN v.status='pending' THEN 0 ELSE 1 END,v.submitted_at DESC LIMIT 100`,[status]);
+  const submissions=await Promise.all(rows.map(async row=>({
+    id:row.id,ownerId:row.owner_id,email:row.email,institutionEmail:row.institution_email,
+    emailVerifiedAt:row.email_verified_at,status:row.status,submittedAt:row.submitted_at,
+    reviewedAt:row.reviewed_at,rejectionReason:row.rejection_reason,
+    studentIdUrl:storage?await storage.downloadUrl(row.student_id_object_key,undefined,300):null,
+    selfieUrl:storage?await storage.downloadUrl(row.selfie_object_key,undefined,300):null
+  })));
+  return {submissions};
+ }
  if(view==="media-admin")return mediaAdminRead(pool,storage);
  if(view==="infrastructure")return infrastructureOverview(pool);
  if(view==="storage-admin"){
@@ -271,6 +289,18 @@ async function audit(db: PoolClient, actor: string, action: string) {
 export async function adminWrite(db: PoolClient, actor: AdminAccount, body: Record<string,unknown>) {
   const grant=await permissions(db,actor);
   authorize(grant,body.action,true);
+  if(body.action==="student-verification-review"){
+    const id=folderId(body.id,"student verification");
+    if(!["approved","rejected"].includes(String(body.status)))throw new DriveError(400,"Choose approve or reject.");
+    const reason=String(body.reason??"").trim().slice(0,500);
+    if(body.status==="rejected"&&!reason)throw new DriveError(400,"Add a reason when rejecting a submission.");
+    const {rows}=await db.query(`UPDATE student_verifications SET status=$2,reviewed_at=now(),
+      reviewer_id=$3,rejection_reason=$4,updated_at=now()
+      WHERE id=$1 AND status='pending' RETURNING owner_id`,[id,body.status,actor.id,body.status==="rejected"?reason:null]);
+    if(!rows.length)throw new DriveError(409,"This submission is no longer pending. Refresh the queue.");
+    await audit(db,actor.id,"admin.student-verification:"+id+":"+String(body.status));
+    return {ok:true};
+  }
   if(body.action==="permissions")return assignPermissions(db,actor,body);
   if(body.action==="announce"||body.action==="cancel-announcement")return writeAnnouncement(db,actor.id,body);
   if(body.action==="news-save")return saveNews(db,actor.id,body);
