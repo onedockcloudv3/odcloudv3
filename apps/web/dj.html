@@ -81,11 +81,11 @@
       <section class="dj-automix-section" aria-label="AutoMix">
         <div class="dj-automix">
           <div class="dj-automix-heading"><span class="dj-featured">FEATURED</span><strong>Automix</strong></div>
-          <p>Matches BPM and key, then blends the next song in for you.</p>
+          <p>Choose a real DJ transition technique. AutoMix can match tempo, shape EQ and control the hand-off.</p>
           <div class="dj-automix-options">
-            <label>Blend<select id="automix-duration"><option value="8">8 seconds</option><option value="16">16 seconds</option><option value="30" selected>30 seconds</option></select></label>
-            <label>Style<select id="automix-mode"><option value="smart">Harmonic</option><option value="beatmatch">Beat-match</option><option value="crossfade">Crossfade</option><option value="fade">Fade</option></select></label>
-            <label>Energy<select id="automix-energy"><option value="hold">Hold</option><option value="build" selected>Build</option><option value="drop">Drop</option></select></label>
+            <label>Blend<select id="automix-duration"><option value="8">8 seconds · Quick</option><option value="16">16 seconds · Short</option><option value="30" selected>30 seconds · Standard</option><option value="45">45 seconds · Extended</option><option value="60">60 seconds · Long</option></select></label>
+            <label>Mix technique<select id="automix-mode"><option value="smart">Harmonic blend</option><option value="phrase">Phrase / bar aligned</option><option value="bass-swap">Bass swap</option><option value="filter">Filter sweep</option><option value="echo-out">Echo-style fade</option><option value="cut">Drop / quick cut</option><option value="beatmatch">Beat-match blend</option><option value="crossfade">Equal-power crossfade</option><option value="fade">Straight fade</option></select></label>
+            <label>Energy<select id="automix-energy"><option value="hold">Hold · steady energy</option><option value="build" selected>Build · lift the energy</option><option value="drop">Drop · lower the energy</option><option value="peak">Peak · favour high energy</option><option value="chill">Chill · favour lower energy</option></select></label>
           </div>
           <select id="automix-style" hidden><option value="equal" selected>Smooth · equal power</option><option value="linear">Linear fade</option></select>
           <div class="dj-next-up"><small>NEXT UP</small><strong id="automix-next">Load a track on Deck B</strong><label class="automix-queue-picker">Change upcoming track<select id="automix-queue-select" aria-label="Change upcoming AutoMix track"><option value="">Choose a track</option></select></label></div>
