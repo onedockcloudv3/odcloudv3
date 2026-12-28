@@ -40,6 +40,17 @@ export async function billingOverview(pool: Pool, owner: string) {
   return {plans, currency:driveCurrency.toUpperCase(), checkoutEnabled, subscriptions, storage:{limitBytes:Number(quota.limit_bytes), usedBytes:Number(quota.used_bytes)}};
 }
 
+export const studentDrivePlans = [
+  {id:"student500", name:"500 GB Student", bytes:536870912000, monthly:399},
+  {id:"student1tb", name:"1 TB Student", bytes:1099511627776, monthly:799},
+  {id:"student2tb", name:"2 TB Student", bytes:2199023255552, monthly:1299},
+] as const;
+export function studentDrivePrice(plan:string) {
+  if (!studentDrivePlans.some(item => item.id === plan)) return undefined;
+  const suffix = plan === "student500" ? "500GB" : plan === "student1tb" ? "1TB" : "2TB";
+  const id = process.env["STRIPE_PRICE_STUDENT_"+suffix+"_MONTHLY"];
+  return /^price_[A-Za-z0-9]+$/.test(id ?? "") ? id : undefined;
+}
 export function stripePrice(plan:string, period:string) {
   if (!["plus","premium","ultimate"].includes(plan) || !["monthly","annual"].includes(period)) return undefined;
   const id = process.env["STRIPE_PRICE_"+plan.toUpperCase()+"_"+period.toUpperCase()];
@@ -181,6 +192,24 @@ export async function startCheckout(pool:Pool,owner:string,origin:string,plan:st
   return startSubscriptionCheckout(pool,owner,"drive",price,origin+"/account");
 }
 
+
+export async function startStudentCheckout(pool:Pool,owner:string,origin:string,plan:string) {
+  if (!billingConfigured()) throw new Error("Paid checkout is not enabled.");
+  const selected = studentDrivePlans.find(item => item.id === plan);
+  const price = studentDrivePrice(plan);
+  if (!selected || !price) throw new Error("This student plan is not configured for checkout.");
+  const {rows:[verification]} = await pool.query(
+    "SELECT status FROM student_verifications WHERE owner_id=$1 ORDER BY submitted_at DESC LIMIT 1", [owner]);
+  if (verification?.status !== "approved") throw new Error("Student verification approval is required before purchasing a discounted plan.");
+  const stripePlan = await stripeRequest("prices/"+price);
+  if (!stripePlan.active || stripePlan.currency !== driveCurrency || stripePlan.unit_amount !== selected.monthly ||
+      stripePlan.recurring?.interval !== "month" || stripePlan.recurring?.interval_count !== 1) {
+    throw new Error("Configured Stripe student price does not match this offer.");
+  }
+  return startSubscriptionCheckout(pool,owner,"drive",price,origin+"/student/portal",{
+    review:{plan,period:"monthly",discount:false},
+  });
+}
 export async function processSubscriptionWebhook(pool:Pool,raw:Buffer,signature:string,service:"drive"|"office"|"photos",reconcile:(db:PoolClient,customer:string)=>Promise<void>) {
   const config = stripeConfig();
   if (!config) return 503;
