@@ -45,6 +45,44 @@ h1{margin:0;color:#092d70;font-size:clamp(2.1rem,5vw,3.7rem);letter-spacing:-.05
 .student-verify .muted{font-size:13px}.student-verify .state{padding:12px;border-radius:10px;background:#edf6ff;color:#174b85;font-weight:700}
 .student-verify .state.approved{background:#e9f8ef;color:#17643a}.student-verify .state.rejected{background:#fff1f0;color:#922d25}
 .student-verify .hidden{display:none}
+
+/* Student Hub contrast lock: keep portal surfaces readable in OneDock dark mode. */
+.portal-hero,
+.portal-hero * { color-scheme: light; }
+.portal-hero h1,
+.portal-hero .eyebrow,
+.portal-hero p { color:#092d70 !important; opacity:1 !important; }
+.portal-hero .eyebrow { color:#0876df !important; }
+.account-strip,
+.student-verify { color-scheme:light; background:#fff !important; color:#173a69 !important; }
+.account-strip strong,
+.student-verify h2 { color:#092d70 !important; opacity:1 !important; }
+.account-strip span,
+.account-strip .status,
+.student-verify p,
+.student-verify .muted { color:#425e7d !important; opacity:1 !important; }
+.student-verify .state,
+#student-offer-eligibility,
+#student-checkout-status { background:#e8f3ff !important; color:#123f70 !important; border:1px solid #b8d5f2 !important; opacity:1 !important; }
+.student-verify .state.approved { background:#e8f7ee !important; color:#155b35 !important; border-color:#a9d9bb !important; }
+.student-verify .state.rejected { background:#fff0ef !important; color:#8b2822 !important; border-color:#edb8b3 !important; }
+.student-verify form label { color:#173a69 !important; opacity:1 !important; }
+.student-verify input { color:#173a69 !important; }
+#student-upgrades .membership-price-options button {
+  background:#0876df !important; color:#fff !important; border:1px solid #075bb4 !important;
+  opacity:1 !important; font-weight:850;
+}
+#student-upgrades .membership-price-options button:disabled {
+  background:#e4edf7 !important; color:#526985 !important; border-color:#c7d7e8 !important;
+  opacity:1 !important; cursor:not-allowed;
+}
+#student-upgrades .membership-price-options button:focus-visible,
+.student-verify button:focus-visible,
+.portal-links a:focus-visible,
+.portal-links button:focus-visible { outline:3px solid #ffcf24 !important; outline-offset:3px; }
+.portal-banner, .portal-banner * { color:#fff !important; opacity:1 !important; }
+.portal-banner p { color:#e3f2ff !important; }
+
 </style>
 </head>
 <body>
