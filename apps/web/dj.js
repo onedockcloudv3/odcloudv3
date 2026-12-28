@@ -10,7 +10,7 @@ document.addEventListener("click",event=>{
 
 import {uploadResumable} from "/upload-transfer.js?v=dj-drive-save-1";
 const $=id=>document.getElementById(id);
-const message=$("dj-message"),crate=[],decks={},upNext=[];
+const message=$("dj-message"),crate=[],decks={},upNext=[],playedTrackIds=new Set();
 const sourceOf=track=>track.file?"computer":track.source==="flow"?"flow":"drive";
 const sourceNames={computer:"COMPUTER",drive:"MY MUSIC",flow:"FLOW"};
 let audioContext,master,recordDestination,recorder,recorded=[],autoMixTimer=null,autoMixFadeTimer=null,autoMixContinuous=false,autoMixMode="smart",autoMixDuration=30,autoMixStyle="equal",autoMixActiveDeck="a",cueBus,cueStream,cueAudio,lastRecording=null,recordingStartedAt=0,recordingClock=null,midiAccess=null,headphoneSinkId="default";
@@ -102,7 +102,7 @@ function load(id,input,addToCrate=true){
 function addCrate(file){const id="local:"+file.name+":"+file.size+":"+file.lastModified;const existing=crate.find(item=>item.track.id===id);if(existing)return existing.track;const track={name:file.name,file,url:URL.createObjectURL(file),id};crate.push({track});renderCrate();$("library-count").textContent=crate.length+" tracks in My Mix";return track}
 function addCrateTrack(track){if(!track?.id||!track?.name)return;if(!crate.some(item=>item.track.id===track.id)){crate.push({track});renderCrate()}$("library-count").textContent=crate.length+" tracks in My Mix"}
 function addToUpNext(track){
- if(!track?.id||upNext.some(item=>item.id===track.id))return;
+ if(!track?.id||playedTrackIds.has(track.id)||upNext.some(item=>item.id===track.id))return;
  upNext.push(track);renderUpNext();renderCrate();say(track.name+" added to Up Next.");
 }
 function renderUpNext(){
@@ -112,7 +112,7 @@ function renderUpNext(){
   const row=document.createElement("li");row.className="dj-upnext-row";row.draggable=true;row.dataset.trackId=track.id;
   const grip=document.createElement("span");grip.className="dj-upnext-grip";grip.textContent="⠿";grip.title="Drag to reorder";
   const number=document.createElement("span");number.className="dj-upnext-number";number.textContent=String(index+1).padStart(2,"0");
-  const title=document.createElement("strong");title.textContent=track.name.replace(/\.[^.]+$/,"");
+  const title=document.createElement("strong");title.textContent=track.name.replace(/\.[^.]+$/,"")+(playedTrackIds.has(track.id)?" · PLAYED":"");
   const remove=document.createElement("button");remove.type="button";remove.className="dj-upnext-remove";remove.textContent="×";remove.setAttribute("aria-label","Remove "+track.name+" from Up Next");
   remove.addEventListener("click",()=>{upNext.splice(index,1);renderUpNext();renderCrate()});
   row.append(grip,number,title,remove);
@@ -133,7 +133,7 @@ function renderCrate(){
   const row=document.createElement("div");row.className="crate-row";row.draggable=true;row.addEventListener("dragstart",event=>{event.dataTransfer.setData("text/onedock-track-id",item.track.id);event.dataTransfer.effectAllowed="copy"});
   const name=document.createElement("strong");name.textContent=item.track.name;
   const badge=document.createElement("span");badge.className="dj-source-tag is-"+sourceOf(item.track);badge.textContent=sourceNames[sourceOf(item.track)];row.append(name,badge);
-  const queue=document.createElement("button");queue.type="button";queue.className="crate-load";const queued=upNext.some(track=>track.id===item.track.id);queue.textContent=queued?"✓ Queued":"+ Queue";queue.disabled=queued;queue.addEventListener("click",()=>addToUpNext(item.track));row.append(queue);
+  const queue=document.createElement("button");queue.type="button";queue.className="crate-load";const queued=upNext.some(track=>track.id===item.track.id),played=playedTrackIds.has(item.track.id);queue.textContent=played?"✓ Played":queued?"✓ Queued":"+ Queue";queue.disabled=queued||played;queue.title=played?"Already played in this session":"";queue.addEventListener("click",()=>addToUpNext(item.track));row.append(queue);
   for(const id of ["a","b"]){const button=document.createElement("button");button.type="button";button.textContent=id.toUpperCase();button.className="crate-load"+(decks[id]?.track?.id===item.track.id?" is-hot":"");button.addEventListener("click",()=>load(id,item.track));row.append(button)}
   $("crate-list").append(row);
  });
@@ -154,7 +154,7 @@ function waitForDeckReady(id,timeoutMs=30000){
   audio.addEventListener("canplay",check);audio.addEventListener("loadeddata",check);audio.addEventListener("error",failed);check();
  });
 }
-async function startDeck(id){const d=decks[id],button=$("play-"+id);if(!d?.track||!d.audio.src)throw Error("Load a track on Deck "+id.toUpperCase()+" first.");ensureAudio();if(d.audio.error)throw Error("The audio file could not be loaded (media error "+d.audio.error.code+").");button.disabled=true;button.textContent="Unlocking audio…";try{const resumePromise=audioContext.state==="suspended"?audioContext.resume():Promise.resolve();let playPromise=null;if(d.audio.paused){button.textContent="Loading…";playPromise=d.audio.play();}await Promise.all([resumePromise,...(playPromise?[playPromise]:[])]);if(d.audio.paused)throw Error("The browser did not start audio playback. Check site sound permissions and try again.");}catch(error){button.disabled=false;button.textContent="▶ Play";throw error;}button.disabled=false;button.textContent="Ⅱ Pause";$("disc-"+id).classList.add("playing");return true}
+async function startDeck(id){const d=decks[id],button=$("play-"+id);if(!d?.track||!d.audio.src)throw Error("Load a track on Deck "+id.toUpperCase()+" first.");ensureAudio();if(d.audio.error)throw Error("The audio file could not be loaded (media error "+d.audio.error.code+").");button.disabled=true;button.textContent="Unlocking audio…";try{const resumePromise=audioContext.state==="suspended"?audioContext.resume():Promise.resolve();let playPromise=null;if(d.audio.paused){button.textContent="Loading…";playPromise=d.audio.play();}await Promise.all([resumePromise,...(playPromise?[playPromise]:[])]);if(d.audio.paused)throw Error("The browser did not start audio playback. Check site sound permissions and try again.");if(d.track?.id){playedTrackIds.add(d.track.id);const queuedIndex=upNext.findIndex(item=>item.id===d.track.id);if(queuedIndex>=0)upNext.splice(queuedIndex,1);renderUpNext();renderCrate();}}catch(error){button.disabled=false;button.textContent="▶ Play";throw error;}button.disabled=false;button.textContent="Ⅱ Pause";$("disc-"+id).classList.add("playing");return true}
 async function play(id){const d=decks[id],button=$("play-"+id);if(!d?.track||!d.audio.src){say("Load an audio track onto Deck "+id.toUpperCase()+" first.");return}try{if(!d.audio.paused){d.audio.pause();say("Paused Deck "+id.toUpperCase()+".");return}if(Number.isFinite(d.audio.duration)&&d.audio.currentTime>=d.audio.duration-.05)d.audio.currentTime=0;await startDeck(id);say("Playing "+d.track.name+" on Deck "+id.toUpperCase()+".")}catch(error){button.textContent="▶ Play";button.disabled=false;const mediaError=d.audio.error;const detail=mediaError?(" Media error "+mediaError.code+"."):"";say("Deck "+id.toUpperCase()+" could not start: "+(error?.message||"audio playback failed")+"."+detail)}}
 function setPitch(id){const d=decks[id];if(!d)return;const value=Number($("pitch-"+id).value);d.audio.preservesPitch=d.keylock!==false;if("webkitPreservesPitch" in d.audio)d.audio.webkitPreservesPitch=d.keylock!==false;if("mozPreservesPitch" in d.audio)d.audio.mozPreservesPitch=d.keylock!==false;d.audio.playbackRate=value;$("pitch-value-"+id).textContent=((value-1)*100).toFixed(1)+"%"}
 function deckBpm(id){return Number(decks[id]?.bpm)||Number($("bpm-"+id).value)||0}
@@ -300,15 +300,15 @@ function updateAutoMixProgress(activeId,queuedId,triggerAt,transitioning=false,t
 function hideAutoMixProgress(){const panel=$("automix-progress");if(panel)panel.hidden=true}
 
 function nextCrateTrackAfter(track,previousTrack=null){
- while(upNext.length){const queued=upNext.shift();if(queued?.id&&queued.id!==track?.id){renderUpNext();renderCrate();return queued}}
+ while(upNext.length){const queued=upNext.shift();if(queued?.id&&queued.id!==track?.id&&!playedTrackIds.has(queued.id)){renderUpNext();renderCrate();return queued}}
  if(!track?.id||crate.length<2)return null;
  // Randomly choose from the whole crate, excluding the track currently
  // playing and (when the crate has 3+ tracks) the track that just finished.
  const eligible=crate.map(item=>item.track).filter(candidate=>
-  candidate?.id&&candidate.id!==track.id&&candidate.id!==previousTrack?.id
+  candidate?.id&&candidate.id!==track.id&&candidate.id!==previousTrack?.id&&!playedTrackIds.has(candidate.id)
  );
  // A two-track crate must still be able to alternate between its two tracks.
- const choices=eligible.length?eligible:crate.map(item=>item.track).filter(candidate=>candidate?.id&&candidate.id!==track.id);
+ const choices=eligible.length?eligible:crate.map(item=>item.track).filter(candidate=>candidate?.id&&candidate.id!==track.id&&!playedTrackIds.has(candidate.id));
  if(!choices.length)return null;
  const energy=$("automix-energy")?.value||"build";
  const currentBpm=Number(track.bpm)||Number(decks[autoMixActiveDeck]?.bpm)||0;
