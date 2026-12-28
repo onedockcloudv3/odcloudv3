@@ -34,6 +34,17 @@ h1{margin:0;color:#092d70;font-size:clamp(2.1rem,5vw,3.7rem);letter-spacing:-.05
 .error{border-color:#f1b8b8;color:#8d2222}
 @media(max-width:760px){.portal-hero{grid-template-columns:1fr}.student-mark{min-height:120px;font-size:54px}.cards{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.portal{width:min(100% - 24px,1120px);margin-top:20px}.portal-top{align-items:flex-start;flex-direction:column}.portal-links{width:100%}.portal-links a,.portal-links button{flex:1;text-align:center}.cards{grid-template-columns:1fr}.portal-hero{padding:23px}.account-strip{align-items:flex-start;flex-direction:column}}
+
+.student-verify{margin-top:22px;padding:22px;border:1px solid #cfe0f2;border-radius:18px;background:#fff}
+.student-verify h2{margin:0 0 7px;color:#092d70}.student-verify p{color:#526985}
+.student-verify form{display:grid;gap:13px;max-width:650px}
+.student-verify label{display:grid;gap:6px;font-weight:700;color:#173a69}
+.student-verify input{width:100%;padding:11px;border:1px solid #c9dced;border-radius:10px;background:#fff}
+.student-verify button{justify-self:start;border:0;border-radius:10px;padding:12px 18px;background:#0876df;color:#fff;font-weight:800;cursor:pointer}
+.student-verify button:disabled{opacity:.55;cursor:wait}
+.student-verify .muted{font-size:13px}.student-verify .state{padding:12px;border-radius:10px;background:#edf6ff;color:#174b85;font-weight:700}
+.student-verify .state.approved{background:#e9f8ef;color:#17643a}.student-verify .state.rejected{background:#fff1f0;color:#922d25}
+.student-verify .hidden{display:none}
 </style>
 </head>
 <body>
@@ -52,6 +63,21 @@ h1{margin:0;color:#092d70;font-size:clamp(2.1rem,5vw,3.7rem);letter-spacing:-.05
 <article class="card"><span class="card-icon" aria-hidden="true">▶</span><h2>Media Player</h2><p>Keep your audio and video resources organised.</p><a href="/music">Open Media →</a></article>
 <article class="card"><span class="card-icon" aria-hidden="true">▦</span><h2>Organizer</h2><p>Use OneDock tools to keep your study work moving.</p><a href="/home">Open Workspace →</a></article>
 <article class="card"><span class="card-icon" aria-hidden="true">％</span><h2>Student Offers</h2><p>Review student storage deals and ask about eligibility.</p><a href="/student#student-offers">View student deals →</a></article>
+</section>
+
+<section class="student-verify" aria-labelledby="student-verification-title">
+<h2 id="student-verification-title">Student discount eligibility</h2>
+<p>Submit your current student ID and a selfie for a manual eligibility check. You can keep using your free OneDock account while your application is reviewed.</p>
+<div id="student-verification-state" class="state" role="status">Checking your verification status…</div>
+<div id="student-verification-form-wrap" class="hidden">
+<form id="student-verification-form">
+<label>College or university email address<input type="email" name="institutionEmail" autocomplete="email" maxlength="254" required placeholder="you@university.ac.uk"></label>
+<label>Student ID (PDF, JPG or PNG, up to 3 MB)<input type="file" name="studentId" accept="application/pdf,image/jpeg,image/png" required></label>
+<label>Selfie photograph (JPG or PNG, up to 3 MB)<input type="file" name="selfie" accept="image/jpeg,image/png" required></label>
+<p class="muted">Documents are stored privately and only made available to authorised student-verification reviewers. Do not upload unrelated personal documents. Your institution email is reviewed alongside the evidence; this form does not automatically verify that mailbox.</p>
+<button type="submit">Submit for student review</button>
+</form>
+</div>
 </section>
 <section class="portal-banner"><h2>Your Education. Our Support.</h2><p>Need help with a student offer? Contact the OneDock team and include your account email.</p></section>
 </div>

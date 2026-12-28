@@ -27,3 +27,32 @@ signout.addEventListener("click",async()=>{
  catch(e){showError(e.message||"Could not sign out. Please retry.");signout.disabled=false;}
 });
 void initialise();
+const verificationState=document.getElementById("student-verification-state");
+const verificationWrap=document.getElementById("student-verification-form-wrap");
+const verificationForm=document.getElementById("student-verification-form");
+async function loadStudentVerification(){
+ try{
+  const {verification}=await accountRequest("student-verification-status");
+  verificationWrap.hidden=true;
+  if(!verification){verificationState.textContent="Not yet verified — submit your student ID and selfie for review before accessing student-discount upgrades.";verificationWrap.hidden=false;verificationWrap.classList.remove("hidden");return;}
+  if(verification.status==="approved"){verificationState.className="state approved";verificationState.textContent="Student status approved. This account is eligible for student-discount plans during the approved period.";return;}
+  if(verification.status==="pending"){verificationState.className="state";verificationState.textContent="Verification pending review. You can continue using your free account; student discounts unlock after approval.";return;}
+  verificationState.className="state rejected";verificationState.textContent="Your last submission was not approved. "+(verification.rejectionReason||"Please submit updated evidence for another review.");verificationWrap.hidden=false;verificationWrap.classList.remove("hidden");
+  verificationForm.elements.institutionEmail.value=verification.institutionEmail||"";
+ }catch(e){verificationState.textContent=e.message||"Unable to load student verification status.";}
+}
+verificationForm?.addEventListener("submit",async event=>{
+ event.preventDefault();
+ const submit=verificationForm.querySelector("button[type=submit]");
+ const idFile=verificationForm.elements.studentId.files[0],selfieFile=verificationForm.elements.selfie.files[0];
+ if(!idFile||!selfieFile)return;
+ if(idFile.size>3*1024*1024||selfieFile.size>3*1024*1024){verificationState.textContent="Each file must be no larger than 3 MB.";return;}
+ submit.disabled=true;verificationState.className="state";verificationState.textContent="Uploading securely and submitting for review…";
+ const dataUrl=file=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("Could not read selected file."));reader.readAsDataURL(file);});
+ try{
+  await accountRequest("student-verification-submit",{institutionEmail:verificationForm.elements.institutionEmail.value,studentId:await dataUrl(idFile),selfie:await dataUrl(selfieFile)});
+  verificationForm.reset();await loadStudentVerification();verificationState.textContent="Your documents have been submitted. Student discounts will be available once your application is approved.";
+ }catch(e){verificationState.className="state rejected";verificationState.textContent=e.message||"Submission failed. Please try again.";}
+ finally{submit.disabled=false;}
+});
+void loadStudentVerification();
