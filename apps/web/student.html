@@ -200,23 +200,6 @@ body{margin:0;background:var(--z-bg,#f4f8fd);color:var(--z-text,var(--st-ink));f
 </section>
 <div class="student-note" id="student-account-note" style="padding:14px 18px;border:1px solid #b8d5f2;border-radius:14px;background:#eef7ff;color:#174b85;text-align:center"><strong>Student ID verification required for discounted upgrades.</strong> You can browse the offers without verification. Sign in or create a free OneDock account to open the Student Hub; submit your student ID and a selfie there. Discounted checkout unlocks after manual approval.</div><p class="student-note">Student promotions are subject to eligibility, availability and individual offer terms. Any discount, renewal price and applicable conditions will be confirmed before purchase. Offers may change and may not be combined unless stated.</p>
 </main>
-<script>
-(async()=>{
- const primary=document.getElementById("student-primary-action");
- const secondary=document.getElementById("student-secondary-action");
- const note=document.getElementById("student-account-note");
- try{
-  const response=await fetch("/api/account/session",{credentials:"same-origin",cache:"no-store"});
-  if(!response.ok)return;
-  const data=await response.json();
-  if(!data.user)return;
-  primary.href="/student/portal";
-  primary.textContent="Open Student Hub →";
-  secondary.href="/account";
-  secondary.textContent="Account settings";
-  if(note)note.innerHTML="<strong>You’re signed in.</strong> Open your Student Hub to submit student verification and manage your offers. Student verification is only needed to unlock discounted checkout.";
- }catch(error){/* Keep sign-in and registration links available if session lookup is unavailable. */}
-})();
-</script>
+<script src="/student.js" defer></script>
 </body>
 </html>
