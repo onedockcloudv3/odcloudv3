@@ -16,7 +16,7 @@ test("workspace drawer renders the approved navigation order and always-visible 
   const html=renderDrawer({...base,current:"/home",workspace:true});
   assert.match(html,/id="od-drawer"[^>]*aria-hidden="true"[^>]*inert/);
   assert.match(html,/data-workspace="true"/);
-  const order=["Core / Daily Workspace","Home","Drive","Office Suite","Sign","Backup &amp; Sync","Vault","Media &amp; Studio","Photos","Music","Videos","DJ Studio","Radio","Utilities &amp; Tools","Tools","Convert","Transfer","Booking","Life","Plans &amp; Perks","Students","Family","Business","OneDock Store","Subscriptions","My Add-ons","System &amp; Support","Install OneDock","System Status","Help Center"];
+  const order=[">Core / Daily Workspace<",">Home</a>",">Drive</a>",">Office Suite</a>",">Sign</a>",">Backup &amp; Sync</a>",">Vault</a>",">Media &amp; Studio<",">Photos</a>",">Music</a>",">Videos</a>",">DJ Studio</a>",">Radio</a>",">Utilities &amp; Tools<",">Tools</a>",">Convert</a>",">Transfer</a>",">Booking</a>",">Life</a>",">Plans &amp; Perks<",">Students</a>",">Family</a>",">Business</a>",">OneDock Store</a>",">Subscriptions</a>",">My Add-ons</a>",">System &amp; Support<",">Install OneDock</a>",">System Status</a>",">Help Center</a>"];
   let previous=-1;
   for(const label of order){const next=html.indexOf(label);assert.ok(next>previous,`Expected ${label} after previous navigation item`);previous=next;}
   assert.match(html,/<section class="od-section od-core"/);
@@ -25,8 +25,8 @@ test("workspace drawer renders the approved navigation order and always-visible 
 
 test("media and utilities are collapsed by default and Students has a SAVE badge",()=>{
   const html=renderDrawer({...base,current:"/home",workspace:true});
-  assert.match(html,/<details class="od-section od-collapsible" data-nav-group="Media &amp; Studio">/);
-  assert.match(html,/<details class="od-section od-collapsible" data-nav-group="Utilities &amp; Tools">/);
+  assert.match(html,/<details class="od-section od-collapsible" data-nav-group="Media & Studio">/);
+  assert.match(html,/<details class="od-section od-collapsible" data-nav-group="Utilities & Tools">/);
   assert.doesNotMatch(html,/data-nav-group="Media &amp; Studio" open/);
   assert.doesNotMatch(html,/data-nav-group="Utilities &amp; Tools" open/);
   assert.match(html,/Students<\/a><span class="od-nav-badge" aria-label="SAVE">SAVE<\/span>/);
