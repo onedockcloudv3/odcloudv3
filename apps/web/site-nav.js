@@ -44,7 +44,7 @@ const menus=[...document.querySelectorAll(".zunko-app-switcher,.zunko-account-me
    const res=await fetch("/api/account/subscriptions",{credentials:"same-origin",cache:"no-store"});
    if(host){
      host.replaceChildren();
-     if(res.ok)host.append(make("/account","Account settings"),make("/storage","Subscriptions"),make("/my-addons","My Add-ons"),make("/help","Help Center"),make("/","Sign out",true));
+     if(res.ok)host.append(make("/account","Account settings"),make("/storage","Subscriptions"),make("/my-addons","My Add-ons"),make("/","Sign out",true));
      else host.append(make("/account","Sign In"),make("/account?mode=register","Register"));
    }
    if(res.ok&&mobileMenu){
