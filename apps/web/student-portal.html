@@ -83,6 +83,51 @@ h1{margin:0;color:#092d70;font-size:clamp(2.1rem,5vw,3.7rem);letter-spacing:-.05
 .portal-banner, .portal-banner * { color:#fff !important; opacity:1 !important; }
 .portal-banner p { color:#e3f2ff !important; }
 
+
+/* Student Planner Pro */
+.student-planner{margin-top:24px;padding:clamp(18px,3vw,28px);border:1px solid #cfe0f2;border-radius:20px;background:#fff;color:#173a69;color-scheme:light}
+.student-planner *{box-sizing:border-box}
+.planner-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.planner-heading h2{margin:0;color:#092d70;font-size:clamp(24px,3vw,32px)}
+.planner-heading p{margin:6px 0 0;color:#425e7d}
+.planner-eyebrow{font-size:11px!important;font-weight:900;letter-spacing:.15em;text-transform:uppercase;color:#0876df!important}
+.planner-summary{min-width:145px;padding:13px 16px;border-radius:13px;background:#eaf4ff;text-align:center}
+.planner-summary strong{display:block;color:#075bb4;font-size:25px}.planner-summary span{font-size:12px;color:#425e7d}
+.planner-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.planner-stats>div{padding:14px;border:1px solid #d9e7f6;border-radius:13px;background:#f7fbff}
+.planner-stats strong{display:block;color:#092d70;font-size:23px}.planner-stats span{color:#526985;font-size:13px}
+.planner-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.planner-panel{min-width:0;padding:17px;border:1px solid #d9e7f6;border-radius:15px;background:#fbfdff}
+.planner-wide{grid-column:1/-1}
+.planner-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.planner-panel h3{margin:0;color:#092d70;font-size:17px}.planner-panel-head p{margin:4px 0 0;color:#526985;font-size:13px}
+.planner-add,.planner-secondary{padding:8px 11px;border:1px solid #b9d4ef;border-radius:9px;background:#edf6ff;color:#075bb4;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.planner-list{display:grid;gap:9px}
+.planner-empty{margin:0;padding:13px;border-radius:10px;background:#f0f6fc;color:#526985;font-size:13px}
+.planner-item{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid #e0eaf5;border-radius:11px;background:#fff}
+.planner-item-main{flex:1;min-width:0}.planner-item strong{display:block;color:#123f70;overflow-wrap:anywhere}
+.planner-item small{display:block;margin-top:3px;color:#526985}
+.planner-item-actions{display:flex;gap:5px;flex-wrap:wrap}
+.planner-item-actions button{padding:5px 7px;border:1px solid #d3e1ef;border-radius:7px;background:#fff;color:#315779;font-size:12px;cursor:pointer}
+.planner-item.done{opacity:.72}.planner-item.done strong{text-decoration:line-through}
+.planner-check{width:18px;height:18px;flex:none;accent-color:#0876df;margin-top:3px}
+.planner-countdown{flex:none;padding:5px 8px;border-radius:8px;background:#eaf4ff;color:#075bb4;font-size:12px;font-weight:900}
+.planner-countdown.soon{background:#fff2df;color:#8a4b00}.planner-countdown.today{background:#fff0ef;color:#922d25}
+.planner-progress{height:8px;margin-top:8px;overflow:hidden;border-radius:99px;background:#e4edf7}.planner-progress span{display:block;height:100%;border-radius:99px;background:#0876df}
+.planner-pill{padding:5px 8px;border-radius:99px;background:#eaf4ff;color:#075bb4;font-size:11px;font-weight:800}
+.planner-help,.planner-storage-note{color:#647b95;font-size:12px}
+.planner-form-wrap{margin-top:18px;padding:18px;border:1px solid #b9d4ef;border-radius:15px;background:#f4f9ff}
+.planner-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.planner-form-head,.planner-form-actions{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:9px}
+.planner-form-head h3{margin:0;color:#092d70}.planner-form-head button{border:0;background:transparent;color:#315779;font-size:25px;cursor:pointer}
+.planner-form label{display:grid;gap:5px;color:#173a69;font-size:13px;font-weight:800}
+.planner-form label:has(textarea),.planner-form label:has(select){grid-column:1/-1}
+.planner-form input,.planner-form select,.planner-form textarea{width:100%;min-width:0;padding:10px;border:1px solid #c9dced;border-radius:9px;background:#fff;color:#173a69;font:inherit}
+.planner-primary{padding:10px 16px;border:1px solid #075bb4;border-radius:9px;background:#0876df;color:#fff;font-weight:850;cursor:pointer}
+.planner-error{grid-column:1/-1;color:#922d25;font-size:13px}
+.planner-storage-note{margin:14px 0 0}
+@media(max-width:650px){.planner-grid{grid-template-columns:1fr}.planner-wide{grid-column:auto}.planner-stats{gap:7px}.planner-stats>div{padding:10px}.planner-form{grid-template-columns:1fr}.planner-form label{grid-column:1/-1}.planner-summary{width:100%}}
+
 </style>
 </head>
 <body>
@@ -103,6 +148,36 @@ h1{margin:0;color:#092d70;font-size:clamp(2.1rem,5vw,3.7rem);letter-spacing:-.05
 <article class="card"><span class="card-icon" aria-hidden="true">％</span><h2>Student Offers</h2><p>Review student storage deals and ask about eligibility.</p><a href="/student/offers">Compare student offers →</a></article>
 </section>
 
+<section class="student-planner" id="student-planner" aria-labelledby="student-planner-title">
+<div class="planner-heading"><div><p class="planner-eyebrow">Your study life, organised</p><h2 id="student-planner-title">Student Planner Pro</h2><p>Plan coursework, prepare for exams and keep your weekly study goals on track.</p></div><div class="planner-summary"><strong id="planner-week-progress">0 / 0</strong><span>weekly goals completed</span></div></div>
+<div class="planner-stats" aria-live="polite">
+<div><strong id="planner-open-count">0</strong><span>Open tasks</span></div><div><strong id="planner-upcoming-count">0</strong><span>Upcoming exams</span></div><div><strong id="planner-hours">0h</strong><span>Planned this week</span></div>
+</div>
+<div class="planner-grid">
+<section class="planner-panel"><div class="planner-panel-head"><h3>Assignments &amp; coursework</h3><button type="button" class="planner-add" data-open-form="task">+ Add task</button></div><div id="planner-task-list" class="planner-list"><p class="planner-empty">No coursework added yet.</p></div></section>
+<section class="planner-panel"><div class="planner-panel-head"><h3>Exam countdowns</h3><button type="button" class="planner-add" data-open-form="exam">+ Add exam</button></div><div id="planner-exam-list" class="planner-list"><p class="planner-empty">No exams added yet.</p></div></section>
+<section class="planner-panel planner-wide"><div class="planner-panel-head"><div><h3>Revision timetable</h3><p>Schedule focused study sessions around your deadlines.</p></div><button type="button" class="planner-add" data-open-form="session">+ Add session</button></div><div id="planner-session-list" class="planner-list"><p class="planner-empty">No revision sessions planned yet.</p></div></section>
+<section class="planner-panel"><div class="planner-panel-head"><div><h3>Weekly study goals</h3><p>Set a target and track your progress.</p></div><button type="button" class="planner-add" data-open-form="goal">+ Add goal</button></div><div id="planner-goal-list" class="planner-list"><p class="planner-empty">No weekly goals yet.</p></div></section>
+<section class="planner-panel"><div class="planner-panel-head"><h3>Deadline reminders</h3><span class="planner-pill">In-app alerts</span></div><div id="planner-reminders" class="planner-list"><p class="planner-empty">Your upcoming deadlines will appear here.</p></div><button type="button" id="planner-notifications" class="planner-secondary">Enable browser notifications</button><p class="planner-help">Reminders are checked when the Student Hub is open. Browser notifications are optional.</p></section>
+</div>
+<div id="planner-form-wrap" class="planner-form-wrap" hidden>
+<form id="planner-form" class="planner-form">
+<div class="planner-form-head"><h3 id="planner-form-title">Add item</h3><button type="button" id="planner-form-close" aria-label="Close form">×</button></div>
+<input type="hidden" name="kind">
+<label>Title<input name="title" maxlength="120" required placeholder="e.g. Biology coursework"></label>
+<label id="planner-subject-label">Subject or module<input name="subject" maxlength="80" placeholder="e.g. Biology"></label>
+<label id="planner-date-label">Due date<input type="date" name="date" required></label>
+<label id="planner-time-label" hidden>Start time<input type="time" name="time"></label>
+<label id="planner-duration-label" hidden>Duration (minutes)<input type="number" name="duration" min="15" max="600" step="15" value="60"></label>
+<label id="planner-target-label" hidden>Weekly target (hours)<input type="number" name="target" min="1" max="80" value="5"></label>
+<label id="planner-reminder-label">Remind me<select name="reminder"><option value="none">No reminder</option><option value="1d">1 day before</option><option value="3d">3 days before</option><option value="1w">1 week before</option></select></label>
+<label id="planner-notes-label">Notes<textarea name="notes" maxlength="1000" rows="3" placeholder="Add useful details…"></textarea></label>
+<div class="planner-form-actions"><button type="submit" class="planner-primary">Save</button><button type="button" id="planner-cancel" class="planner-secondary">Cancel</button></div>
+<p id="planner-form-error" class="planner-error" role="alert" hidden></p>
+</form>
+</div>
+<p class="planner-storage-note">Your planner is saved in this browser on this device. It is separate from your OneDock account and is not currently synced across devices.</p>
+</section>
 <section class="student-verify" aria-labelledby="student-verification-title">
 <h2 id="student-verification-title">Student discount eligibility</h2>
 <p>Submit your current student ID and a selfie for a manual eligibility check. You can keep using your free OneDock account while your application is reviewed.</p>
@@ -121,6 +196,7 @@ h1{margin:0;color:#092d70;font-size:clamp(2.1rem,5vw,3.7rem);letter-spacing:-.05
 <section class="portal-banner"><h2>Your Education. Our Support.</h2><p>Need help with a student offer? Contact the OneDock team and include your account email.</p></section>
 </div>
 </main>
+<script src="/student-planner.js" defer></script>
 <script src="/student-portal.js?v=1" defer></script>
 </body>
 </html>
