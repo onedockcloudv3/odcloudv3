@@ -54,7 +54,7 @@ import {
   checkPassword, digest, hashPassword, makeTotpSecret, matchingStep,
   openSecret, sealSecret, token,
 } from "./account-crypto.ts";
-import {companionConsentPage,issueCompanionCode,exchangeCompanionCode,companionOwner,revokeCompanionToken,validateCompanionClient,companionExtensionId,PULSEDECK_CLIENT_ID,PULSEDECK_REDIRECT_URI} from "./companion-auth.ts";
+import {companionConsentPage,issueCompanionCode,exchangeCompanionCode,companionOwner,revokeCompanionToken,validateCompanionClient,companionExtensionId} from "./companion-auth.ts";
 
 const prefix = "/api/account/";
 const sessionAge = 60 * 60 * 24 * 7;
