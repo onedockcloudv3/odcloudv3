@@ -5,21 +5,40 @@ import {renderDrawer, renderToggle} from "../apps/api/site-drawer.ts";
 import {createOneDockServer} from "../apps/api/server.ts";
 
 const items=[
-  {href:"/drive",label:"Drive",group:"Applications",desktop:true,mobile:true,icon:"Drive",badge:""},
-  {href:"/office",label:"Office Suite",group:"Applications",desktop:true,mobile:true,icon:"Office Suite",badge:""},
-  {href:"/life",label:"Life",group:"More",desktop:true,mobile:true,icon:"Life",badge:""},
-];
-const base={homeHref:"/home",items,groups:["Applications","More"],accounts:true,appRoute:(h:string)=>h};
+  ["/drive","Drive"],["/office","Office Suite"],["/sign","Sign"],["/sync","Backup & Sync"],["/vault","Vault"],
+  ["/photos","Photos"],["/drive?view=music","Music"],["/drive?view=videos","Videos"],["/dj","DJ Studio"],["/radio","Radio"],
+  ["/tools","Tools"],["/convert","Convert"],["/transfer","Transfer"],["/booking","Booking"],["/life","Life"],
+  ["/family","Family"],["/business","Business"],["/store","OneDock Store"]
+].map(([href,label])=>({href,label,group:"Applications",desktop:true,mobile:true,icon:label,badge:"",tier:"all"}));
+const base={homeHref:"/home",items,groups:[],accounts:true,appRoute:(h:string)=>h==="/drive?view=music"?"/music":h==="/drive?view=videos"?"/videos":h};
 
-test("workspace drawer is closed by default and lists apps with vertical submenus",()=>{
-  const html=renderDrawer({...base,current:"/office",workspace:true});
+test("workspace drawer renders the approved navigation order and always-visible groups",()=>{
+  const html=renderDrawer({...base,current:"/home",workspace:true});
   assert.match(html,/id="od-drawer"[^>]*aria-hidden="true"[^>]*inert/);
   assert.match(html,/data-workspace="true"/);
-  assert.match(html,/class="od-drawer-home"[^>]*aria-label="Go Home"/);
-  assert.match(html,/href="\/office\/writer"/);
-  assert.match(html,/<ul class="od-sub" id="od-sub-docs" data-od-static>/,"current app's submenu starts expanded");
-  assert.match(html,/<ul class="od-sub" id="od-sub-life" data-od-static hidden>/,"other submenus start collapsed");
-  assert.match(html,/aria-current="page"/);
+  const order=["Home","Drive","Office Suite","Sign","Backup &amp; Sync","Vault","Media &amp; Studio","Photos","Music","Videos","DJ Studio","Radio","Utilities &amp; Tools","Tools","Convert","Transfer","Booking","Life","Plans &amp; Perks","Students","Family","Business","OneDock Store","Subscriptions","My Add-ons","System &amp; Support","Install OneDock","System Status","Help Center"];
+  let previous=-1;
+  for(const label of order){const next=html.indexOf(label);assert.ok(next>previous,`Expected ${label} after previous navigation item`);previous=next;}
+  assert.match(html,/<section class="od-section od-core"/);
+  assert.match(html,/<section class="od-section od-plans"/);
+});
+
+test("media and utilities are collapsed by default and Students has a SAVE badge",()=>{
+  const html=renderDrawer({...base,current:"/home",workspace:true});
+  assert.match(html,/<details class="od-section od-collapsible" data-nav-group="Media &amp; Studio">/);
+  assert.match(html,/<details class="od-section od-collapsible" data-nav-group="Utilities &amp; Tools">/);
+  assert.doesNotMatch(html,/data-nav-group="Media &amp; Studio" open/);
+  assert.doesNotMatch(html,/data-nav-group="Utilities &amp; Tools" open/);
+  assert.match(html,/Students<\/a><span class="od-nav-badge" aria-label="SAVE">SAVE<\/span>/);
+});
+
+test("account actions are hosted in one profile popover and Help Center appears once",()=>{
+  const html=renderDrawer({...base,current:"/home",workspace:true});
+  assert.match(html,/<details class="od-account-menu"/);
+  assert.match(html,/data-zunko-account-links/);
+  assert.equal((html.match(/Help Center/g)||[]).length,1);
+  assert.doesNotMatch(html,/Account settings/);
+  assert.doesNotMatch(html,/Sign out/);
 });
 
 test("public pages get the same drawer with marketing links",()=>{
