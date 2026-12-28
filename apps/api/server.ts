@@ -56,7 +56,7 @@ function siteNavigation(pathname: string, search: string, accounts: boolean, sto
     href === "/drive?view=videos" ? "/videos" : href;
   const link = (href: string, label: string, className = "") =>
     `<a class="zunko-nav-link${className ? " " + className : ""}" href="${href}" target="_self"${href === current ? ' aria-current="page"' : ""}>${href === "/sync" ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;vertical-align:middle;margin-right:6px"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></svg>' : href === "/radio" ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-right:6px"><path d="' + (href === "/radio" ? "M3 10h18v10H3z M3 10l15-7 M7 15h2m5 0h4m-4 3h4" : "M9 18l1 4h4l1-4-1-6h-4z M8 15a6 6 0 1 1 8 0 M5 18a10 10 0 1 1 14 0") + '"/></svg>' : ""}${label}</a>`;
-  const publicPage = ["/","/roadmap","/terms","/privacy","/help","/contact","/about"].includes(pathname) || (!accounts && ["/convert","/tools"].includes(pathname));
+  const publicPage = ["/","/roadmap","/terms","/privacy","/help","/contact","/about","/student"].includes(pathname) || (!accounts && ["/convert","/tools"].includes(pathname));
   const homeHref = accounts && !publicPage ? "/home" : "/";
   const homeLink = `<a class="zunko-nav-link zunko-home-link" data-nav-icon="Home" href="${homeHref}" target="_self"${homeHref === current ? ' aria-current="page"' : ""}>Home</a>`;
   const items=menu.filter(item=>{
@@ -144,7 +144,7 @@ function renderSitePage(html: string, pathname: string, search: string, accounts
   const isMediaPage = ["/drive","/music","/photos","/videos","/radio"].includes(pathname);
   const pageHtml = isMediaPage ? html.replace(/<body\b([^>]*)>/, (_match, attrs) => { const existing = attrs.match(/\sclass=(["'])(.*?)\1/); if (existing) { const classes = existing[2].split(/\s+/); if (!classes.includes("onedock-media-page")) classes.push("onedock-media-page"); return '<body' + attrs.replace(existing[0], ' class="' + classes.join(" ") + '"') + '>'; } return '<body' + attrs + ' class="onedock-media-page">'; }) : html;
   const drawerShown = pathname !== "/" && !publicBooking && !(pathname === "/account" && !authenticated);
-  const publicRoute = publicBooking || ["/","/roadmap","/terms","/privacy","/help","/contact","/about"].includes(pathname) || (!accounts && ["/convert","/tools"].includes(pathname));
+  const publicRoute = publicBooking || ["/","/roadmap","/terms","/privacy","/help","/contact","/about","/student"].includes(pathname) || (!accounts && ["/convert","/tools"].includes(pathname));
   // Set the layout classes on first paint so legacy menus never render before the drawer takes over.
   const bodyClasses = drawerShown ? "od-has-drawer" + (accounts && !publicRoute ? " zunko-workspace" : "") : "";
   const withClasses = bodyClasses ? pageHtml.replace(/<body\b([^>]*)>/, (_m, attrs: string) => {
@@ -194,6 +194,7 @@ export function createOneDockServer(options?: AccountOptions) {
 if (pages && scripts) {
   pages.set("/home",webFile("dashboard.html"));
   pages.set("/status",webFile("status.html"));
+  pages.set("/student",webFile("student.html"));
   scripts.set("/status.js",webFile("status.js"));
   pages.set("/sign",webFile("sign.html"));
   pages.set("/sign/recipient",webFile("sign-recipient.html"));
