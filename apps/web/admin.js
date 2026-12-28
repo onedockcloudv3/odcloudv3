@@ -1139,7 +1139,7 @@ async function renderStudentVerifications(sequence){
 
 
 
-\nasync function load(focus=false) {
+async function load(focus=false) {
   const sequence = ++loading;
   const current = view;
   $("console").setAttribute("aria-busy","true");
