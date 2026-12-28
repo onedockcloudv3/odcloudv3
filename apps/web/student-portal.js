@@ -42,7 +42,12 @@ async function loadStudentVerification(){
   if(!verification){verificationState.textContent="Not yet verified. You can browse all student offers now; submit your student ID and selfie to unlock discounted checkout.";verificationWrap.hidden=false;verificationWrap.classList.remove("hidden");offerEligibility.textContent="Verify your student status to unlock these discounted prices at checkout.";return;}
   if(verification.status==="approved"){studentCheckoutEligible=true;verificationState.className="state approved";verificationState.textContent="Student status approved. This account is eligible for student-discount checkout during the approved period.";offerEligibility.className="state approved";offerEligibility.textContent="Verified student — discounted checkout is available.";document.querySelectorAll("[data-student-plan]").forEach(button=>button.disabled=false);return;}
   if(verification.status==="pending"){verificationState.className="state";verificationState.textContent="Verification pending review. You can continue using your account and browse offers; discounts unlock after approval.";offerEligibility.textContent="Your verification is being reviewed. Discounted checkout unlocks after approval.";return;}
-  verificationState.className="state rejected";verificationState.textContent="Your last submission was not approved. "+(verification.rejectionReason||"Please submit updated evidence for another review.");verificationWrap.hidden=false;verificationWrap.classList.remove("hidden");verificationForm.elements.institutionEmail.value=verification.institutionEmail||"";offerEligibility.textContent="Update your verification evidence to unlock discounted checkout.";
+  verificationState.className="state rejected";verificationState.textContent="Your last submission was not approved. "+(verification.rejectionReason||"Please submit updated evidence for another review.");verificationWrap.hidden=false;verificationWrap.classList.remove("hidden");verificationForm.elements.institutionEmail.value=verification.institutionEmail||"";
+  const details=verification.details||{};
+  verificationForm.elements.institutionName.value=details.institutionName||"";
+  verificationForm.elements.course.value=details.course||"";
+  verificationForm.elements.graduationYear.value=details.graduationYear||"";
+  offerEligibility.textContent="Update your verification evidence to unlock discounted checkout.";
   verificationForm.elements.institutionEmail.value=verification.institutionEmail||"";
  }catch(e){verificationState.textContent=e.message||"Unable to load student verification status.";offerEligibility.textContent="Student eligibility could not be checked. Please refresh before attempting checkout.";document.querySelectorAll("[data-student-plan]").forEach(button=>button.disabled=true);}
 }
@@ -55,7 +60,14 @@ verificationForm?.addEventListener("submit",async event=>{
  submit.disabled=true;verificationState.className="state";verificationState.textContent="Uploading securely and submitting for review…";
  const dataUrl=file=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("Could not read selected file."));reader.readAsDataURL(file);});
  try{
-  await accountRequest("student-verification-submit",{institutionEmail:verificationForm.elements.institutionEmail.value,studentId:await dataUrl(idFile),selfie:await dataUrl(selfieFile)});
+  await accountRequest("student-verification-submit",{
+   institutionName:verificationForm.elements.institutionName.value,
+   institutionEmail:verificationForm.elements.institutionEmail.value,
+   course:verificationForm.elements.course.value,
+   graduationYear:Number(verificationForm.elements.graduationYear.value),
+   consent:verificationForm.elements.consent.checked,
+   studentId:await dataUrl(idFile),selfie:await dataUrl(selfieFile)
+  });
   verificationForm.reset();await loadStudentVerification();verificationState.textContent="Your documents have been submitted. Student discounts will be available once your application is approved.";
  }catch(e){verificationState.className="state rejected";verificationState.textContent=e.message||"Submission failed. Please try again.";}
  finally{submit.disabled=false;}
