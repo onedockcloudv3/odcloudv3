@@ -193,7 +193,7 @@ async function detectBpm(id){
   bpm=Math.max(60,Math.min(200,bpm));const rounded=Math.round(bpm*10)/10;if(job!==bpmAnalysisJobs[id])return;
   const period=60/rounded;let bestOffset=0,bestPhase=-Infinity;
   for(let p=0;p<40;p++){const offset=p/40*period;let score=0;for(let t=0;t<duration;t+=period){const frame=Math.round((t+offset)*frameRate);if(frame>=0&&frame<frames)score+=energy[frame]}if(score>bestPhase){bestPhase=score;bestOffset=offset}}
-  d.beatOffset=bestOffset;d.analysis=analyseSections(decoded,rounded,bestOffset);setDeckBpm(id,rounded,1);
+  d.beatOffset=bestOffset;d.analysis=analyseSections(decoded,rounded,bestOffset);setDeckBpm(id,rounded,1);const sections=d.analysis;$("bpm-info-"+id).textContent+=" · phrases 8/16/32 · intro "+Math.round(sections.introEnd)+"s · vocal signal "+Math.round(sections.vocalLikelihood*100)+"%";
   say("Deck "+id.toUpperCase()+" analysed: "+rounded.toFixed(1)+" BPM. Use Sync on the other deck to align its beat grid.")
  }catch(error){if(job===bpmAnalysisJobs[id]){$("bpm-info-"+id).textContent="BPM detection unavailable";say(error.message)}}
  finally{if(job===bpmAnalysisJobs[id]){button.disabled=!d.track;button.textContent="Detect BPM"}}
