@@ -77,7 +77,7 @@ export function renderDrawer(options: DrawerOptions) {
   let body = "";
   if (workspace) {
     // Core workspace is deliberately ungrouped and always visible.
-    body += '<section class="od-section od-core" aria-label="Core and daily workspace">' +
+    body += '<section class="od-section od-core" aria-label="Core and daily workspace"><div class="od-section-title od-section-heading">Core / Daily Workspace</div>' +
       row(homeHref, "Home", "Home") +
       app("/drive", "Drive") +
       app("/office", "Office Suite") +
