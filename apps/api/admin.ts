@@ -137,12 +137,12 @@ async function accountAccess(pool:Pool,id:string) {
     }))}};
 }
 
-async function studentEvidenceUrl(key:string,primary?:FileStorage,legacy?:FileStorage):Promise<string|null>{
+async function studentEvidenceUrl(key:string,filename:string,primary?:FileStorage,legacy?:FileStorage):Promise<string|null>{
  for(const candidate of [primary,legacy]){
   if(!candidate)continue;
   try{
    if(candidate.size)await candidate.size(key);
-   return await candidate.downloadUrl(key,undefined,300);
+   return await candidate.downloadUrl(key,filename,300);
   }catch{}
  }
  return null;
@@ -162,8 +162,8 @@ export async function adminRead(pool: Pool, view: string, query: URLSearchParams
     id:row.id,ownerId:row.owner_id,email:row.email,institutionEmail:row.institution_email,
     emailVerifiedAt:row.email_verified_at,details:row.application_details??{},status:row.status,submittedAt:row.submitted_at,
     reviewedAt:row.reviewed_at,rejectionReason:row.rejection_reason,
-    studentIdUrl:await studentEvidenceUrl(row.student_id_object_key,storage,legacyStorage),
-    selfieUrl:await studentEvidenceUrl(row.selfie_object_key,storage,legacyStorage)
+    studentIdUrl:await studentEvidenceUrl(row.student_id_object_key,`student-id.${row.application_details?.studentIdMimeType==="application/pdf"?"pdf":row.application_details?.studentIdMimeType==="image/png"?"png":"jpg"}`,storage,legacyStorage),
+    selfieUrl:await studentEvidenceUrl(row.selfie_object_key,`student-selfie.${row.application_details?.selfieMimeType==="image/png"?"png":"jpg"}`,storage,legacyStorage)
   })));
   return {submissions};
  }
