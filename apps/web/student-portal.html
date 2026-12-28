@@ -188,11 +188,15 @@ h1{margin:0;color:#092d70;font-size:clamp(2.1rem,5vw,3.7rem);letter-spacing:-.05
 <div id="student-verification-state" class="state" role="status">Checking your verification status…</div>
 <div id="student-verification-form-wrap" class="hidden">
 <form id="student-verification-form">
-<label>College or university email address<input type="email" name="institutionEmail" autocomplete="email" maxlength="254" required placeholder="you@university.ac.uk"></label>
+<label>College or university name<input type="text" name="institutionName" maxlength="160" required autocomplete="organization" placeholder="Name of your college or university"></label>
+<label>Institution email address<input type="email" name="institutionEmail" autocomplete="email" maxlength="254" required placeholder="you@university.ac.uk"></label>
+<label>Course or programme<input type="text" name="course" maxlength="160" required placeholder="e.g. BA Business Management"></label>
+<label>Expected graduation year<input type="number" name="graduationYear" min="2026" max="2045" step="1" required placeholder="2028"></label>
 <label>Student ID (PDF, JPG or PNG, up to 3 MB)<input type="file" name="studentId" accept="application/pdf,image/jpeg,image/png" required></label>
 <label>Selfie photograph (JPG or PNG, up to 3 MB)<input type="file" name="selfie" accept="image/jpeg,image/png" required></label>
-<p class="muted">Documents are stored privately and only made available to authorised student-verification reviewers. Do not upload unrelated personal documents. Your institution email is reviewed alongside the evidence; this form does not automatically verify that mailbox.</p>
-<button type="submit">Submit for student review</button>
+<label class="student-consent"><input type="checkbox" name="consent" required> I confirm these details and documents are genuine and agree that OneDock may use them to assess my student discount eligibility.</label>
+<p class="muted">Your student ID and selfie are stored privately and shown only to authorised reviewers. They are used for eligibility review, not published on your profile. Your institution email is not automatically verified; the application is assessed manually. Do not upload unrelated personal documents.</p>
+<button type="submit">Submit student application</button>
 </form>
 </div>
 </section>
