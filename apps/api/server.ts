@@ -853,6 +853,13 @@ scripts.set("/sign.js",webFile("sign.js"));
       res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
       res.setHeader("X-Content-Type-Options", "nosniff");
       res.end(readFileSync(new URL("../web/student-mascot.webp", import.meta.url)));
+
+    } else if (req.method === "GET" && pathname === "/student-mascot.jpeg") {
+      // Serve the JPEG as binary data: webFile() reads UTF-8 text and must not be used for images.
+      res.setHeader("Content-Type", "image/jpeg");
+      res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.end(readFileSync(new URL("../web/student-mascot.jpeg", import.meta.url)));
     } else if (req.method === "GET" && page) {
       res.setHeader("Content-Type", "text/html; charset=utf-8");
       res.setHeader("Referrer-Policy", "no-referrer");
