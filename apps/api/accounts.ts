@@ -452,7 +452,7 @@ export function createAccounts({pool, origin, key, sendLink, storage, studentVer
         const query=new URLSearchParams(req.url?.split("?")[1]),isFlow=query.get("source")==="flow",id=folderId(query.get("id"),isFlow?"track":"file");
         const url=isFlow?await flowStream(pool,storage,id):await openFileMedia(pool,storage,owner,new URLSearchParams({id}),"audio");
         const mediaType=isFlow?"audio/mpeg":await mediaContentType(pool,owner,new URLSearchParams({id}),"audio");
-        const range=req.headers.range;if(range&&!/^bytes=\\d*-\\d*$/.test(range))fail(416,"Invalid media range.");
+        const range=req.headers.range;if(range&&!/^bytes=\d*-\d*$/.test(range))fail(416,"Invalid media range.");
         const controller=new AbortController(),abort=()=>controller.abort();res.once("close",abort);
         try{
           const upstream=await fetch(url,{headers:range?{Range:range}:{},signal:controller.signal,redirect:"error"});
