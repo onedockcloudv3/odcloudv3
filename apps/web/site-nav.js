@@ -44,7 +44,7 @@ const menus=[...document.querySelectorAll(".zunko-app-switcher,.zunko-account-me
    const res=await fetch("/api/account/subscriptions",{credentials:"same-origin",cache:"no-store"});
    if(host){
      host.replaceChildren();
-     if(res.ok)host.append(make("/account","Account settings"),make("/storage","Subscriptions"),make("/my-addons","My Add-ons"),make("/help","Help Center"),make("/","Sign out",true));
+     if(res.ok)host.append(make("/account","Account settings"),make("/storage","Subscriptions"),make("/my-addons","My Add-ons"),make("/","Sign out",true));
      else host.append(make("/account","Sign In"),make("/account?mode=register","Register"));
    }
    if(res.ok&&mobileMenu){
@@ -100,7 +100,7 @@ void refreshRailStorage();setInterval(()=>{if(!document.hidden)void refreshRailS
 document.querySelectorAll("[data-zunko-search]").forEach(trigger=>{trigger.onclick=()=>{const d=document.createElement("dialog");d.className="zunko-text-dialog zunko-workspace-search";const h=document.createElement("h2");h.textContent="Search workspace applications";const input=document.createElement("input");input.type="search";input.placeholder="Find an application, setting or file";input.setAttribute("aria-label","Search applications");const results=document.createElement("div");const links=[...document.querySelectorAll(".od-drawer a[href],.zunko-app-panel a,.zunko-app-dock a")].filter(a=>!a.hasAttribute("data-zunko-signout"));function render(){results.replaceChildren();const seen=new Set();for(const a of links){const label=a.textContent.trim();if(!label.toLowerCase().includes(input.value.toLowerCase())||seen.has(a.href))continue;seen.add(a.href);const link=a.cloneNode(true);results.append(link);}if(input.value.trim()){const file=document.createElement("a");file.href="/drive?"+new URLSearchParams({q:input.value.trim().slice(0,200)});file.textContent="Search Drive files for "+input.value.trim();results.append(file);}if(!results.children.length)results.textContent="No matching applications.";}input.oninput=render;const close=document.createElement("button");close.textContent="Close";close.onclick=()=>d.close();d.append(h,input,results,close);document.body.append(d);d.addEventListener("close",()=>d.remove(),{once:true});render();d.showModal();input.focus();};});
 
 /* Shared disclosure controller, including dynamically rendered item menus. */
-const disclosureSelector="details.zunko-app-switcher,details.zunko-account-menu,details.zunko-mobile-menu,details.action-menu,details.switcher";
+const disclosureSelector="details.zunko-app-switcher,details.zunko-account-menu,details.od-account-menu,details.zunko-mobile-menu,details.action-menu,details.switcher";
 const disclosures=()=>[...document.querySelectorAll(disclosureSelector)];
 document.addEventListener("toggle",e=>{
  const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.matches(disclosureSelector))return;
