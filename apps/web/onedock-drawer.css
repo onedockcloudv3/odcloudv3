@@ -266,3 +266,10 @@ body.od-drawer-open :is(.chase-launcher,.onedock-back-to-top,.onedock-activity-t
   .od-nav-badge{margin-right:8px}
   .od-account-links{padding-left:34px}
 }
+
+/* Keep system shortcuts and the account popover reachable at the bottom of the drawer. */
+.od-system-footer{
+  position:sticky;bottom:0;z-index:2;
+  padding:10px 0 max(8px,env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(6,21,47,.88),#06152f 16%);
+}
