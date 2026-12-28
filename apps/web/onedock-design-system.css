@@ -8,10 +8,11 @@
   --od-radius-sm:8px;--od-radius-md:12px;--od-radius-lg:18px;
   --od-space-1:4px;--od-space-2:8px;--od-space-3:12px;--od-space-4:16px;--od-space-5:20px;--od-space-6:24px;--od-space-8:32px;
   --od-content-max:1600px;--od-sidebar-width:248px;--od-header-height:64px;
-  --od-bg:#f7f9fc;--od-surface:#fff;--od-surface-raised:#fff;--od-surface-muted:#f1f4f8;
+  --od-bg:#F9FAFA;--od-surface:#fff;--od-surface-raised:#fff;--od-surface-muted:#EAF6FA;
   --od-header:#fff;--od-card:#fff;--od-accent-yellow:#d4a900;
-  --od-text:#172033;--od-text-muted:#526174;--od-text-subtle:#718096;
-  --od-border:#dce3ec;--od-accent:#125bc2;--od-accent-ink:#fff;--od-accent-soft:#e8f0ff;--od-accent-hover:#08469f;
+  --od-text:#032851;--od-text-muted:#33516A;--od-text-subtle:#58748A;
+  --od-border:#CFE7F0;--od-accent:#07AFEC;--od-accent-ink:#032851;--od-accent-soft:#E2F6FD;--od-accent-hover:#0595C9;
+  --od-accent-secondary:#FC2C83;--od-blue:#184A8D;--od-navy:#032851;
   --od-success:#16834a;--od-warning:#a45b08;--od-danger:#c43c45;
   --od-shadow-sm:0 1px 3px #14203912;--od-shadow-md:0 8px 24px #14203916;--od-focus:0 0 0 3px color-mix(in srgb,var(--od-accent) 28%,transparent);
   /* Legacy compatibility aliases. Migrate app styles to --od-* over time. */
