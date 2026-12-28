@@ -347,6 +347,7 @@ scripts.set("/sign.js",webFile("sign.js"));
     ["/images/Onedock_Logo_radio.png", "image/png"],
     ["/images/Onedock_Logo_transfer.png", "image/png"],
     ["/images/Onedock_Logo_videos.png", "image/png"],
+    ["/images/1dsrudent-mascot01sl.jpeg", "image/jpeg"],
   ]);
 
   const brandAssets = new Map([
