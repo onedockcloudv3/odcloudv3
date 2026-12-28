@@ -57,19 +57,19 @@ export function renderDrawer(options: DrawerOptions) {
   const {current, workspace, homeHref, items, accounts, appRoute} = options;
   const isCurrent = (href: string) => href === current;
 
-  const link = (href: string, label: string, icon = "", extra = "") =>
-    `<a class="od-link" href="${escapeHtml(href)}" target="_self"${icon ? ` data-nav-icon="${escapeHtml(icon)}"` : ""}${isCurrent(href) ? ' aria-current="page"' : ""}${extra}>${escapeHtml(label)}</a>`;
+  const link = (href: string, label: string, icon = "", extra = "", target = "_self") =>
+    `<a class="od-link" href="${escapeHtml(href)}" target="${target}"${target === "_blank" ? ' rel="noopener noreferrer"' : ""}${icon ? ` data-nav-icon="${escapeHtml(icon)}"` : ""}${isCurrent(href) ? ' aria-current="page"' : ""}${extra}>${escapeHtml(label)}</a>`;
 
-  function row(href: string, label: string, icon = "", badge = "") {
+  function row(href: string, label: string, icon = "", badge = "", target = "_self") {
     const badgeMarkup = badge ? `<span class="od-nav-badge" aria-label="${escapeHtml(badge)}">${escapeHtml(badge)}</span>` : "";
-    return `<div class="od-item" data-od-app="${escapeHtml(href)}"><div class="od-row">${link(href, label, icon)}${badgeMarkup}</div></div>`;
+    return `<div class="od-item" data-od-app="${escapeHtml(href)}"><div class="od-row">${link(href, label, icon, "", target)}${badgeMarkup}</div></div>`;
   }
 
   const byHref = new Map<string, DrawerItem>(items.map(item => [appRoute(item.href), item] as const));
-  const app = (href: string, label: string, icon = label) => {
+  const app = (href: string, label: string, icon = label, target = "_self") => {
     const item = byHref.get(href);
     if (!item || !(item.desktop || item.mobile)) return "";
-    return row(href, label, item.icon || icon, item.badge || "");
+    return row(target === "_blank" ? "https://pulsedeck.onedock.cloud" : href, label, item.icon || icon, item.badge || "", target);
   };
   const sectionTitle = (label: string) =>
     `<summary class="od-section-title"><span>${escapeHtml(label)}</span><span class="od-section-chevron" aria-hidden="true">${chevron}</span></summary>`;
@@ -90,7 +90,7 @@ export function renderDrawer(options: DrawerOptions) {
     // Creative and occasional-use apps stay available without dominating the menu.
     const media = [
       app("/photos", "Photos"), app("/music", "Music"), app("/videos", "Videos"),
-      app("/dj", "DJ Studio"), app("/radio", "Radio")
+      app("/radio", "Radio"), app("/dj", "PulseDeck", "DJ Studio", "_blank")
     ].join("");
     if (media) body += `<details class="od-section od-collapsible" data-nav-group="Media & Studio">${sectionTitle("Media & Studio")}${media}</details>`;
 
