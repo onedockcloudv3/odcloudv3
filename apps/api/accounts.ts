@@ -425,7 +425,7 @@ export function createAccounts({pool, origin, key, sendLink, storage, studentVer
         return respond(await exchangeCompanionCode(pool,field(body,"code"),field(body,"code_verifier"),field(body,"client_id"),field(body,"redirect_uri")));
       }
       if(action==="companion/revoke"&&req.method==="POST"){
-        if(req.headers.origin!==extensionOrigin&&req.headers.origin!==pulsedeckOrigin)fail(403,"Unregistered application origin.");
+        if(req.headers.origin!==extensionOrigin&&!pulsedeckOrigins.has(req.headers.origin??""))fail(403,"Unregistered application origin.");
         return respond(await revokeCompanionToken(pool,req.headers.authorization));
       }
       if(action==="pulsedeck/music/files"&&req.method==="GET"){
