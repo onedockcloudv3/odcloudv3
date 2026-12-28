@@ -128,6 +128,52 @@ h1{margin:0;color:#092d70;font-size:clamp(2.1rem,5vw,3.7rem);letter-spacing:-.05
 .planner-storage-note{margin:14px 0 0}
 @media(max-width:650px){.planner-grid{grid-template-columns:1fr}.planner-wide{grid-column:auto}.planner-stats{gap:7px}.planner-stats>div{padding:10px}.planner-form{grid-template-columns:1fr}.planner-form label{grid-column:1/-1}.planner-summary{width:100%}}
 
+
+/* Student Hub dark-surface contrast override — keep every portal panel readable. */
+:root{color-scheme:dark;--sp-ink:#f8fafc;--sp-blue:#60a5fa;--sp-muted:#c4cfdf;--sp-line:#45566e}
+body{background:#000f2f!important;color:#f8fafc!important}
+.portal-hero,.account-strip,.card,.student-verify,.student-planner{
+  background:#1c2634!important;color:#f8fafc!important;border:1px solid #45566e!important;
+  color-scheme:dark;box-shadow:none
+}
+.portal-hero{background:linear-gradient(125deg,#1c2634,#243449)!important}
+.portal-hero h1,.portal-hero p,.portal-hero .eyebrow,
+.account-strip strong,.account-strip span,.account-strip .status,
+.card h2,.card p,.card a,.student-verify h2,.student-verify p,
+.student-verify label,.student-verify .muted,
+.planner-heading h2,.planner-heading p,.planner-eyebrow,
+.planner-summary strong,.planner-summary span,.planner-stats strong,
+.planner-stats span,.planner-panel h3,.planner-panel-head p,
+.planner-item strong,.planner-item small,.planner-help,.planner-storage-note{
+  color:#f8fafc!important;opacity:1!important
+}
+.portal-hero .eyebrow,.planner-eyebrow,.card-icon{color:#60a5fa!important}
+.portal-hero p,.account-strip span,.account-strip .status,.card p,
+.student-verify p,.student-verify .muted,.planner-heading p,
+.planner-summary span,.planner-stats span,.planner-panel-head p,
+.planner-item small,.planner-help,.planner-storage-note{color:#c4cfdf!important}
+.portal-links a,.portal-links button{background:#26364d!important;color:#f8fafc!important;border-color:#526780!important}
+.card a,.student-verify button,.planner-primary{color:#fff!important}
+.student-verify input,.planner-form input,.planner-form select,.planner-form textarea{
+  background:#101b2c!important;color:#f8fafc!important;border:1px solid #526780!important
+}
+.student-verify .state,.student-verify #student-offer-eligibility,
+#student-checkout-status{background:#26364d!important;color:#f8fafc!important;border-color:#526780!important}
+.student-verify .state.approved{background:#153d30!important;color:#bbf7d0!important;border-color:#28734d!important}
+.student-verify .state.rejected{background:#482525!important;color:#fecaca!important;border-color:#8b3b3b!important}
+.planner-summary,.planner-stats>div,.planner-panel,.planner-form-wrap{
+  background:#101b2c!important;color:#f8fafc!important;border-color:#45566e!important
+}
+.planner-add,.planner-secondary,.planner-item-actions button{
+  background:#26364d!important;color:#f8fafc!important;border-color:#526780!important
+}
+.planner-empty,.planner-item{background:#26364d!important;color:#f8fafc!important;border-color:#45566e!important}
+.planner-pill,.planner-countdown{background:#173b60!important;color:#bfdbfe!important}
+.planner-progress{background:#35465c!important}
+.planner-form label,.planner-form-head h3{color:#f8fafc!important}
+.planner-form-head button{color:#e2e8f0!important}
+.portal-banner{background:linear-gradient(110deg,#073b9b,#087fe5)!important}
+
 </style>
 </head>
 <body>
