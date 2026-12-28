@@ -80,6 +80,7 @@ type User = {
 export type AccountOptions = {
   pool: Pool;
   storage?: FileStorage;
+  studentVerificationStorage?: FileStorage;
   origin: string;
   key: Buffer;
   sendLink: (email: string, purpose: Purpose | "change-email" | "transfer", url: string) => Promise<void>;
@@ -159,7 +160,7 @@ export function requestSessionHash(req:IncomingMessage,origin:string) {
   return tokenPattern.test(session)?digest(session):"";
 }
 
-export function createAccounts({pool, origin, key, sendLink, storage, sendWelcome, sendOfficeInvitation, onError}: AccountOptions) {
+export function createAccounts({pool, origin, key, sendLink, storage, studentVerificationStorage, sendWelcome, sendOfficeInvitation, onError}: AccountOptions) {
   let activeUploads = 0;
   const secure = origin.startsWith("https:");
   const cookieName = secure ? "__Host-zunko_session" : "zunko_session";
@@ -517,7 +518,7 @@ export function createAccounts({pool, origin, key, sendLink, storage, sendWelcom
           if(action==="admin/capabilities")return respond(grant);
           authorize(grant,action.slice(6));
           await rateLimit("admin-read",actor.id,120,60);
-          return respond(await adminRead(pool,action.slice(6),serviceQuery,storage));
+          return respond(await adminRead(pool,action.slice(6),serviceQuery,action.slice(6)==="student-verifications"?studentVerificationStorage:storage));
         }
         if (req.method !== "POST" || req.headers.origin !== origin || action !== "admin/action") {
           fail(403,"Admin action requires a same-origin request.");
@@ -550,7 +551,7 @@ export function createAccounts({pool, origin, key, sendLink, storage, sendWelcom
       if(action==="student-verification-submit"&&req.method==="POST"){
         if(req.headers.origin!==origin)fail(403,"Same-origin request required.");
         const user=await sessionUser(pool,sessionHash);
-        if(!storage)fail(503,"Secure document storage is unavailable.");
+        if(!studentVerificationStorage)fail(503,"Student verification document storage is unavailable.");
         await rateLimit("student-verification-submit",user.id,3,86400);
         const body=await readBody(req,9*1024*1024);
         await pool.query("ALTER TABLE student_verifications ADD COLUMN IF NOT EXISTS application_details jsonb NOT NULL DEFAULT '{}'::jsonb");
@@ -582,8 +583,8 @@ export function createAccounts({pool, origin, key, sendLink, storage, sendWelcom
         const selfieKey="student-verification/"+user.id+"/"+token();
         let idStored=false,selfieStored=false;
         try{
-          await storage.upload(idKey,idBytes);idStored=true;
-          await storage.upload(selfieKey,selfieBytes);selfieStored=true;
+          await studentVerificationStorage.upload(idKey,idBytes);idStored=true;
+          await studentVerificationStorage.upload(selfieKey,selfieBytes);selfieStored=true;
           const result=await transaction(async db=>{
             await db.query("SELECT id FROM users WHERE id=$1 FOR UPDATE",[user.id]);
             await sessionUser(db,sessionHash);
@@ -594,12 +595,12 @@ export function createAccounts({pool, origin, key, sendLink, storage, sendWelcom
               VALUES($1,$2,$3,$4,'pending',$5::jsonb) RETURNING id,status,submitted_at`,[user.id,institutionEmail,idKey,selfieKey,JSON.stringify(applicationDetails)]);
             return {created,previous:latest?{id:latest.student_id_object_key,selfie:latest.selfie_object_key}:null};
           });
-          if(result.previous){await storage.remove(result.previous.id).catch(()=>{});await storage.remove(result.previous.selfie).catch(()=>{});}
+          if(result.previous){await studentVerificationStorage.remove(result.previous.id).catch(()=>{});await studentVerificationStorage.remove(result.previous.selfie).catch(()=>{});}
           res.statusCode=201;
           return respond({verification:{status:result.created.status,submittedAt:result.created.submitted_at}});
         }catch(error){
-          if(idStored)await storage.remove(idKey).catch(()=>{});
-          if(selfieStored)await storage.remove(selfieKey).catch(()=>{});
+          if(idStored)await studentVerificationStorage.remove(idKey).catch(()=>{});
+          if(selfieStored)await studentVerificationStorage.remove(selfieKey).catch(()=>{});
           throw error;
         }
       }
