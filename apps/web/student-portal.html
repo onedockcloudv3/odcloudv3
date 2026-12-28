@@ -128,6 +128,103 @@ h1{margin:0;color:#092d70;font-size:clamp(2.1rem,5vw,3.7rem);letter-spacing:-.05
 .planner-storage-note{margin:14px 0 0}
 @media(max-width:650px){.planner-grid{grid-template-columns:1fr}.planner-wide{grid-column:auto}.planner-stats{gap:7px}.planner-stats>div{padding:10px}.planner-form{grid-template-columns:1fr}.planner-form label{grid-column:1/-1}.planner-summary{width:100%}}
 
+
+/* Mobile/dark-mode contrast correction for Student Planner Pro.
+   Keep the planner's light card surfaces and force readable foregrounds even
+   when the site-wide dark theme applies broad text/opacity overrides. */
+#student-planner,
+#student-planner .planner-panel,
+#student-planner .planner-stats > div,
+#student-planner .planner-form-wrap {
+  color-scheme: light !important;
+  background-color: #ffffff !important;
+  color: #173a69 !important;
+  opacity: 1 !important;
+}
+#student-planner .planner-panel { background-color: #fbfdff !important; }
+#student-planner .planner-stats > div { background-color: #f7fbff !important; }
+#student-planner .planner-form-wrap { background-color: #f4f9ff !important; }
+#student-planner :is(h2,h3,strong,label,.planner-item-main, .planner-item-actions,
+  .planner-panel-head, .planner-heading, .planner-stats, .planner-summary,
+  .planner-empty, .planner-help, .planner-storage-note, .planner-item small,
+  .planner-item span, .planner-form-head) {
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+#student-planner .planner-heading h2,
+#student-planner .planner-panel h3,
+#student-planner .planner-form-head h3,
+#student-planner .planner-stats strong,
+#student-planner .planner-item strong,
+#student-planner .planner-form label {
+  color: #092d70 !important;
+}
+#student-planner .planner-heading > div > p:not(.planner-eyebrow),
+#student-planner .planner-panel-head p,
+#student-planner .planner-stats span,
+#student-planner .planner-summary span,
+#student-planner .planner-empty,
+#student-planner .planner-item small,
+#student-planner .planner-help,
+#student-planner .planner-storage-note {
+  color: #425e7d !important;
+}
+#student-planner .planner-summary {
+  background: #eaf4ff !important;
+}
+#student-planner .planner-summary strong,
+#student-planner .planner-eyebrow { color: #075bb4 !important; }
+#student-planner .planner-item {
+  background: #ffffff !important;
+  border-color: #d5e2ef !important;
+}
+#student-planner .planner-add,
+#student-planner .planner-secondary,
+#student-planner .planner-item-actions button {
+  background: #eaf4ff !important;
+  color: #07529b !important;
+  border: 1px solid #a9c9e8 !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+#student-planner .planner-primary {
+  background: #075fc4 !important;
+  color: #ffffff !important;
+  border: 1px solid #064b9b !important;
+  opacity: 1 !important;
+}
+#student-planner .planner-form input,
+#student-planner .planner-form select,
+#student-planner .planner-form textarea {
+  background: #ffffff !important;
+  color: #173a69 !important;
+  border-color: #a9c9e8 !important;
+  opacity: 1 !important;
+}
+#student-planner .planner-pill,
+#student-planner .planner-countdown {
+  background: #e5f1ff !important;
+  color: #07529b !important;
+  opacity: 1 !important;
+}
+#student-planner .planner-countdown.soon { background: #fff2df !important; color: #814400 !important; }
+#student-planner .planner-countdown.today { background: #fff0ef !important; color: #8b241f !important; }
+#student-planner .planner-item.done { opacity: 1 !important; }
+#student-planner .planner-item.done .planner-item-main { opacity: 1 !important; }
+#student-planner :is(button,input,select,textarea):focus-visible {
+  outline: 3px solid #e5a900 !important;
+  outline-offset: 2px !important;
+}
+@media (max-width: 650px) {
+  #student-planner { padding: 16px !important; }
+  #student-planner .planner-stats strong { font-size: 21px !important; }
+  #student-planner .planner-stats span { font-size: 12px !important; }
+  #student-planner .planner-panel { padding: 15px !important; }
+  #student-planner .planner-add,
+  #student-planner .planner-secondary,
+  #student-planner .planner-primary { min-height: 42px; }
+}
+
 </style>
 </head>
 <body>
