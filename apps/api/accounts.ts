@@ -539,6 +539,60 @@ export function createAccounts({pool, origin, key, sendLink, storage, sendWelcom
         }
         return respond(result.result);
       }
+      if(action==="student-verification-status"&&req.method==="GET"){
+        const user=await sessionUser(pool,sessionHash);
+        res.setHeader("Cache-Control","private, no-store");
+        const {rows:[record]}=await pool.query(`SELECT id,institution_email,email_verified_at,status,submitted_at,reviewed_at,rejection_reason
+          FROM student_verifications WHERE owner_id=$1 ORDER BY submitted_at DESC LIMIT 1`,[user.id]);
+        return respond({verification:record?{status:record.status,institutionEmail:record.institution_email,emailVerifiedAt:record.email_verified_at,submittedAt:record.submitted_at,reviewedAt:record.reviewed_at,rejectionReason:record.rejection_reason}:null});
+      }
+      if(action==="student-verification-submit"&&req.method==="POST"){
+        if(req.headers.origin!==origin)fail(403,"Same-origin request required.");
+        const user=await sessionUser(pool,sessionHash);
+        if(!storage)fail(503,"Secure document storage is unavailable.");
+        await rateLimit("student-verification-submit",user.id,3,86400);
+        const body=await readBody(req,9*1024*1024);
+        const institutionEmail=field(body,"institutionEmail").trim().toLowerCase();
+        if(!validEmail(institutionEmail))fail(400,"Enter a valid college or university email address.");
+        const decode=(value:unknown,label:string,allowed:string[])=>{
+          if(typeof value!=="string"||value.length>4*1024*1024*1.4)fail(400,label+" file is too large or invalid.");
+          const match=/^data:(application\/pdf|image\/jpeg|image\/png);base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
+          if(!match||!allowed.includes(match[1]))fail(400,"Upload "+label.toLowerCase()+" as a PDF, JPG or PNG file.");
+          const bytes=Buffer.from(match[2],"base64");
+          if(!bytes.length||bytes.length>3*1024*1024||bytes.toString("base64").replace(/=+$/,"")!==match[2].replace(/=+$/,""))fail(400,label+" file must be no larger than 3 MB.");
+          const pdf=bytes.subarray(0,5).toString()==="%PDF-";
+          const jpeg=bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff;
+          const png=bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+          if(!(match[1]==="application/pdf"&&pdf)&&!(match[1]==="image/jpeg"&&jpeg)&&!(match[1]==="image/png"&&png))fail(400,label+" file contents do not match the selected file type.");
+          return bytes;
+        };
+        const idBytes=decode(body.studentId,"Student ID",["application/pdf","image/jpeg","image/png"]);
+        const selfieBytes=decode(body.selfie,"Selfie",["image/jpeg","image/png"]);
+        const idKey="student-verification/"+user.id+"/"+token();
+        const selfieKey="student-verification/"+user.id+"/"+token();
+        let idStored=false,selfieStored=false;
+        try{
+          await storage.upload(idKey,idBytes);idStored=true;
+          await storage.upload(selfieKey,selfieBytes);selfieStored=true;
+          const result=await transaction(async db=>{
+            await db.query("SELECT id FROM users WHERE id=$1 FOR UPDATE",[user.id]);
+            await sessionUser(db,sessionHash);
+            const {rows:[latest]}=await db.query("SELECT status,student_id_object_key,selfie_object_key FROM student_verifications WHERE owner_id=$1 ORDER BY submitted_at DESC LIMIT 1 FOR UPDATE",[user.id]);
+            if(latest?.status==="approved")fail(409,"Your student status is already approved.");
+            if(latest?.status==="pending")fail(409,"Your student verification is already awaiting review.");
+            const {rows:[created]}=await db.query(`INSERT INTO student_verifications(owner_id,institution_email,student_id_object_key,selfie_object_key,status)
+              VALUES($1,$2,$3,$4,'pending') RETURNING id,status,submitted_at`,[user.id,institutionEmail,idKey,selfieKey]);
+            return {created,previous:latest?{id:latest.student_id_object_key,selfie:latest.selfie_object_key}:null};
+          });
+          if(result.previous){await storage.remove(result.previous.id).catch(()=>{});await storage.remove(result.previous.selfie).catch(()=>{});}
+          res.statusCode=201;
+          return respond({verification:{status:result.created.status,submittedAt:result.created.submitted_at}});
+        }catch(error){
+          if(idStored)await storage.remove(idKey).catch(()=>{});
+          if(selfieStored)await storage.remove(selfieKey).catch(()=>{});
+          throw error;
+        }
+      }
       await requireService(pool,accountServices(action,serviceQuery));
       const gatedFeature=endpointFeature(action,req.method);
       if(gatedFeature&&action!=="drive/musicbrainz"){const owner=await sessionUser(pool,sessionHash);if(req.method==="POST"&&req.headers.origin!==origin)fail(403,"Same-origin request required.");await enforceConfiguredAccess(pool,owner.id,gatedFeature); }
