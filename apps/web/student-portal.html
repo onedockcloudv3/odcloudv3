@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Your OneDock Student Hub portal. Access your study tools, student offers and account.">
+<link rel="icon" href="/onedock-icon.svg">
+<link rel="stylesheet" href="/brand.css">
+<title>Student Portal — OneDock</title>
+<style>
+:root{color-scheme:light;--sp-ink:#092d70;--sp-blue:#0876df;--sp-muted:#526985;--sp-line:#d9e7f6}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f8ff;color:var(--sp-ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.portal{width:min(1120px,calc(100% - 36px));margin:34px auto 70px}
+.portal-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.portal-brand{font-size:14px;font-weight:850;letter-spacing:.12em;text-transform:uppercase;color:#1768b8}
+.portal-links{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.portal-links a,.portal-links button{border:1px solid #c9dced;border-radius:10px;padding:9px 13px;background:#fff;color:#1459a5;text-decoration:none;font:inherit;font-weight:750;cursor:pointer}
+.portal-hero{display:grid;grid-template-columns:1.25fr .75fr;gap:22px;align-items:center;padding:clamp(24px,5vw,48px);border-radius:24px;background:linear-gradient(120deg,#fff,#e1f2ff);border:1px solid #c8e1f7;box-shadow:0 16px 40px #103d7014}
+.eyebrow{margin:0 0 8px;color:#0876df;font-size:12px;font-weight:900;letter-spacing:.15em;text-transform:uppercase}
+h1{margin:0;color:#092d70;font-size:clamp(2.1rem,5vw,3.7rem);letter-spacing:-.055em;line-height:1.05}
+.portal-hero p{max-width:650px;color:#425e7d;margin:14px 0 0}
+.student-mark{display:grid;place-items:center;min-height:190px;border-radius:20px;background:linear-gradient(140deg,#0753bf,#087fe5);color:#fff;font-size:76px;box-shadow:0 15px 28px #0753bf2b}
+.account-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0;padding:15px 18px;border:1px solid var(--sp-line);border-radius:14px;background:#fff}
+.account-strip strong{display:block;color:#092d70}.account-strip span{color:#526985;font-size:14px}
+.status{margin:0;color:#526985;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-top:20px}
+.card{display:flex;flex-direction:column;min-height:190px;padding:21px;border:1px solid var(--sp-line);border-radius:17px;background:#fff;box-shadow:0 7px 20px #103d700c}
+.card-icon{font-size:30px;color:#0876df}.card h2{margin:9px 0 5px;font-size:19px;color:#092d70}.card p{margin:0 0 15px;color:#526985;font-size:14px}
+.card a{margin-top:auto;align-self:flex-start;color:#075dc5;font-weight:850;text-decoration:none}.card a:hover{text-decoration:underline}
+.portal-banner{margin-top:20px;padding:22px 25px;border-radius:17px;background:linear-gradient(110deg,#073b9b,#087fe5);color:white}.portal-banner h2{margin:0 0 5px;font-size:23px}.portal-banner p{margin:0;color:#e3f2ff}
+[hidden]{display:none!important}
+.loading,.error{padding:24px;border-radius:14px;background:#fff;border:1px solid var(--sp-line);color:#092d70}
+.error{border-color:#f1b8b8;color:#8d2222}
+@media(max-width:760px){.portal-hero{grid-template-columns:1fr}.student-mark{min-height:120px;font-size:54px}.cards{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.portal{width:min(100% - 24px,1120px);margin-top:20px}.portal-top{align-items:flex-start;flex-direction:column}.portal-links{width:100%}.portal-links a,.portal-links button{flex:1;text-align:center}.cards{grid-template-columns:1fr}.portal-hero{padding:23px}.account-strip{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<!-- zunko-navigation -->
+<main class="portal">
+<div class="portal-top"><div class="portal-brand">✦ OneDock Student Hub</div><nav class="portal-links" aria-label="Student portal navigation"><a href="/student">Student Hub</a><a href="/account">Account settings</a><button id="student-signout" type="button">Sign out</button></nav></div>
+<div id="student-portal-loading" class="loading" role="status">Loading your Student Hub…</div>
+<div id="student-portal-error" class="error" role="alert" hidden></div>
+<div id="student-portal-content" hidden>
+<section class="portal-hero"><div><p class="eyebrow">Your student workspace</p><h1>Welcome back, <span id="student-name">student</span>.</h1><p>Your OneDock study space brings storage, Office tools, media and student offers together in one place.</p></div><div class="student-mark" aria-hidden="true">🎓</div></section>
+<div class="account-strip"><div><strong id="student-email">Signed in</strong><span>Your OneDock account is connected.</span></div><p class="status" id="student-security"></p></div>
+<section class="cards" aria-label="Student tools">
+<article class="card"><span class="card-icon" aria-hidden="true">☁</span><h2>Cloud Storage</h2><p>Keep coursework, research and project files together.</p><a href="/drive">Open OneDock Drive →</a></article>
+<article class="card"><span class="card-icon" aria-hidden="true">▣</span><h2>Office Online</h2><p>Work on documents, spreadsheets and presentations.</p><a href="/office">Open Office →</a></article>
+<article class="card"><span class="card-icon" aria-hidden="true">🔐</span><h2>Backup &amp; Vault</h2><p>Protect important study files and private information.</p><a href="/vault">Open Vault →</a></article>
+<article class="card"><span class="card-icon" aria-hidden="true">▶</span><h2>Media Player</h2><p>Keep your audio and video resources organised.</p><a href="/music">Open Media →</a></article>
+<article class="card"><span class="card-icon" aria-hidden="true">▦</span><h2>Organizer</h2><p>Use OneDock tools to keep your study work moving.</p><a href="/home">Open Workspace →</a></article>
+<article class="card"><span class="card-icon" aria-hidden="true">％</span><h2>Student Offers</h2><p>Review student storage deals and ask about eligibility.</p><a href="/student#student-offers">View student deals →</a></article>
+</section>
+<section class="portal-banner"><h2>Your Education. Our Support.</h2><p>Need help with a student offer? Contact the OneDock team and include your account email.</p></section>
+</div>
+</main>
+<script src="/student-portal.js?v=1" defer></script>
+</body>
+</html>
