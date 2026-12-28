@@ -197,6 +197,8 @@ if (pages && scripts) {
   pages.set("/student",webFile("student.html"));
   pages.set("/student/portal",webFile("student-portal.html"));
   pages.set("/student/offers",webFile("student-offers.html"));
+  pages.set("/student/deals",webFile("student-deals.html"));
+  scripts.set("/student-deals.js",webFile("student-deals.js"));
   scripts.set("/student-offers.js",webFile("student-offers.js"));
   scripts.set("/student-portal.js",webFile("student-portal.js"));
   scripts.set("/student-planner.js",webFile("student-planner.js"));
