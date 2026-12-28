@@ -16,7 +16,7 @@ test("workspace drawer renders the approved navigation order and always-visible 
   const html=renderDrawer({...base,current:"/home",workspace:true});
   assert.match(html,/id="od-drawer"[^>]*aria-hidden="true"[^>]*inert/);
   assert.match(html,/data-workspace="true"/);
-  const order=["Home","Drive","Office Suite","Sign","Backup &amp; Sync","Vault","Media &amp; Studio","Photos","Music","Videos","DJ Studio","Radio","Utilities &amp; Tools","Tools","Convert","Transfer","Booking","Life","Plans &amp; Perks","Students","Family","Business","OneDock Store","Subscriptions","My Add-ons","System &amp; Support","Install OneDock","System Status","Help Center"];
+  const order=["Core / Daily Workspace","Home","Drive","Office Suite","Sign","Backup &amp; Sync","Vault","Media &amp; Studio","Photos","Music","Videos","DJ Studio","Radio","Utilities &amp; Tools","Tools","Convert","Transfer","Booking","Life","Plans &amp; Perks","Students","Family","Business","OneDock Store","Subscriptions","My Add-ons","System &amp; Support","Install OneDock","System Status","Help Center"];
   let previous=-1;
   for(const label of order){const next=html.indexOf(label);assert.ok(next>previous,`Expected ${label} after previous navigation item`);previous=next;}
   assert.match(html,/<section class="od-section od-core"/);
