@@ -3,7 +3,7 @@ import {DriveError} from "./drive.ts";
 type DB=Pool|PoolClient;
 export async function pulsedeckSubscriptionStatus(db:DB,owner:string){
  const {rows:[row]}=await db.query("SELECT s.status,s.source,s.started_at,s.ends_at,u.verified_at,u.suspended_at FROM users u LEFT JOIN pulsedeck_subscriptions s ON s.owner_id=u.id WHERE u.id=$1",[owner]);
- const active=!!row&&["active","trialing"].includes(row.status)&&(!row.ends_at||new Date(row.ends_at).getTime()>Date.now());
+ const active=!!row&&(["active","trialing"].includes(row.status)||(row.status==="canceled"&&row.source==="stripe"&&!!row.ends_at))&&(!row.ends_at||new Date(row.ends_at).getTime()>Date.now());
  return {application:"pulsedeck",plan:active?"premium":"free",status:active?row.status:row?.status?"expired":"free",source:row?.source??"none",startedAt:row?.started_at??null,endsAt:row?.ends_at??null,trialUsed:!!row?.status,canStartTrial:!row?.status&&!!row?.verified_at&&!row?.suspended_at};
 }
 export async function startPulsedeckTrial(db:PoolClient,owner:string){
