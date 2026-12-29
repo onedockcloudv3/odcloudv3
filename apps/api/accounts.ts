@@ -17,6 +17,7 @@ import {trialStatus,activateTrial,stripeTrialCheckout} from "./trials.ts";
 import {shieldCheckout,shieldPrice,shieldBillingReady,changeSubscription,bundleCatalogue,bundleCheckout,petsCheckout,petsBillingReady,homeCheckout,homeBillingReady,estateCheckout,estateBillingReady,motorCheckout,motorBillingReady,financeCheckout,financeBillingReady,travelCheckout,travelBillingReady,heritageCheckout,heritageBillingReady,kitchenCheckout,kitchenBillingReady,lifeBillingIssue,signCheckout,signBillingStatus,lifeCompleteCheckout,lifeCompleteStatus,posPlusCheckout,posPlusStatus} from "./central-billing.ts";
 import {requirePremium,applicationEntitlement,applicationEntitlements,pulsedeckRecordingEntitlement} from "./entitlements.ts";
 import {centralSubscriptions} from "./subscriptions.ts";
+import {pulsedeckSubscriptionStatus,startPulsedeckTrial} from "./pulsedeck-subscriptions.ts";
 import {setPhotoHidden,hiddenPhotoIds,setAlbumPassword,createAlbumAccess,verifyAlbumAccess,privacyActivity,recordPhotoRedaction} from "./photo-privacy.ts";
 import {serviceFlags,serviceBlock,pageServices,musicFeatures, accountServices, adminRead, adminWrite, canAdminister, requireAdmin, requireService} from "./admin.ts";
 import {createBackups, downloadBackup, listBackups, listBackupSets, removeBackup, restoreBackup, setBackupRetention} from "./backup.ts";
@@ -859,6 +860,8 @@ export function createAccounts({pool, origin, key, sendLink, storage, studentVer
       if(action==="feature-usage"&&req.method==="GET"){const user=await sessionUser(pool,sessionHash);res.setHeader("Cache-Control","private, no-store");return respond(await featureUsage(pool,user.id));}
       if(action==="entitlements"&&req.method==="GET"){const user=await sessionUser(pool,sessionHash);res.setHeader("Cache-Control","private, no-store");return respond(await applicationEntitlements(pool,user.id));}
       if(action==="subscriptions"&&req.method==="GET"){const user=await sessionUser(pool,sessionHash);res.setHeader("Cache-Control","private, no-store");return respond(await centralSubscriptions(pool,user.id));}
+      if(action==="pulsedeck-subscription"&&req.method==="GET"){const user=await sessionUser(pool,sessionHash);res.setHeader("Cache-Control","private, no-store");return respond(await pulsedeckSubscriptionStatus(pool,user.id));}
+      if(action==="pulsedeck-trial-start"&&req.method==="POST"){if(req.headers.origin!==origin)fail(403,"Same-origin request required.");const user=await sessionUser(pool,sessionHash);await rateLimit("pulsedeck-trial-start",user.id,3,3600);return respond(await transaction(async db=>{await sessionUser(db,sessionHash);return startPulsedeckTrial(db,user.id);}));}
       if (action === "billing" && req.method === "GET") {
         const user = await sessionUser(pool, sessionHash);
         return respond(await billingOverview(pool, user.id));
