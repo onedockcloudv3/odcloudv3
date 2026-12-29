@@ -21,7 +21,7 @@ test("PulseDeck trial status reports an active trial and prevents another trial"
 });
 test("PulseDeck trial activation grants exactly fourteen days",async()=>{
  let sql="";
- const db={query:async(text)=>{sql=text;return {rows:[{ends_at:new Date(Date.now()+14*86400000)}]};}};
+ const db={query:async(text:any)=>{sql=text;return {rows:[{ends_at:new Date(Date.now()+14*86400000)}]};}};
  const result=await startPulsedeckTrial(db,"user-1");
  assert.equal(result.days,14);
  assert.equal(result.status,"trialing");
@@ -30,7 +30,7 @@ test("PulseDeck trial activation grants exactly fourteen days",async()=>{
 });
 test("admin PulseDeck upgrade creates an ongoing admin grant",async()=>{
  const calls=[];
- const db={query:async(text,values)=>{calls.push({text,values});if(text.startsWith("SELECT id,email"))return {rows:[{id:"user-2",email:"dj@example.com"}]};return {rows:[]};}};
+ const db={query:async(text:any,values:any[])=>{calls.push({text,values});if(text.startsWith("SELECT id,email"))return {rows:[{id:"user-2",email:"dj@example.com"}]};return {rows:[]};}};
  const result=await adminGrantPulsedeck(db,"admin-1",{email:"DJ@example.com"});
  assert.equal(result.status,"active");
  assert.equal(result.email,"dj@example.com");
