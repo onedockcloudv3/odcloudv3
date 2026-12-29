@@ -23,6 +23,7 @@ import {storageUsage,defaultDriveQuotaBytes} from "./drive-files.ts";
 import {setOfficePlan} from "./office.ts";
 import {infrastructureOverview,setInfrastructureToggle,scanInfrastructure} from "./infrastructure-admin.ts";
 import {mediaAdminRead,mediaAdminWrite} from "./media-admin.ts";
+import {adminPulsedeckSubscriptions,adminGrantPulsedeck} from "./pulsedeck-subscriptions.ts";
 import type {FileStorage} from "./drive-files.ts";
 
 export const adminServices = {
@@ -149,6 +150,7 @@ async function studentEvidenceUrl(key:string,filename:string,primary?:FileStorag
 }
 
 export async function adminRead(pool: Pool, view: string, query: URLSearchParams, storage?:FileStorage, legacyStorage?:FileStorage) {
+ if(view==="pulsedeck-subscriptions")return adminPulsedeckSubscriptions(pool,query.get("q")??"");
  if(view==="student-verifications"){
   const status=query.get("status")||"pending";
   if(!["pending","approved","rejected","all"].includes(status))throw new DriveError(400,"Invalid verification status.");
@@ -340,6 +342,7 @@ async function applyAdminChange(db:PoolClient,actor:AdminAccount,body:Record<str
   if(body.action==="promotion-create"||body.action==="promotion-disable"){const result=await (body.action==="promotion-create"?createPromotion:disablePromotion)(db,body);await audit(db,actor.id,"admin."+body.action+":"+String(body.code));return result;}
   if(body.action==="feature-access-save"||body.action==="feature-access-bulk"){const items=body.action==="feature-access-save"?[body]:body.items;if(!Array.isArray(items)||!items.length||items.length>accessFeatures.length)throw new DriveError(400,"Invalid policy selection.");for(const item of [...items].sort((a,b)=>String(a?.feature).localeCompare(String(b?.feature)))){if(!item||typeof item!=="object")throw new DriveError(400,"Invalid policy.");await saveAccessPolicy(db,item);await audit(db,actor.id,"admin.feature-access:"+String(item.feature)+":"+String(item.mode)+":"+String(item.limit??"")+":"+String(item.period??"month")+":"+String(item.premiumLimit??""));}return {ok:true};}
   if(body.action==="feature-access-reset"){const id=folderId(body.id,"account"),feature=String(body.feature);if(!accessFeatures.some(f=>f===feature))throw new DriveError(400,"Invalid feature.");await db.query("SELECT id FROM users WHERE id=$1 FOR UPDATE",[id]);await db.query("DELETE FROM central_feature_usage WHERE owner_id=$1 AND feature_key IN ($2,$3,$4) AND period=date_trunc(CASE WHEN feature_key LIKE '%:day' THEN 'day' WHEN feature_key LIKE '%:week' THEN 'week' ELSE 'month' END,now() AT TIME ZONE 'UTC')::date",[id,feature,feature+":day",feature+":week"]);await audit(db,actor.id,"admin.feature-access:reset:"+id+":"+feature);return {ok:true};}
+  if(body.action==="pulsedeck-grant"){const result=await adminGrantPulsedeck(db,actor.id,body);await audit(db,actor.id,"admin.pulsedeck-grant:"+result.email);return result;}
   if(body.action==="subscription-feature-save"||body.action==="subscription-plan-publish"){const result=await (body.action==="subscription-feature-save"?configurePlanFeature:publishPlan)(db,body);await audit(db,actor.id,"admin."+body.action+":"+String(body.service)+":"+String(body.planKey));return result;}
   if(body.action==="subscription-plan-save"){const result=await savePlanDraft(db,body);await audit(db,actor.id,"admin.subscription-plan:"+result.service+":"+result.key);return result;}
   if(body.action==="subscription-stripe-update"){const id=String(body.id??"");if(!/^sub_[A-Za-z0-9]+$/.test(id)||typeof body.cancelAtPeriodEnd!=="boolean")throw new DriveError(400,"Choose a valid Stripe subscription and renewal setting.");const found=await db.query("SELECT stripe_id FROM drive_billing_subscriptions WHERE stripe_id=$1",[id]);if(!found.rowCount)throw new DriveError(404,"Stripe subscription not found in OneDock.");await stripeRequest("subscriptions/"+id,{cancel_at_period_end:String(body.cancelAtPeriodEnd)},"onedock-admin-subscription-"+id+"-"+String(body.cancelAtPeriodEnd));await audit(db,actor.id,"admin.subscription-renewal:"+id+":"+(body.cancelAtPeriodEnd?"cancel-at-period-end":"resume"));return {ok:true};}
