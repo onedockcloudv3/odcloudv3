@@ -45,6 +45,8 @@ export async function pulsedeckRecordingEntitlement(db:DB,owner:string){
     AND (SELECT count(*) FROM central_group_members earlier WHERE earlier.group_id=g.id
       AND (earlier.joined_at,earlier.user_id)<=(m.joined_at,m.user_id))<g.seat_limit)))
   UNION
+  SELECT 'premium',s.status,'pulsedeck' FROM pulsedeck_subscriptions s WHERE s.owner_id=$1 AND s.status IN ('active','trialing') AND (s.ends_at IS NULL OR s.ends_at>now())
+  UNION
   SELECT 'premium','trialing','trial' WHERE EXISTS(
    SELECT 1 FROM central_trial_grants t WHERE t.owner_id=$1 AND t.revoked_at IS NULL AND t.ends_at>now())
  `,[owner]);
