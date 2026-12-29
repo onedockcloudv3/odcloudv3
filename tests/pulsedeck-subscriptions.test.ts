@@ -25,7 +25,7 @@ test("PulseDeck trial activation grants exactly fourteen days",async()=>{
  const result=await startPulsedeckTrial(db,"user-1");
  assert.equal(result.days,14);
  assert.equal(result.status,"trialing");
- assert.match(sql,/now()\+interval '14 days'/);
+ assert.match(sql,/now\(\)\+interval '14 days'/);
  assert.match(sql,/ON CONFLICT\(owner_id\) DO NOTHING/);
 });
 test("admin PulseDeck upgrade creates an ongoing admin grant",async()=>{
