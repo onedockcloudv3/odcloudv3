@@ -10,9 +10,9 @@ import {reconcileOfficeCustomer} from "./office-billing.ts";
 import {reconcile as reconcilePhotosCustomer} from "./photos-billing.ts";
 import {DriveError} from "./drive.ts";
 import {storageUsage} from "./drive-files.ts";
-const services=["drive","office","photos","bundle","vault_shield","life_pets","life_home","life_sign","life_complete","life_estate","life_motor","life_finance","life_travel","life_heritage","life_kitchen","pos_plus"] as const;
+const services=["drive","office","photos","bundle","vault_shield","life_pets","life_home","life_sign","life_complete","life_estate","life_motor","life_finance","life_travel","life_heritage","life_kitchen","pos_plus","pulsedeck"] as const;
 type Service=typeof services[number];
-const tables={drive:"drive_billing_customers",office:"office_billing_customers",photos:"photos_billing_customers",bundle:"central_bundle_customers",vault_shield:"vault_shield_customers",life_pets:"life_pets_customers",life_home:"life_home_customers",life_sign:"life_sign_customers",life_complete:"life_complete_customers",life_estate:"life_estate_customers",life_motor:"life_motor_customers",life_finance:"life_finance_customers",life_travel:"life_travel_customers",life_heritage:"life_heritage_customers",life_kitchen:"life_kitchen_customers",pos_plus:"pos_plus_customers"} as const;
+const tables={drive:"drive_billing_customers",office:"office_billing_customers",photos:"photos_billing_customers",bundle:"central_bundle_customers",vault_shield:"vault_shield_customers",life_pets:"life_pets_customers",life_home:"life_home_customers",life_sign:"life_sign_customers",life_complete:"life_complete_customers",life_estate:"life_estate_customers",life_motor:"life_motor_customers",life_finance:"life_finance_customers",life_travel:"life_travel_customers",life_heritage:"life_heritage_customers",life_kitchen:"life_kitchen_customers",pos_plus:"pos_plus_customers",pulsedeck:"pulsedeck_billing_customers"} as const;
 export function bundlePrice(plan:string,period:string){
  if(!["plus","premium500","premium","ultimate","ultimate3","ultimate5"].includes(plan)||!["monthly","annual"].includes(period))return undefined;
  const value=process.env["STRIPE_PRICE_BUNDLE_"+plan.toUpperCase()+"_"+period.toUpperCase()];
@@ -42,7 +42,7 @@ export async function processCentralWebhook(pool:Pool,raw:Buffer,signature:strin
  if(object?.metadata?.platform&&object.metadata.platform!=="zunko")return 200;
  const customer=object?.customer;if(typeof customer!=="string"||!/^cus_[A-Za-z0-9]+$/.test(customer))return 200;
  const db=await pool.connect();try{await db.query("BEGIN");const inserted=await db.query("INSERT INTO central_stripe_events(event_id) VALUES($1) ON CONFLICT DO NOTHING RETURNING event_id",[event.id]);
- if(inserted.rowCount){if(!object?.metadata?.service||object.metadata.service==="business")await businessEvent(db,object);if(!object?.metadata?.service||object.metadata.service==="family")await familyEvent(db,object);for(const service of services){if(object?.metadata?.service&&object.metadata.service!==service)continue;const found=await db.query("SELECT 1 FROM "+tables[service]+" WHERE stripe_customer=$1",[customer]);if(!found.rowCount)continue;await ({drive:reconcileDriveCustomer,office:reconcileOfficeCustomer,photos:reconcilePhotosCustomer,bundle:reconcileBundle,vault_shield:reconcileVaultShield,life_pets:reconcileLifePets,life_home:reconcileLifeHome,life_sign:reconcileLifeSign,life_complete:reconcileLifeComplete,life_estate:reconcileLifeEstate,life_motor:reconcileLifeMotor,life_finance:reconcileLifeFinance,life_travel:reconcileLifeTravel,life_heritage:reconcileLifeHeritage,life_kitchen:reconcileLifeKitchen,pos_plus:reconcilePosPlus}[service])(db,customer);}}
+ if(inserted.rowCount){if(!object?.metadata?.service||object.metadata.service==="business")await businessEvent(db,object);if(!object?.metadata?.service||object.metadata.service==="family")await familyEvent(db,object);for(const service of services){if(object?.metadata?.service&&object.metadata.service!==service)continue;const found=await db.query("SELECT 1 FROM "+tables[service]+" WHERE stripe_customer=$1",[customer]);if(!found.rowCount)continue;await ({drive:reconcileDriveCustomer,office:reconcileOfficeCustomer,photos:reconcilePhotosCustomer,bundle:reconcileBundle,vault_shield:reconcileVaultShield,life_pets:reconcileLifePets,life_home:reconcileLifeHome,life_sign:reconcileLifeSign,life_complete:reconcileLifeComplete,life_estate:reconcileLifeEstate,life_motor:reconcileLifeMotor,life_finance:reconcileLifeFinance,life_travel:reconcileLifeTravel,life_heritage:reconcileLifeHeritage,life_kitchen:reconcileLifeKitchen,pos_plus:reconcilePosPlus,pulsedeck:reconcilePulsedeck}[service])(db,customer);}}
  await db.query("COMMIT");return 200;}catch(e){await db.query("ROLLBACK");throw e;}finally{db.release();}
 }
 export async function changeSubscription(pool:Pool,owner:string,origin:string,body:Record<string,unknown>){
@@ -193,6 +193,37 @@ export function posPlusBillingReady(){
  return (Object.keys(posPlusPlans) as Array<keyof typeof posPlusPlans>).every(plan=>
   (["monthly","annual"] as const).every(period=>!!posPlusPrice(plan,period)));
 }
+
+async function reconcilePulsedeck(db:PoolClient,customer:string){
+ const {rows:[account]}=await db.query("SELECT owner_id FROM pulsedeck_billing_customers WHERE stripe_customer=$1 FOR UPDATE",[customer]);
+ if(!account)return;
+ const prices=new Map([[process.env.STRIPE_PRICE_PULSEDECK_MONTHLY,"monthly"],[process.env.STRIPE_PRICE_PULSEDECK_ANNUAL,"annual"]].filter(([id])=>/^price_[A-Za-z0-9]+$/.test(String(id??""))));
+ const result=await stripeRequest("subscriptions?"+new URLSearchParams({customer,status:"all",limit:"100"}));
+ if(result.has_more)throw Error("PulseDeck reconciliation requires pagination");
+ const seen:string[]=[];
+ for(const sub of result.data){
+  if(sub.metadata?.platform!=="onedock"||sub.metadata?.service!=="pulsedeck"||sub.metadata?.owner_id!==account.owner_id)continue;
+  if(sub.items?.data?.length!==1||!prices.has(sub.items.data[0].price.id))throw Error("Unknown PulseDeck subscription price");
+  seen.push(sub.id);
+  const periodEnd=Number(sub.current_period_end??sub.items.data[0].current_period_end)||null;
+  await db.query("UPDATE pulsedeck_subscriptions SET status=$2,source='stripe',started_at=to_timestamp($3::double precision),ends_at=to_timestamp($4::double precision),stripe_subscription_id=$5,updated_at=now() WHERE owner_id=$1",[account.owner_id,sub.status,Number(sub.start_date??sub.created),periodEnd,sub.id]);
+  if(!seen.length)throw Error("PulseDeck subscription was not reconciled");
+ }
+ if(!seen.length)await db.query("UPDATE pulsedeck_subscriptions SET status='canceled',ends_at=now(),updated_at=now() WHERE owner_id=$1 AND source='stripe'",[account.owner_id]);
+}
+export async function pulsedeckCheckout(pool:Pool,owner:string,origin:string,period:string){
+ const price=period==="annual"?process.env.STRIPE_PRICE_PULSEDECK_ANNUAL:period==="monthly"?process.env.STRIPE_PRICE_PULSEDECK_MONTHLY:undefined;
+ if(!price||!/^price_[A-Za-z0-9]+$/.test(price))throw new DriveError(503,"PulseDeck Stripe price IDs are not configured.");
+ if(process.env.STRIPE_BILLING_READY!=="true"||!/^whsec_[A-Za-z0-9+/=]+$/.test((process.env.STRIPE_CENTRAL_WEBHOOK_SECRET??"").trim()))throw new DriveError(503,"OneDock central Stripe billing is not fully configured.");
+ try{stripeConfig();}catch(e){throw new DriveError(503,e instanceof Error?e.message:"Stripe is not configured.");}
+ const actual=await stripeRequest("prices/"+price);
+ const expected=period==="annual"?4999:499;
+ if(!actual.active||actual.product!=="prod_VtsAqKgyGHLszk"||actual.currency!=="usd"||actual.unit_amount!==expected||actual.recurring?.interval!==(period==="annual"?"year":"month")||actual.recurring?.interval_count!==1)throw new DriveError(409,"PulseDeck Stripe price configuration does not match the advertised price.");
+ const {rows:[current]}=await pool.query("SELECT status,ends_at FROM pulsedeck_subscriptions WHERE owner_id=$1",[owner]);
+ if(current&&["active","trialing"].includes(current.status)&&(!current.ends_at||new Date(current.ends_at).getTime()>Date.now()))throw new DriveError(409,"PulseDeck Premium is already active.");
+ return startSubscriptionCheckout(pool,owner,"pulsedeck",price,origin+"/pulsedeck?billing=success",{});
+}
+
 async function reconcilePosPlus(db:PoolClient,customer:string){
  const {rows:[account]}=await db.query("SELECT owner_id FROM pos_plus_customers WHERE stripe_customer=$1 FOR UPDATE",[customer]);
  if(!account)return;
