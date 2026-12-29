@@ -31,3 +31,26 @@ trial.addEventListener("click",async()=>{
  catch(error){note.textContent=error.message;await refresh();}
 });
 void refresh();
+
+const monthlyButton=document.getElementById("pd-checkout-monthly");
+const annualButton=document.getElementById("pd-checkout-annual");
+const checkoutNote=document.getElementById("pd-checkout-note");
+async function beginCheckout(period,button){
+ const other=period==="monthly"?annualButton:monthlyButton;
+ monthlyButton.disabled=true;annualButton.disabled=true;
+ const original=button.textContent;button.textContent="Opening secure checkout…";
+ checkoutNote.textContent="Preparing your secure Stripe Checkout session.";
+ try{
+  const result=await request("pulsedeck-checkout",{method:"POST",body:JSON.stringify({period})});
+  if(!result.url||!/^https:\/\//.test(result.url))throw new Error("Stripe did not return a valid checkout URL.");
+  window.location.assign(result.url);
+ }catch(error){
+  checkoutNote.textContent=error.message;
+  monthlyButton.disabled=false;annualButton.disabled=false;button.textContent=original;
+ }
+}
+monthlyButton.addEventListener("click",()=>void beginCheckout("monthly",monthlyButton));
+annualButton.addEventListener("click",()=>void beginCheckout("annual",annualButton));
+const params=new URLSearchParams(window.location.search);
+if(params.get("billing")==="success")checkoutNote.textContent="Payment submitted. OneDock is confirming your PulseDeck Premium subscription.";
+if(params.get("billing")==="cancelled")checkoutNote.textContent="Checkout was cancelled. Your PulseDeck subscription has not changed.";
