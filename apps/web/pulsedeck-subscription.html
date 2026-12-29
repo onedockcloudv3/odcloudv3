@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>PulseDeck Subscription · OneDock</title>
+<link rel="icon" href="/onedock-icon.svg"><link rel="stylesheet" href="/brand.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1422;color:#eef5ff;font:16px/1.55 Inter,system-ui,sans-serif}.pd-wrap{width:min(980px,calc(100% - 32px));margin:34px auto 70px}.pd-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}.pd-brand{font-weight:900;letter-spacing:.04em}.pd-brand span{color:#19c8e5}.pd-link{color:#a8dcff;text-decoration:none}.pd-hero,.pd-card{border:1px solid #29415d;border-radius:20px;background:linear-gradient(145deg,#13243a,#101b2c);padding:28px;margin-bottom:16px}.pd-eyebrow{font-size:.7rem;letter-spacing:.16em;font-weight:900;color:#42d9ed}.pd-hero h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.05;margin:10px 0}.pd-hero p,.pd-card p{color:#b9c9dc;max-width:700px}.pd-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pd-price{font-size:1.8rem;font-weight:900}.pd-button{display:inline-flex;align-items:center;justify-content:center;padding:12px 18px;border:0;border-radius:10px;background:#17c5df;color:#061521;font-weight:850;text-decoration:none;cursor:pointer}.pd-button:disabled{opacity:.55;cursor:not-allowed}.pd-secondary{background:#1a3048;border:1px solid #38516d;color:#eaf5ff}.pd-status{padding:16px;border:1px solid #31577a;border-radius:12px;background:#102a43}.pd-status strong{display:block;font-size:1.1rem}.pd-note{font-size:.85rem;color:#a8b9cc}.pd-features{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;padding:0;list-style:none}.pd-features li{padding:11px;border:1px solid #2c4058;border-radius:10px;color:#dce9f8}.pd-features li:before{content:"✓ ";color:#4de0bd;font-weight:900}@media(max-width:650px){.pd-grid{grid-template-columns:1fr}.pd-hero,.pd-card{padding:20px}.pd-features{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="pd-wrap">
+<nav class="pd-nav"><a class="pd-brand" href="/home">ONE<span>DOCK</span></a><a class="pd-link" href="/addons">OneDock Store add-ons ↗</a></nav>
+<section class="pd-hero"><div class="pd-eyebrow">SEPARATE APPLICATION SUBSCRIPTION</div><h1>PulseDeck Premium</h1><p>Unlock the full DJ studio experience with Premium themes, mix recording, advanced AutoMix and creative performance tools. Your PulseDeck subscription is separate from OneDock Store add-ons and is attached to your OneDock account.</p><div class="pd-status" id="pd-subscription-status" aria-live="polite"><strong>Checking your subscription…</strong><span>Please wait while OneDock checks your access.</span></div></section>
+<section class="pd-grid">
+<article class="pd-card"><div class="pd-eyebrow">TRY PREMIUM</div><h2>14-day free trial</h2><p>Explore the full Premium experience for 14 days. One trial per OneDock account. No payment details are requested to start the trial.</p><button class="pd-button" id="pd-start-trial" type="button" disabled>Checking availability…</button><p class="pd-note" id="pd-trial-note">Your trial status will appear here.</p></article>
+<article class="pd-card"><div class="pd-eyebrow">PULSEDECK PREMIUM</div><h2>Monthly or annual</h2><div class="pd-price">$4.99 <small>/ month</small></div><p>Annual option: $49.99 USD per year. Student offer: $2.50 monthly or $25 annually for approved OneDock students.</p><a class="pd-button pd-secondary" href="https://pulsedeck.onedock.cloud/premium">View Premium features ↗</a><p class="pd-note">Subscription checkout will be provided through OneDock billing when enabled. Admin-granted Premium access is also supported.</p></article>
+</section>
+<section class="pd-card"><h2>Included with Premium</h2><ul class="pd-features"><li>Neon, Midnight Purple and Club Edition themes</li><li>Custom deck and accent colours</li><li>Record and export DJ mixes</li><li>Smart, phrase-aware AutoMix</li><li>Creative transitions and performance effects</li><li>Vocal, melody, bass and drum controls</li><li>Sampler and MIDI controller support</li><li>Headphone cue monitoring</li></ul><a class="pd-button" href="https://pulsedeck.onedock.cloud/studio.html">Open PulseDeck Studio ↗</a></section>
+<p class="pd-note">Manage your OneDock account from <a class="pd-link" href="/account">Account settings</a>. PulseDeck Premium access is checked by PulseDeck against your OneDock account.</p>
+</main>
+<script type="module" src="/pulsedeck-subscription.js"></script>
+</body></html>
