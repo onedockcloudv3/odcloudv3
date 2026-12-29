@@ -15,7 +15,7 @@ import {subscriptionGroups,createSubscriptionDraft} from "./subscription-groups.
 import {featureUsage,customerUsageHistory} from "./feature-usage.ts";
 import {trialStatus,activateTrial,stripeTrialCheckout} from "./trials.ts";
 import {shieldCheckout,shieldPrice,shieldBillingReady,changeSubscription,bundleCatalogue,bundleCheckout,petsCheckout,petsBillingReady,homeCheckout,homeBillingReady,estateCheckout,estateBillingReady,motorCheckout,motorBillingReady,financeCheckout,financeBillingReady,travelCheckout,travelBillingReady,heritageCheckout,heritageBillingReady,kitchenCheckout,kitchenBillingReady,lifeBillingIssue,signCheckout,signBillingStatus,lifeCompleteCheckout,lifeCompleteStatus,posPlusCheckout,posPlusStatus} from "./central-billing.ts";
-import {requirePremium,applicationEntitlement,applicationEntitlements} from "./entitlements.ts";
+import {requirePremium,applicationEntitlement,applicationEntitlements,pulsedeckRecordingEntitlement} from "./entitlements.ts";
 import {centralSubscriptions} from "./subscriptions.ts";
 import {setPhotoHidden,hiddenPhotoIds,setAlbumPassword,createAlbumAccess,verifyAlbumAccess,privacyActivity,recordPhotoRedaction} from "./photo-privacy.ts";
 import {serviceFlags,serviceBlock,pageServices,musicFeatures, accountServices, adminRead, adminWrite, canAdminister, requireAdmin, requireService} from "./admin.ts";
@@ -428,6 +428,7 @@ export function createAccounts({pool, origin, key, sendLink, storage, studentVer
         if(req.headers.origin!==extensionOrigin&&!pulsedeckOrigins.has(req.headers.origin??""))fail(403,"Unregistered application origin.");
         return respond(await revokeCompanionToken(pool,req.headers.authorization));
       }
+      if(action==="companion/entitlements"&&req.method==="GET"){const owner=await companionOwner(pool,req.headers.authorization,"music.read");res.setHeader("Cache-Control","private, no-store");return respond(await pulsedeckRecordingEntitlement(pool,owner));}
       if(action==="pulsedeck/music/files"&&req.method==="GET"){
         const owner=await companionOwner(pool,req.headers.authorization,"music.read");
         if(!storage)fail(404,"Music storage is unavailable.");
