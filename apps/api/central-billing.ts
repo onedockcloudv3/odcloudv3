@@ -223,7 +223,7 @@ export async function pulsedeckCheckout(pool:Pool,owner:string,origin:string,per
  if(!actual.active||actual.product!=="prod_VtsAqKgyGHLszk"||actual.currency!=="usd"||actual.unit_amount!==expected||actual.recurring?.interval!==(period==="annual"?"year":"month")||actual.recurring?.interval_count!==1)throw new DriveError(409,"PulseDeck Stripe price configuration does not match the advertised price.");
  const {rows:[current]}=await pool.query("SELECT status,ends_at FROM pulsedeck_subscriptions WHERE owner_id=$1",[owner]);
  if(current&&["active","trialing"].includes(current.status)&&(!current.ends_at||new Date(current.ends_at).getTime()>Date.now()))throw new DriveError(409,"PulseDeck Premium is already active.");
- return startSubscriptionCheckout(pool,owner,"pulsedeck",price,origin+"/pulsedeck?billing=success",{});
+ return startSubscriptionCheckout(pool,owner,"pulsedeck",price,origin+"/pulsedeck?billing=success",{trialDays:14});
 }
 
 async function reconcilePosPlus(db:PoolClient,customer:string){
