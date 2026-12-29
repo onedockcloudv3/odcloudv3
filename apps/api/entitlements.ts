@@ -25,3 +25,29 @@ export async function applicationEntitlements(db:DB,owner:string){
  const bundles=await bundleEntitlements(db,owner);
  return {bundleApplications:[...new Set(bundles.map(b=>b.application))],office:{...office,features:{historyLimit:office.premium?100:10,changeTracking:office.premium,customStyles:office.premium,pivotSummaries:office.premium,accountPalettes:office.premium}},photos:{...photos,features:{basicEditing:true,albums:true,sharing:true,smartAlbums:true,advancedEditing:photos.premium,ai:photos.premium,bulkConversion:photos.premium,advancedSearch:photos.premium,storageOptimisation:photos.premium,premiumTemplates:photos.premium}}};
 }
+
+/** Pulsedeck recording follows the central OneDock bundle entitlement, including
+ * a cancelled subscription only while its recorded paid-through date is valid. */
+export async function pulsedeckRecordingEntitlement(db:DB,owner:string){
+ const {rows}=await db.query<{plan_key:string;status:string;source:string}>(`
+  SELECT DISTINCT b.plan_key,b.status,'subscription' AS source
+  FROM central_bundle_subscriptions b
+  JOIN central_bundle_entitlements e ON e.plan_key=b.plan_key AND e.application='music'
+  WHERE b.owner_id=$1
+    AND ((b.status IN ('active','trialing')) OR (b.status='canceled' AND b.valid_until IS NOT NULL))
+    AND (b.valid_until IS NULL OR b.valid_until>now())
+  UNION
+  SELECT 'premium','active','group' WHERE EXISTS(
+   SELECT 1 FROM central_subscription_groups g
+   WHERE g.kind IN ('business','family') AND g.status='active' AND g.valid_until>now()
+   AND (g.owner_id=$1 OR EXISTS(
+    SELECT 1 FROM central_group_members m WHERE m.group_id=g.id AND m.user_id=$1
+    AND (SELECT count(*) FROM central_group_members earlier WHERE earlier.group_id=g.id
+      AND (earlier.joined_at,earlier.user_id)<=(m.joined_at,m.user_id))<g.seat_limit)))
+  UNION
+  SELECT 'premium','trialing','trial' WHERE EXISTS(
+   SELECT 1 FROM central_trial_grants t WHERE t.owner_id=$1 AND t.revoked_at IS NULL AND t.ends_at>now())
+ `,[owner]);
+ const entitled=rows.length>0;
+ return {authenticated:true,plan:entitled?"premium":"free",entitlements:{pulsedeck_recording:entitled}};
+}
