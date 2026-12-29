@@ -27,11 +27,7 @@ async function refresh(){
  try{render(await request("pulsedeck-subscription"));}
  catch(error){status.replaceChildren(Object.assign(document.createElement("strong"),{textContent:"Sign in required"}),Object.assign(document.createElement("span"),{textContent:error.message+" Sign in to OneDock, then refresh this page."}));trial.disabled=true;trial.textContent="Sign in to start trial";note.textContent="Your subscription is linked to your OneDock account.";}
 }
-trial.addEventListener("click",async()=>{
- trial.disabled=true;trial.textContent="Activating trial…";note.textContent="Starting your 14-day Premium trial.";
- try{const result=await request("pulsedeck-trial-start",{method:"POST",body:"{}"});note.textContent="Your trial is active until "+date(result.endsAt)+".";await refresh();}
- catch(error){note.textContent=error.message;await refresh();}
-});
+trial.addEventListener("click",()=>void beginCheckout("monthly",monthlyButton));
 void refresh();
 
 const monthlyButton=document.getElementById("pd-checkout-monthly");
