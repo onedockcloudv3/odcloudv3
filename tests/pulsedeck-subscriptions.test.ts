@@ -29,7 +29,7 @@ test("PulseDeck trial activation grants exactly fourteen days",async()=>{
  assert.match(sql,/ON CONFLICT\(owner_id\) DO NOTHING/);
 });
 test("admin PulseDeck upgrade creates an ongoing admin grant",async()=>{
- const calls=[];
+ const calls:any[]=[];
  const db:any={query:async(text:any,values:any[])=>{calls.push({text,values});if(text.startsWith("SELECT id,email"))return {rows:[{id:"user-2",email:"dj@example.com"}]};return {rows:[]};}};
  const result=await adminGrantPulsedeck(db,"admin-1",{email:"DJ@example.com"});
  assert.equal(result.status,"active");
