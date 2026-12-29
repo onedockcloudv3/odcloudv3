@@ -2,9 +2,9 @@ import type {Pool,PoolClient} from "pg";
 import {DriveError} from "./drive.ts";
 type DB=Pool|PoolClient;
 export async function pulsedeckSubscriptionStatus(db:DB,owner:string){
- const {rows:[row]}=await db.query("SELECT status,source,started_at,ends_at FROM pulsedeck_subscriptions WHERE owner_id=$1",[owner]);
+ const {rows:[row]}=await db.query("SELECT s.status,s.source,s.started_at,s.ends_at,u.verified_at,u.suspended_at FROM users u LEFT JOIN pulsedeck_subscriptions s ON s.owner_id=u.id WHERE u.id=$1",[owner]);
  const active=!!row&&["active","trialing"].includes(row.status)&&(!row.ends_at||new Date(row.ends_at).getTime()>Date.now());
- return {application:"pulsedeck",plan:active?"premium":"free",status:active?row.status:row?"expired":"free",source:row?.source??"none",startedAt:row?.started_at??null,endsAt:row?.ends_at??null,trialUsed:!!row,canStartTrial:!row};
+ return {application:"pulsedeck",plan:active?"premium":"free",status:active?row.status:row?"expired":"free",source:row?.source??"none",startedAt:row?.started_at??null,endsAt:row?.ends_at??null,trialUsed:!!row.status,canStartTrial:!row.status&&!!row.verified_at&&!row.suspended_at};
 }
 export async function startPulsedeckTrial(db:PoolClient,owner:string){
  const {rows}=await db.query("INSERT INTO pulsedeck_subscriptions(owner_id,status,source,started_at,ends_at) SELECT id,'trialing','trial',now(),now()+interval '14 days' FROM users WHERE id=$1 AND verified_at IS NOT NULL AND suspended_at IS NULL ON CONFLICT(owner_id) DO NOTHING RETURNING ends_at",[owner]);
