@@ -861,7 +861,7 @@ export function createAccounts({pool, origin, key, sendLink, storage, studentVer
       if(action==="entitlements"&&req.method==="GET"){const user=await sessionUser(pool,sessionHash);res.setHeader("Cache-Control","private, no-store");return respond(await applicationEntitlements(pool,user.id));}
       if(action==="subscriptions"&&req.method==="GET"){const user=await sessionUser(pool,sessionHash);res.setHeader("Cache-Control","private, no-store");return respond(await centralSubscriptions(pool,user.id));}
       if(action==="pulsedeck-subscription"&&req.method==="GET"){const user=await sessionUser(pool,sessionHash);res.setHeader("Cache-Control","private, no-store");return respond(await pulsedeckSubscriptionStatus(pool,user.id));}
-      if(action==="pulsedeck-trial-start"&&req.method==="POST"){if(req.headers.origin!==origin)fail(403,"Same-origin request required.");const user=await sessionUser(pool,sessionHash);await rateLimit("pulsedeck-trial-start",user.id,3,3600);return respond(await transaction(async db=>{await sessionUser(db,sessionHash);return startPulsedeckTrial(db,user.id);}));}
+      if(action==="pulsedeck-trial-start"&&req.method==="POST"){fail(410,"Start your 14-day trial through Stripe Checkout. A payment method is required; you will not be charged during the trial.");}
       if (action === "billing" && req.method === "GET") {
         const user = await sessionUser(pool, sessionHash);
         return respond(await billingOverview(pool, user.id));
