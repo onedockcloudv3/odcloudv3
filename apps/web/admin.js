@@ -639,6 +639,19 @@ function renderSubscriptions(data){
  prev.disabled=subscriptionPage===1;next.disabled=!data.hasMore;
  $("subscription-content").replaceChildren(node("p","Search subscriptions, review plan totals and manage Stripe renewal. Cancellation is scheduled at period end; it does not remove paid access immediately."),search,find,clear,node("h3","Configured plans"),list,node("h3","Subscription totals"),totals,node("h3","Stripe subscriptions"),subs,prev,node("span"," Page "+subscriptionPage+" "),next);
 }
+
+function renderPulseDeckAdmin(data){
+ const list=$("pulsedeck-admin-list");if(!list)return;
+ list.replaceChildren(...data.subscriptions.map(s=>{
+  const status=s.status==="trialing"&&s.ends_at&&new Date(s.ends_at)<=new Date()?"Trial expired":s.status||"Free";
+  const source=s.source==="admin"?"Admin grant":s.source==="trial"?"14-day trial":s.source||"No subscription";
+  const controls=s.status==="active"&&s.source==="admin"?null:button("Upgrade to Premium",()=>{void change({action:"pulsedeck-grant",email:s.email},"Grant ongoing Pulsedeck Premium access to "+s.email+"? This admin grant does not create a Stripe charge.");});
+  return line(s.email,status+" · "+source+" · Ends "+date(s.ends_at),controls);
+ }));
+ if(!data.subscriptions.length)list.append(node("li","No matching accounts."));
+}
+$("pulsedeck-grant-form").onsubmit=event=>{event.preventDefault();const email=$("pulsedeck-grant-email").value.trim();void change({action:"pulsedeck-grant",email},"Grant ongoing Pulsedeck Premium access to "+email+"? This admin grant does not create a Stripe charge.");};
+
 function renderMatrix({tiers,cells,features}){
   const table=node("table"),header=table.createTHead().insertRow(),body=table.createTBody();
   table.setAttribute("aria-label","Monthly feature access by subscription tier");
@@ -1178,7 +1191,7 @@ async function load(focus=false) {
         const details=await api("account?"+new URLSearchParams({id:selected}));
         if(sequence===loading)renderAccount(details,focus);
       }
-    } else if(current==="subscriptions"){const data=await api("subscriptions?"+new URLSearchParams({page:subscriptionPage,q:subscriptionQuery}));const catalogue=await api("subscription-catalogue");if(sequence===loading){renderSubscriptions(data);renderPlanBuilder(catalogue.plans,catalogue.features,catalogue.featureKeys);void renderSharedAccess(sequence);const trial=await api("trial-policy");if(sequence===loading){renderTrialPolicy(trial);void loadPromotionRevenue(sequence);renderSubscriberVerification();void renderFeatureAnalytics(sequence);}}
+    } else if(current==="subscriptions"){const data=await api("subscriptions?"+new URLSearchParams({page:subscriptionPage,q:subscriptionQuery}));const catalogue=await api("subscription-catalogue");const pulse=await api("pulsedeck-subscriptions");if(sequence===loading){renderSubscriptions(data);renderPulseDeckAdmin(pulse);renderPlanBuilder(catalogue.plans,catalogue.features,catalogue.featureKeys);void renderSharedAccess(sequence);const trial=await api("trial-policy");if(sequence===loading){renderTrialPolicy(trial);void loadPromotionRevenue(sequence);renderSubscriberVerification();void renderFeatureAnalytics(sequence);}}
     } else if(current==="deletions"){const data=await api("deletions");if(sequence===loading&&!data.requests.length)$("deletion-list").replaceChildren(node("li","No pending requests."));else if(sequence===loading)$("deletion-list").replaceChildren(...data.requests.map(r=>line(r.email,r.reason+" · "+date(r.requested_at),button("Cancel request",()=>change({action:"cancel-deletion",id:r.owner_id},"Cancel deletion request?")))));
     } else if(current==="convert"){const data=await api("convert");if(sequence===loading){$("convert-stats").replaceChildren(...[["Reporting accounts",data.usage.accounts],["Completed conversions",data.usage.completed],["Input processed",units(data.usage.input)],["Output produced",units(data.usage.output)]].map(([label,value])=>{const card=node("div");card.append(node("dt",label),node("dd",String(value)));return card;}));$("convert-flags").replaceChildren(...[["convert","Convert",data.paused],["convertPremium","Convert Premium",data.premiumPaused]].map(([service,label,paused])=>line(label,paused?"Paused":"Available",button(paused?"Resume":"Pause",()=>change({action:"service",service,paused:!paused},paused?null:"Pause "+label+"?")))));}}
     else if(current==="music"){const data=await api("music");if(sequence===loading)renderMusicAdmin(data);
