@@ -206,7 +206,7 @@ async function reconcilePulsedeck(db:PoolClient,customer:string){
   if(sub.items?.data?.length!==1||!prices.has(sub.items.data[0].price.id))throw Error("Unknown PulseDeck subscription price");
   seen.push(sub.id);
   const periodEnd=Number(sub.current_period_end??sub.items.data[0].current_period_end)||null;
-  await db.query("UPDATE pulsedeck_subscriptions SET status=$2,source='stripe',started_at=to_timestamp($3::double precision),ends_at=to_timestamp($4::double precision),stripe_subscription_id=$5,updated_at=now() WHERE owner_id=$1",[account.owner_id,sub.status,Number(sub.start_date??sub.created),periodEnd,sub.id]);
+  await db.query("INSERT INTO pulsedeck_subscriptions(owner_id,status,source,started_at,ends_at,stripe_subscription_id) VALUES($1,$2,'stripe',to_timestamp($3::double precision),to_timestamp($4::double precision),$5) ON CONFLICT(owner_id) DO UPDATE SET status=EXCLUDED.status,source='stripe',started_at=EXCLUDED.started_at,ends_at=EXCLUDED.ends_at,stripe_subscription_id=EXCLUDED.stripe_subscription_id,updated_at=now()",[account.owner_id,sub.status,Number(sub.start_date??sub.created),periodEnd,sub.id]);
   if(!seen.length)throw Error("PulseDeck subscription was not reconciled");
  }
  if(!seen.length)await db.query("UPDATE pulsedeck_subscriptions SET status='canceled',ends_at=now(),updated_at=now() WHERE owner_id=$1 AND source='stripe'",[account.owner_id]);
