@@ -18,8 +18,8 @@ function render(data){
  detail.textContent=isTrial?"Your 14-day trial ends "+date(data.endsAt)+".":active?"Premium access is active on your OneDock account.":data.trialUsed?"Your trial has ended. Premium access is not currently active.":"Premium is not currently active on this account.";
  status.append(title,detail);
  trial.disabled=active||!data.canStartTrial;
- trial.textContent=active?"Premium unlocked":data.canStartTrial?"Start my 14-day free trial":"Trial already used";
- note.textContent=data.source==="admin"?"Premium access was granted by a OneDock administrator.":isTrial?"Trial ends "+date(data.endsAt)+".":data.trialUsed?"This OneDock account has already used its PulseDeck trial.":"One 14-day trial is available per OneDock account.";
+ trial.textContent=active?"Premium unlocked":data.canStartTrial?"Start my 14-day free trial":data.trialUsed?"Trial already used":"Verify your OneDock account";
+ note.textContent=data.source==="admin"?"Premium access was granted by a OneDock administrator.":isTrial?"Trial ends "+date(data.endsAt)+".":data.trialUsed?"This OneDock account has already used its PulseDeck trial.":"A verified OneDock account can start one 14-day trial.";
 }
 async function refresh(){
  try{render(await request("pulsedeck-subscription"));}
