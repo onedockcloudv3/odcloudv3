@@ -104,8 +104,6 @@ export function renderDrawer(options: DrawerOptions) {
     body += '<section class="od-section od-plans" aria-label="Plans and perks">' +
       '<div class="od-section-title od-section-heading">Plans &amp; Perks</div>' +
       row("/student", "Students", "GraduationCap", "SAVE") +
-      row("/family", "Family", "Users") +
-      row("/business", "Business", "Briefcase") +
       row("/store", "OneDock Store", "Store") +
       row("/storage", "Subscriptions", "Database") +
       row("/my-addons", "My Add-ons", "Puzzle") +
