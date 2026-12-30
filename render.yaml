@@ -10,13 +10,6 @@ services:
       # Enter these in the Render dashboard. Do not commit the secret.
       # Coturn: TURN_URLS plus TURN_SHARED_SECRET (static-auth-secret).
       # Fixed-user relay: TURN_URLS plus TURN_USERNAME and TURN_CREDENTIAL, secret left empty.
-      # OneDock Shield Antivirus. Enable only after a reachable ClamAV daemon is configured.
-      - key: ONEDOCK_ANTIVIRUS_ENABLED
-        value: "false"
-      - key: CLAMAV_HOST
-        sync: false
-      - key: CLAMAV_PORT
-        value: "3310"
       - key: TURN_URLS
         sync: false
       - key: TURN_SHARED_SECRET
