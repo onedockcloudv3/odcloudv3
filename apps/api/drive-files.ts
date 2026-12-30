@@ -79,7 +79,7 @@ export type UploadDetails = ReturnType<typeof uploadDetails>;
 export type UploadPayload = ({fingerprint: string; bytes: Uint8Array} | {fingerprint: string; key: string}) & {contentSha256?:string};
 
 export async function readUpload(
-  req: IncomingMessage, storage: Pick<FileStorage, "begin" | "uploadPart" | "complete" | "abort" | "remove">,
+  req: IncomingMessage, storage: Pick<FileStorage, "begin" | "uploadPart" | "complete" | "abort" | "remove"> & Pick<FileStorage, "download">,
   owner: string, details: UploadDetails,
 ): Promise<UploadPayload> {
   const {size} = details;
