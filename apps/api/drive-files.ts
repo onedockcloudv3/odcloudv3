@@ -1,4 +1,5 @@
 import {readEmbeddedMusicTags} from "./music-tags.ts";
+import {scanUploadForMalware} from "./shield-antivirus.ts";
 import {audioTypes, videoTypes, imageTypes, mediaExtensions} from "./drive-media-types.ts";
 import {cleanTag,inferMusic,musicFields,repairMusic} from "./music-inference.ts";
 import {enforceConfiguredAccess} from "./shared-access.ts";
@@ -121,7 +122,16 @@ export async function readUpload(
         await storage.remove(key).catch(() => console.error("OneDock upload cleanup failed."));
         throw error;
       }
+      if(process.env.ONEDOCK_ANTIVIRUS_ENABLED==="true"){
+        if(!storage.download) { await storage.remove(key).catch(()=>{}); throw new DriveError(503,"OneDock Shield Antivirus cannot inspect this upload yet. Please try again shortly."); }
+        try { await scanUploadForMalware(await storage.download(key)); }
+        catch(error) { await storage.remove(key).catch(()=>{}); if(error instanceof Error && error.message==="ONEDOCK_MALWARE_DETECTED") throw new DriveError(422,"OneDock Shield Antivirus detected a threat. The upload was blocked."); throw new DriveError(503,"OneDock Shield Antivirus is temporarily unavailable. The upload was blocked for your protection."); }
+      }
       return {fingerprint, key, contentSha256};
+    }
+    if(process.env.ONEDOCK_ANTIVIRUS_ENABLED==="true"){
+      try { await scanUploadForMalware(bytes.subarray(0,offset)); }
+      catch(error) { if(error instanceof Error && error.message==="ONEDOCK_MALWARE_DETECTED") throw new DriveError(422,"OneDock Shield Antivirus detected a threat. The upload was blocked."); throw new DriveError(503,"OneDock Shield Antivirus is temporarily unavailable. The upload was blocked for your protection."); }
     }
     return {fingerprint, bytes, contentSha256};
   } catch (error) {
