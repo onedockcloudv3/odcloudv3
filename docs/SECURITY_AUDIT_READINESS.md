@@ -13,7 +13,7 @@ This checklist covers the OneDock application repository, production deployment 
 | Premium entitlements | `entitlements.ts`, `shared-access.ts`, `feature-matrix.ts`, plan publishing and entitlement tests | Server-side entitlement and configurable feature-policy mechanisms exist. Verify every premium operation is gated server-side, not only hidden in the UI. |
 | Stripe billing | Billing source, live recurring prices, production plan catalogue | The central bundle catalogue matches its active Stripe prices for the plans reviewed. Homepage 100 GB display was inconsistent with the $2.99 Drive price; the homepage has been updated to $2.99 and a $1.50 first month. Confirm the change after deployment. |
 | Referrals | `referrals.ts` and production referral tables | Code grants 10 GiB to both parties after the invitee verifies and uploads, once per attribution, with a five-successful-referral cap. No production referral records were present during this review, so end-to-end allocation was not empirically verified. |
-| Antivirus | Render private ClamAV service and GitHub tree | Not ready for production testing: the private service is user-suspended, its latest deployment failed, and the referenced Dockerfile path was not found in the inspected main branch. No service environment variables were listed. |
+| Malware scanning | No antivirus service is part of the OneDock release scope. Do not advertise file scanning or malware protection. |
 | Connect cryptography | `SECURITY_AUDIT.md` | Existing notes correctly disclose the lack of forward secrecy and the absence of an independent cryptographic review. Do not market the current design as forward-secret or independently audited. |
 
 ## Premium access controls
@@ -49,19 +49,9 @@ Before treating this as production-verified:
 - Verify exactly two 10 GiB grants per successful attribution and no grants for pending/limit-reached attributions.
 - Reconcile referral grant rows against quota bonus bytes and retain an audit trail.
 
-## Antivirus release gate
+## Malware-scanning scope
 
-Do not enable customer-file scanning or claim antivirus protection is active until all of the following are complete:
-1. Restore the missing ClamAV Docker build context and confirm the exact Dockerfile exists on the deployed branch.
-2. Resume the private Render service only after the image builds successfully and the service health check is defined.
-3. Configure the API-to-scanner private endpoint, authentication, timeout, maximum file size, queue/back-pressure and fail-closed behaviour.
-4. Confirm uploaded customer files are not sent to a public scanning service or retained beyond the documented retention window.
-5. Test clean files, the EICAR test file, malformed input, oversized files, timeouts, scanner unavailability, concurrent scans and duplicate submissions.
-6. Verify infected files are quarantined and cannot be previewed, downloaded, shared, synced or restored as clean.
-7. Verify scan status is visible to the user and recorded in operational logs without logging file contents or secrets.
-8. Complete a production smoke test with non-sensitive test files before enabling the feature flag.
-
-Until these checks pass, scanning must remain disabled and the UI must not imply that uploaded files are actively scanned.
+OneDock does not provide antivirus or malware-scanning functionality. Do not configure a scanner endpoint, deploy a ClamAV service, or make malware-protection claims unless a future product decision explicitly reintroduces this capability with a separate security review.
 
 ## Evidence to retain for an external audit
 
