@@ -1,8 +1,0 @@
-services:
-  - type: pserv
-    name: onedock-shield-antivirus
-    runtime: docker
-    region: ohio
-    plan: starter
-    dockerfilePath: apps/clamav/Dockerfile
-    dockerContext: .
