@@ -68,10 +68,13 @@ export async function saveNavigation(db:PoolClient,body:Record<string,unknown>) 
 }
 export async function visibleNavigation(db:Pool,hash:string) {
   const {items}=await navigation(db);
-  if(!items.some(i=>i.tier!=="all"))return items;
+  const {rows:disabled}=await db.query<{key:string}>(`SELECT key FROM feature_flags WHERE enabled AND disabled AND key IN ('maintenance:family','maintenance:business')`);
+  const hidden=new Set(disabled.map(row=>row.key));
+  const available=items.filter(item=>!(item.href==="/family"&&hidden.has("maintenance:family"))&&!(item.href==="/business"&&hidden.has("maintenance:business")));
+  if(!available.some(i=>i.tier!=="all"))return available;
   const owner=hash&&(await db.query(`SELECT owner_id FROM sessions JOIN users ON users.id=sessions.owner_id
     WHERE token_hash=$1 AND expires_at>now() AND suspended_at IS NULL`,[hash])).rows[0]?.owner_id;
   const plans=owner?await bundleEntitlements(db,owner):[];
   const ultimate=plans.some(p=>p.plan_key.startsWith("ultimate"));
-  return items.filter(i=>i.tier==="all"||ultimate||i.tier==="premium"&&plans.some(p=>p.plan_key.startsWith("premium")));
+  return available.filter(i=>i.tier==="all"||ultimate||i.tier==="premium"&&plans.some(p=>p.plan_key.startsWith("premium")));
 }
