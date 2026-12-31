@@ -56,7 +56,7 @@ test("repair fills placeholders and filename titles without overwriting edits",(
  assert.equal(tags.album,"Release");
  assert.equal(tags.genre,"Rock");
  assert.equal(repairMusic("Song.mp3",{title:"Song"},{title:"Other"},["title"]).title,"Song");
- const various=repairMusic("02 - Guest Artist - Song.mp3",{artist:"Various Artists",albumArtist:"Various Artists",genre:"Unknown genre"},{},{ });
+ const various=repairMusic("02 - Guest Artist - Song.mp3",{artist:"Various Artists",albumArtist:"Various Artists",genre:"Unknown genre"},{},[]);
  assert.equal(various.artist,"Guest Artist");
  assert.equal(various.albumArtist,"Various Artists");
 });
