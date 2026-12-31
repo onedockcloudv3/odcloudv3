@@ -25,8 +25,8 @@ export function metadataFilename(template,tags,name){
 
 /**
  * Resolve the visible tag values in precedence order:
- * filename defaults < embedded audio tags < OneDock account metadata.
- * Account edits must win over the older values still embedded in the file.
+ * filename defaults < browser cache < authoritative OneDock server metadata.
+ * The current server record must win over stale browser-cached values.
  */
 export function mergeMusicTags(file,stored={}){
  const base=String(file?.name||"").replace(/\.[^.]+$/,"");
@@ -37,8 +37,8 @@ export function mergeMusicTags(file,stored={}){
   album:"Unknown album",
   genre:"Unknown genre",
   year:"Unknown year",
-  ...(file?.audio_metadata||{}),
-  ...(stored||{})
+  ...(stored||{}),
+  ...(file?.audio_metadata||{})
  };
 }
 
