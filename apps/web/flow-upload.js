@@ -47,7 +47,7 @@ export async function publishTrack(item, artist, album, progress) {
   }
   if(item.genre) hints.genre=item.genre;
   if(item.albumArtist) hints.albumArtist=item.albumArtist;
-  const published = await flowRequest({id:item.saved.id, version:item.saved.version_id, artist, album, ...hints});
+  const published = await flowRequest({id:item.saved.id, version:item.saved.version_id, artist:item.artist?.trim() || artist, album:item.album?.trim() || album, ...hints, ...(item.genre?.trim()?{genre:item.genre.trim()}:{}), ...(item.albumArtist?.trim()?{albumArtist:item.albumArtist.trim()}:{})});
   if (published?.skipped) {
     item.skipped = true;
     item.skipReason = published.reason || "Skipped: this song is already in Flow.";
