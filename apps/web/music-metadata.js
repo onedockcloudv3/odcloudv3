@@ -21,3 +21,48 @@ export function metadataFilename(template,tags,name){
  if(!stem||/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(stem))throw Error("Invalid filename");
  return stem+extension;
 }
+
+
+/**
+ * Resolve the visible tag values in precedence order:
+ * filename defaults < embedded audio tags < OneDock account metadata.
+ * Account edits must win over the older values still embedded in the file.
+ */
+export function mergeMusicTags(file,stored={}){
+ const base=String(file?.name||"").replace(/\\.[^.]+$/,"");
+ const parts=base.split(" - ");
+ return {
+  title:parts.length>1?parts.slice(1).join(" - "):base,
+  artist:parts.length>1?parts[0]:"Unknown artist",
+  album:"Unknown album",
+  genre:"Unknown genre",
+  year:"Unknown year",
+  ...(file?.audio_metadata||{}),
+  ...(stored||{})
+ };
+}
+
+/** Return the selected tracks, or the supplied current view when none are selected. */
+export function selectMusicTracks(files,ids,fallback=[]){
+ const selected=new Set((ids||[]).map(String));
+ return selected.size?files.filter(file=>selected.has(String(file.id))):[...fallback];
+}
+
+/**
+ * Process bounded batches and retain an accurate completed count on failure.
+ * Callers can report partial success instead of incorrectly saying zero tracks saved.
+ */
+export async function runMusicBatches(items,send,limit=100){
+ if(!Number.isInteger(limit)||limit<1)throw new Error("Invalid batch size.");
+ let completed=0;
+ for(let offset=0;offset<items.length;offset+=limit){
+  const batch=items.slice(offset,offset+limit);
+  try{await send(batch);completed+=batch.length;}
+  catch(error){
+   const failure=error instanceof Error?error:new Error(String(error));
+   failure.completed=completed;
+   throw failure;
+  }
+ }
+ return completed;
+}
