@@ -759,7 +759,9 @@ export async function updateFlow(pool:Pool,storage:FileStorage,body:Record<strin
   }else{
     const embedded=await scanAudio(storage,row.object_key,row.media_type);
     if(body.action==="suggest")return {tags:inferMusic(row.filename,embedded)};
-    Object.assign(tags,repairMusic(row.filename,current,embedded,[...locked]));
+    const proposed=repairMusic(row.filename,current,embedded,[...locked]);
+    if(body.action==="scan")return {tags:proposed};
+    Object.assign(tags,proposed);
   }
   if(musicFields.every(k=>tags[k]===current[k]))return {changed:false};
   const result=await pool.query(`UPDATE flow_uploads SET title=$2,artist=$3,album=$4,genre=$5,
