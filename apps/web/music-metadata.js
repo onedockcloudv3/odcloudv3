@@ -29,7 +29,7 @@ export function metadataFilename(template,tags,name){
  * Account edits must win over the older values still embedded in the file.
  */
 export function mergeMusicTags(file,stored={}){
- const base=String(file?.name||"").replace(/\\.[^.]+$/,"");
+ const base=String(file?.name||"").replace(/\.[^.]+$/,"");
  const parts=base.split(" - ");
  return {
   title:parts.length>1?parts.slice(1).join(" - "):base,
