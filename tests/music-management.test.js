@@ -6,7 +6,7 @@ import {writeMusicId3} from "../apps/web/music-id3.js";
 function syncSafe(n){return Uint8Array.of((n>>>21)&127,(n>>>14)&127,(n>>>7)&127,n&127);}
 function makeMp3(version=4){
  const audio=Uint8Array.of(0xff,0xfb,0x90,0x64,...Array.from({length:32},(_,i)=>i));
- return {audio,bytes:audio};
+ const header=Uint8Array.of(73,68,51,version,0,0,0,0,0,0);\n const bytes=new Uint8Array(header.length+audio.length);bytes.set(header);bytes.set(audio,header.length);\n return {audio,bytes};
 }
 function readId3(blob){
  return blob.arrayBuffer().then(buffer=>{
