@@ -109,8 +109,8 @@
       </form>
       <h3>Published on Flow <span id="flow-count"></span></h3>
       <input type="search" id="flow-filter" placeholder="Search title, artist, album or genre" aria-label="Search published music">
-      <button type="button" id="flow-repair">Fix missing details</button>
-      <p id="repair-result" role="status"></p>
+      <div class="controls"><button type="button" id="flow-scan-all">Scan all files</button><button type="button" id="flow-fix-all" disabled>Fix all</button></div>
+      <p id="repair-result" role="status" aria-live="polite"></p>
       <ul id="flow-library" class="admin-list"></ul>
     </section>
     <section id="accounts" aria-labelledby="account-title" hidden>
