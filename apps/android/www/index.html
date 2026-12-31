@@ -7,25 +7,37 @@
   <meta name="description" content="OneDock — Your World. Stored.">
   <title>OneDock</title>
   <style>
-    :root{color-scheme:dark;background:#101827;color:#f5f7fa;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center}
-    main{max-width:360px}img{width:88px;height:88px}h1{font-size:28px;margin:18px 0 8px}p{color:#b7c3d3;line-height:1.5}
-    a{display:inline-block;margin-top:14px;padding:13px 22px;border-radius:12px;background:#1674d1;color:white;text-decoration:none;font-weight:650}
+    :root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#101827;color:#f7f9fc}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100svh;display:grid;place-items:center;padding:max(28px,env(safe-area-inset-top)) 24px max(28px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 15%,#1c3554 0%,#101827 58%);text-align:center}
+    main{width:min(100%,390px);display:flex;flex-direction:column;align-items:center}
+    .brand{width:92px;height:92px;padding:12px;border-radius:26px;background:#182940;border:1px solid #304663;box-shadow:0 18px 55px #0005}
+    h1{font-size:30px;letter-spacing:-.8px;margin:26px 0 8px;font-weight:750}
+    .tagline{margin:0;color:#b8c7d9;font-size:15px}
+    .status{display:flex;align-items:center;gap:9px;margin:42px 0 22px;color:#c8d5e5;font-size:13px}
+    .dot{width:8px;height:8px;border-radius:50%;background:#36c98f;box-shadow:0 0 0 5px #36c98f20}
+    a{display:flex;justify-content:center;align-items:center;width:100%;min-height:52px;padding:14px 20px;border-radius:15px;background:#1674d1;color:white;text-decoration:none;font-weight:700;font-size:15px;box-shadow:0 8px 24px #1674d133}
+    .foot{margin:18px 0 0;color:#8092a9;font-size:12px}
   </style>
 </head>
 <body>
   <main>
-    <img src="onedock-icon.svg" alt="OneDock">
-    <h1>Your World. Stored.</h1>
-    <p>Connecting securely to your OneDock account…</p>
-    <a id="open" href="https://onedock.cloud/home">Open OneDock</a>
+    <img class="brand" src="onedock-icon.svg" alt="OneDock">
+    <h1>OneDock</h1>
+    <p class="tagline">Your World. Stored.</p>
+    <div class="status"><span class="dot" aria-hidden="true"></span><span id="status">Connecting securely to OneDock…</span></div>
+    <a id="open" href="https://onedock.cloud/home">Continue to OneDock</a>
+    <p class="foot">Secure cloud storage · Digital Origin Studios</p>
   </main>
   <script>
-    // Keep the account, storage and media experience on the live OneDock platform.
-    // The native shell is local; authenticated pages and API traffic remain HTTPS.
+    // The app uses the production OneDock account and API; no second identity store is created.
     const destination = 'https://onedock.cloud/home';
-    document.getElementById('open').href = destination;
-    window.location.replace(destination);
+    const link = document.getElementById('open');
+    link.href = destination;
+    const launch = () => { document.getElementById('status').textContent = 'Opening your secure workspace…'; window.location.assign(destination); };
+    link.addEventListener('click', event => { event.preventDefault(); launch(); });
+    // Automatically open the workspace while retaining a visible recovery action if navigation is delayed.
+    window.setTimeout(launch, 650);
   </script>
 </body>
 </html>
