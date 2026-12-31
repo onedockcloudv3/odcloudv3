@@ -59,6 +59,8 @@ test("repair fills placeholders and filename titles without overwriting edits",(
  const various=repairMusic("02 - Guest Artist - Song.mp3",{artist:"Various Artists",albumArtist:"Various Artists",genre:"Unknown genre"},{},[]);
  assert.equal(various.artist,"Guest Artist");
  assert.equal(various.albumArtist,"Various Artists");
+ const stale=repairMusic("02 - Guest Artist - Song.mp3",{artist:"Wrong Artist"},{},[]);
+ assert.equal(stale.artist,"Guest Artist");
 });
 
 test("folder hints include disc, album, artist and genre without exposing full paths",async t=>{
