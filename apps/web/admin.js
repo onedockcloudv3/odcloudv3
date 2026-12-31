@@ -531,7 +531,7 @@ scanButton.onclick=async()=>{
     for(const track of tracks){
       repairResult.textContent="Scanning "+(scanned+1)+" of "+tracks.length+" · "+track.name;
       try{
-        const {tags}=await flowRequest({action:"suggest",version:track.id,revision:track.revision});
+        const {tags}=await flowRequest({action:"scan",version:track.id,revision:track.revision});
         const changes=Object.entries(tags||{}).filter(([key,value])=>value && String(value)!==String(trackValue(track,key)));
         if(changes.length){scanPlan.push(track);issues++;const detail=changes.map(([key,value])=>key+": "+value).join(" · ");const row=node("li");row.append(node("strong",track.name),node("small",detail));scanResults.append(row);}
       }catch(error){failed.push(track.name+" — "+error.message);}
