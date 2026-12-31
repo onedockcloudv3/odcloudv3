@@ -18,6 +18,8 @@ export async function musicBatch(db:PoolClient,owner:string,kind:"tags"|"rename"
    await manageFile(db,owner,"rename-file",item);
   }else{
    if(typeof item.version!=="string"||!item.tags||typeof item.tags!=="object"||Array.isArray(item.tags))throw new DriveError(400,"Invalid metadata.");
+   const latest=await db.query("SELECT id FROM file_versions WHERE owner_id=$1 AND file_id=$2 ORDER BY revision DESC NULLS LAST,created_at DESC,id DESC LIMIT 1",[owner,item.id]);
+   if(latest.rows[0]?.id!==item.version)throw new DriveError(409,"This track has changed since it was loaded. Refresh the library and try again.");
    const tags:Record<string,string>={};for(const key of ["title","artist","album","genre","year","track","disc"]){const v=(item.tags as Record<string,unknown>)[key];if(typeof v==="string")tags[key]=v.slice(0,250);}
    if(tags.track!==undefined||tags.disc!==undefined)await enforceConfiguredAccess(db,owner,"music.numbering");
    const result=await db.query("INSERT INTO music_track_metadata(owner_id,file_id,version_id,tags) SELECT $1,$2,$3,$4::jsonb WHERE EXISTS(SELECT 1 FROM file_versions WHERE owner_id=$1 AND file_id=$2 AND id=$3) ON CONFLICT(owner_id,file_id,version_id) DO UPDATE SET tags=music_track_metadata.tags||excluded.tags",[owner,item.id,item.version,JSON.stringify(tags)]);

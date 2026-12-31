@@ -1,5 +1,5 @@
 import {writeMusicId3} from "./music-id3.js";
-import {musicBrainz,metadataFilename} from "./music-metadata.js";
+import {musicBrainz,metadataFilename,mergeMusicTags,selectMusicTracks,runMusicBatches} from "./music-metadata.js";
 import {renderAudius} from "./audius.js?v=flow-actions-readable-20261221";
 import {folderTree} from "./drive-folder-tree.js";
 import {filePreview} from "./drive-preview.js?v=pdfrender95";
@@ -1137,15 +1137,15 @@ if(musicAllowed("discover")&&homeSections.has("discover"))musicHome.append(rende
 
 function saveMusicPrefs(){if(musicAccount)try{localStorage.setItem("zunko-music-library:"+musicAccount,JSON.stringify(musicPrefs));}catch{}}
 async function musicIdentity(){const response=await fetch("/api/account/session",{cache:"no-store"});if(!response.ok)throw Error("Sign in required");const data=await response.json();const id=data.user?.id;if(!id)throw Error("Account unavailable");if(id!==musicAccount){musicAccount=id;musicPrefs={groups:[],plays:{},tags:{},history:[],ui:{artworkSize:164,animated:false,artworkColors:false,homeSections:["recent","playlists","continue","discover"]}};try{const p=JSON.parse(localStorage.getItem("zunko-music-library:"+id)||"null");if(p)musicPrefs={...musicPrefs,...p};}catch{}const remote=await request("music-library");musicFeatures=remote.features||musicFeatures;musicPrefs={...musicPrefs,groups:remote.groups,tags:{...musicPrefs.tags,...remote.tags},plays:remote.plays,history:remote.history||[],uploadRule:musicPrefs.uploadRule||"off"};}else{musicFeatures=await request("music-features");}if(!musicFeatures.musicHistory){musicPrefs.plays={};saveMusicPrefs();}if(!musicFeatures.musicRadio&&radioStation)radioStop();applyMusicDisplay();}
-function musicTags(file){const stored=musicFeatures.musicMetadata?musicPrefs.tags[file.id+":"+file.version_id]:undefined;const base=file.name.replace(/\.[^.]+$/,"");const parts=base.split(" - ");return {title:parts.length>1?parts.slice(1).join(" - "):base,artist:parts.length>1?parts[0]:"Unknown artist",album:"Unknown album",genre:"Unknown genre",year:"Unknown year",...stored,...(file.audio_metadata||{})};}
+function musicTags(file){const stored=musicFeatures.musicMetadata?musicPrefs.tags[file.id+":"+file.version_id]:undefined;return mergeMusicTags(file,stored);}
 
 const manageMusicTools=document.createElement("div");manageMusicTools.className="music-management-tools";musicToolbar.append(manageMusicTools);manageMusicTools.hidden=true;const managementShortcut=mmButton("Music Management",mmCentre);musicToolbar.append(managementShortcut);
 const manageMusicPage=document.createElement("section");manageMusicPage.className="music-management-page";manageMusicPage.setAttribute("aria-label","Music Management");
 function mmButton(label,fn){const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=fn;return b;}
 function mmCentre(){if(!musicAllowed("management"))return;managementPage=true;musicHomeActive=true;flowPage=false;radioPage=false;manageMusicPage.replaceChildren();const url=new URL(location.href);url.searchParams.set("section","management");history.pushState(null,"",url);renderMusicHome();}
 function mmCentreContent(){if(!musicAllowed("management"))return;const status=mmPanel("Music Management");status.textContent="Manage your music library in one place. "+mmTracks().length+" tracks in the current selection or filter.";const grid=document.createElement("div");grid.className="music-management-grid";const groups=[["Library overview","popular","Statistics and organisation history",()=>mmStatistics()],["Organise music","folder","Move tracks into folders with a preview",mmOrganise],["Undo organisation","played","Reverse the latest folder changes",mmUndo],["Metadata","artist","Edit track information",mmEdit],["Embedded ID3","artist","Write tags into MP3 file",mmEmbedId3],["MusicBrainz lookup","artist","Find and review recording metadata",mmLookup],["Album artwork","album","Assign or remove cover images",mmArtwork],["Track numbering","all","Number selected tracks in filename order",mmNumberTracks],["Library cleanup","all","Find duplicates and tidy filenames",mmCleanup],["Filename templates","all","Preview filenames using metadata",mmFilenameTemplates],["Automation","folder","Set automatic upload rules",mmRules],["Smart collections","playlist","Browse dynamic playlists",()=>mmSmart()],["Scan metadata","genre","Read embedded track information",()=>{mmClose();musicScan.click();}]];for(const [label,icon,description,action] of groups){const b=mmButton("",action);const heading=document.createElement("strong");heading.textContent=label;const detail=document.createElement("small");detail.textContent=description;b.append(musicIcon(icon),heading,detail);const key=({"Metadata":mmTracks().length>1?"music.bulkMetadata":"music.metadataEdit","MusicBrainz lookup":"music.metadataLookup","Album artwork":"music.artwork","Track numbering":"music.numbering","Filename templates":"music.filenameFormatting","Embedded ID3":"music.id3"})[label];if(key&&label!=="Metadata")window.ZunkoAccess?.bind(b,key,label);grid.append(b);}manageMusicPage.append(grid);}
-function mmTracks(){const ids=new Set(selectedIds());return ids.size?musicIndex.filter(f=>ids.has(f.id)):filteredMusic();}
-async function mmBatch(kind,items){let done=0;for(let i=0;i<items.length;i+=100){const batch=items.slice(i,i+100);await request("music-batch",{kind,items:batch});done+=batch.length;}return done;}
+function mmTracks(){return selectMusicTracks(musicIndex,selectedIds(),filteredMusic());}
+async function mmBatch(kind,items){return runMusicBatches(items,batch=>request("music-batch",{kind,items:batch}),100);}
 function mmClose(){managementPage=false;const url=new URL(location.href);url.searchParams.delete("section");history.pushState(null,"",url);musicHomeActive=true;flowPage=false;radioPage=false;renderMusicHome();}
 function mmPanel(title){manageMusicPage.replaceChildren();const h=document.createElement("h2");h.textContent=title;const status=document.createElement("p");status.setAttribute("role","status");const top=document.createElement("div");top.className="music-management-page-actions";top.append(mmButton("← My Music",mmClose));if(title!=="Music Management")top.append(mmButton("← Music Management",mmCentre));manageMusicPage.append(top,h,status);return status;}
 function mmLookup(){
@@ -1176,13 +1176,13 @@ function mmEdit(){
  const hint=document.createElement("p");hint.textContent="Select one track to edit its title, or multiple tracks to update shared fields.";
  const fieldsWrap=document.createElement("div");let fields={},chosen=[];
  const save=mmButton("Save metadata",async()=>{
-  chosen=tracks.filter(file=>selection.has(file.id));if(!chosen.length)return;save.disabled=picker.disabled=true;let done=0;
+  chosen=tracks.filter(file=>selection.has(file.id));if(!chosen.length)return;if(!Object.values(fields).some(input=>input.value.trim())){status.textContent="Enter at least one metadata value before saving.";return;}save.disabled=picker.disabled=true;let done=0;
   try{const items=chosen.map(file=>{const tags={};for(const [key,input] of Object.entries(fields))if(input.value.trim())tags[key]=input.value.trim();return {id:file.id,version:file.version_id,tags};});
    if(items.length>1){done=await mmBatch("tags",items);}
    else{const file=chosen[0];await request("music-library",{kind:"tags",...items[0],tags:{...musicTags(file),...items[0].tags}});done=1;}
    for(const [i,file] of chosen.entries())musicPrefs.tags[file.id+":"+file.version_id]={...musicTags(file),...items[i].tags};
    status.textContent=done+" tracks saved.";
-  }catch(error){status.textContent=done+" saved; "+error.message;}
+  }catch(error){done=Number(error?.completed)||done;status.textContent=done+" saved; "+error.message;}
   finally{saveMusicPrefs();picker.disabled=false;try{await loadFiles();}catch(error){status.textContent+=" Library refresh failed: "+error.message;}renderFields();}
  });
  const renderFields=()=>{
