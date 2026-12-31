@@ -30,10 +30,10 @@ test("track selection uses explicit IDs and falls back to the current view",()=>
  assert.deepEqual(selectMusicTracks(files,[],view),view);
 });
 
-test("stored account metadata overrides stale embedded tags and filename defaults",()=>{
+test("authoritative server metadata overrides stale browser cache and filename defaults",()=>{
  const file={name:"Queen - Radio Ga Ga.mp3",audio_metadata:{title:"Old embedded title",artist:"Queen",album:"The Works"}};
- assert.deepEqual(mergeMusicTags(file,{title:"Corrected title",genre:"Rock"}),{
-  title:"Corrected title",artist:"Queen",album:"The Works",genre:"Rock",year:"Unknown year"
+ assert.deepEqual(mergeMusicTags(file,{title:"Stale browser title",genre:"Rock"}),{
+  title:"Old embedded title",artist:"Queen",album:"The Works",genre:"Rock",year:"Unknown year"
  });
 });
 
