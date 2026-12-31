@@ -41,7 +41,7 @@ export function repairMusic(name:string, current:Tags, embedded:Tags, locked:str
   for (const key of musicFields) {
     const old=cleanTag(current[key]);
     if (locked.includes(key)) result[key]=old;
-    else if (known(old) && !(key==="title" && (old===base || /^track[ _-]*\d+$/i.test(old))) && !(key==="artist" && /^\d{1,3}$/.test(old) && inferred.artist)) result[key]=old;
+    else if (known(old) && !(key==="title" && (old===base || /^track[ _-]*\d+$/i.test(old))) && !(key==="artist" && (/^\d{1,3}$/.test(old) || (inferred.artist && inferred.artist!==old && known(current.albumArtist)===old)))) result[key]=old;
   }
   return result;
 }
