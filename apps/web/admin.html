@@ -93,9 +93,9 @@
           <input id="flow-files" type="file" multiple hidden accept=".mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.flac">
           <input id="flow-folder" type="file" multiple webkitdirectory hidden>
           <small id="flow-hint">Choose one or more songs, or a folder for a full album.</small>
-          <p>Leave fields blank for automatic tagging. Enter a value to apply it to every selected song.</p>
+          <p>Leave shared fields blank for automatic tagging. Set artist and genre separately on each song when needed, especially for Various Artists releases.</p>
           <div class="flow-fields">
-            <label>Artist<input name="artist" maxlength="200" placeholder="Detect from each song"></label>
+            <label>Default track artist<input name="artist" maxlength="200" placeholder="Leave blank to detect each song"></label>
             <label>Album<input name="album" maxlength="200" placeholder="Detect from tags or folder"></label>
             <label>Genre<input name="genre" maxlength="200" placeholder="Detect from tags"></label>
             <label>Album artist<input name="albumArtist" maxlength="200" placeholder="Optional shared artist"></label>
@@ -109,8 +109,8 @@
       </form>
       <h3>Published on Flow <span id="flow-count"></span></h3>
       <input type="search" id="flow-filter" placeholder="Search title, artist, album or genre" aria-label="Search published music">
-      <button type="button" id="flow-repair">Fix missing details</button>
-      <p id="repair-result" role="status"></p>
+      <div class="controls"><button type="button" id="flow-scan-all">Scan all files</button><button type="button" id="flow-fix-all" disabled>Fix all</button></div>
+      <p id="repair-result" role="status" aria-live="polite"></p>
       <ul id="flow-library" class="admin-list"></ul>
     </section>
     <section id="accounts" aria-labelledby="account-title" hidden>

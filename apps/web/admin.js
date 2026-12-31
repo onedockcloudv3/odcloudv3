@@ -423,12 +423,16 @@ function renderQueue() {
   const list = $("flow-queue");
   list.hidden = !queue.length;
   list.replaceChildren(...queue.map(item=>{
-    const remove = button("Remove",()=>{
-      queue = queue.filter(entry=>entry!==item);
-      renderQueue();
-    });
+    const row=node("li");row.className="flow-queue-item";
+    const heading=node("div");heading.append(node("strong",item.file.name),node("small",item.error || (item.file.size/1048576).toFixed(1)+" MB"));
+    const metadata=node("div");metadata.className="flow-fields";
+    for(const [key,label,placeholder] of [["artist","Track artist","Auto-detect from filename or audio tags"],["genre","Track genre","Auto-detect from tags or folder"]]){
+      const wrap=node("label",label),input=node("input");input.maxLength=200;input.value=item[key]||"";input.placeholder=placeholder;
+      input.oninput=()=>{item[key]=input.value;};wrap.append(input);metadata.append(wrap);
+    }
+    const remove=button("Remove",()=>{queue=queue.filter(entry=>entry!==item);renderQueue();});
     remove.setAttribute("aria-label","Remove "+item.file.name);
-    return line(item.file.name,item.error || (item.file.size/1048576).toFixed(1)+" MB",remove);
+    row.append(heading,metadata,remove);return row;
   }));
   publish.disabled = !queue.length;
   publish.textContent = queue.length ? "Publish "+queue.length+(queue.length===1?" song":" songs")+" to Flow" : "Publish to Flow";
@@ -446,7 +450,7 @@ for (const [trigger,id] of [["pick-tracks","flow-files"],["pick-album","flow-fol
     picker.value = "";
     if (!files.length) {flowStatus.textContent="No supported audio found. Choose MP3, WAV, AAC, M4A, Ogg, Opus or FLAC.";return;}
     if (queue.length && !confirm("Replace the current song selection?")) return;
-    queue = files.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).map(file=>({file}));
+    queue = files.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})).map(file=>({file,artist:"",genre:""}));
     flowForm.elements.album.placeholder = files[0].webkitRelativePath.split("/").at(-2) || "Detect from tags or folder";
     flowStatus.textContent = skipped ? "Skipped "+skipped+" unsupported or empty files." : "";
     renderQueue();
@@ -512,36 +516,48 @@ function matchingTracks(){
   const query=$("flow-filter").value.trim().toLowerCase();
   return catalogue.filter(t=>[t.name,t.artist,t.album,t.albumArtist,t.genre].join(" ").toLowerCase().includes(query));
 }
-const repairButton=$("flow-repair"), repairResult=$("repair-result");
-let repairing=false, stopRepair=false;
-repairButton.onclick=async()=>{
-  if(repairing){stopRepair=true;return;}
-  const tracks=matchingTracks();
-  if(!tracks.length || !canPublish)return;
-  if(!await confirmAdmin("Scan "+tracks.length+" matching songs for missing details? Manual edits are preserved."))return;
-  repairing=true;
-  stopRepair=false;
-  repairButton.textContent="Stop after this song";
-  let changed=0, scanned=0;
-  const failed=[];
+const scanButton=$("flow-scan-all"),fixAllButton=$("flow-fix-all"),repairResult=$("repair-result");
+const scanResults=node("ul");scanResults.id="flow-scan-results";scanResults.className="admin-list";scanResults.hidden=true;
+$("flow").insertBefore(scanResults,$("flow-library"));
+let scanning=false,fixing=false,scanPlan=[];
+function trackValue(track,key){return key==="title"?track.name:(track[key]??"");}
+scanButton.onclick=async()=>{
+  if(scanning||!canPublish)return;
+  const tracks=[...catalogue];if(!tracks.length){repairResult.textContent="There are no published files to scan.";return;}
+  if(!await confirmAdmin("Scan all "+tracks.length+" current Flow files for artist, genre and other missing metadata? This does not change any songs."))return;
+  scanning=true;scanButton.disabled=true;fixAllButton.disabled=true;scanPlan=[];scanResults.replaceChildren();scanResults.hidden=false;
+  let scanned=0,issues=0,failed=[];
   try{
-    for(const t of tracks){
-      if(stopRepair)break;
-      repairResult.textContent="Scanning "+(scanned+1)+" of "+tracks.length+" · "+t.name;
+    for(const track of tracks){
+      repairResult.textContent="Scanning "+(scanned+1)+" of "+tracks.length+" · "+track.name;
       try{
-        const result=await flowRequest({action:"repair",version:t.id,revision:t.revision});
-        if(result.changed)changed++;
-      }catch(error){
-        failed.push(t.name+" — "+error.message);
-        if(error.status===429 || error.status===403)stopRepair=true;
-      }
+        const {tags}=await flowRequest({action:"scan",version:track.id,revision:track.revision});
+        const changes=Object.entries(tags||{}).filter(([key,value])=>value && String(value)!==String(trackValue(track,key)));
+        if(changes.length){scanPlan.push(track);issues++;const detail=changes.map(([key,value])=>key+": "+value).join(" · ");const row=node("li");row.append(node("strong",track.name),node("small",detail));scanResults.append(row);}
+      }catch(error){failed.push(track.name+" — "+error.message);}
       scanned++;
     }
-    repairResult.textContent="Checked "+scanned+(scanned===1?" song":" songs")+". Updated "+changed+"."+
-      (failed.length?" Failed "+failed.length+". "+failed.slice(0,3).join(" · "):"");
-    await refreshFlow();
-  }catch(e){repairResult.textContent+=" "+e.message;}
-  finally{repairing=false;repairButton.textContent="Fix missing details";}
+    repairResult.textContent="Scan complete: "+scanned+" files checked; "+issues+" need attention."+(failed.length?" "+failed.length+" could not be scanned.":"");
+    fixAllButton.disabled=!scanPlan.length;
+    if(!issues)scanResults.append(node("li","No metadata corrections were suggested."));
+  }catch(error){repairResult.textContent+=" "+error.message;}
+  finally{scanning=false;scanButton.disabled=false;}
+};
+fixAllButton.onclick=async()=>{
+  if(fixing||!scanPlan.length||!canPublish)return;
+  if(!await confirmAdmin("Fix metadata for all "+scanPlan.length+" flagged Flow files? Manually edited fields will be preserved."))return;
+  fixing=true;fixAllButton.disabled=true;scanButton.disabled=true;let done=0,changed=0,failed=[];
+  try{
+    for(const track of scanPlan){
+      repairResult.textContent="Fixing "+(done+1)+" of "+scanPlan.length+" · "+track.name;
+      try{const result=await flowRequest({action:"repair",version:track.id,revision:track.revision});if(result.changed)changed++;}
+      catch(error){failed.push(track.name+" — "+error.message);}
+      done++;
+    }
+    repairResult.textContent="Fix complete: "+done+" files processed; "+changed+" updated."+(failed.length?" "+failed.length+" failed.":"");
+    scanPlan=[];scanResults.replaceChildren();scanResults.hidden=true;await refreshFlow();
+  }catch(error){repairResult.textContent+=" "+error.message;}
+  finally{fixing=false;fixAllButton.disabled=true;scanButton.disabled=false;}
 };
 
 function renderCatalogue() {
@@ -592,7 +608,7 @@ flowForm.onsubmit = async event=>{
     for (const [index,item] of queue.entries()) {
       flowStatus.textContent = (index+1)+" of "+total+" · "+item.file.name;
       try {
-        item.genre=flowForm.elements.genre.value.trim();
+        item.genre=item.genre?.trim() || flowForm.elements.genre.value.trim();
         item.albumArtist=flowForm.elements.albumArtist.value.trim();
         const published=await publishTrack(item,flowForm.elements.artist.value.trim(),flowForm.elements.album.value.trim(),
           (loaded,size)=>{progress.value=index+loaded/size;});

@@ -56,6 +56,11 @@ test("repair fills placeholders and filename titles without overwriting edits",(
  assert.equal(tags.album,"Release");
  assert.equal(tags.genre,"Rock");
  assert.equal(repairMusic("Song.mp3",{title:"Song"},{title:"Other"},["title"]).title,"Song");
+ const various=repairMusic("02 - Guest Artist - Song.mp3",{artist:"Various Artists",albumArtist:"Various Artists",genre:"Unknown genre"},{},[]);
+ assert.equal(various.artist,"Guest Artist");
+ assert.equal(various.albumArtist,"Various Artists");
+ const stale=repairMusic("02 - Guest Artist - Song.mp3",{artist:"Wrong Artist"},{},[]);
+ assert.equal(stale.artist,"Guest Artist");
 });
 
 test("folder hints include disc, album, artist and genre without exposing full paths",async t=>{
@@ -67,4 +72,16 @@ test("folder hints include disc, album, artist and genre without exposing full p
    return Response.json({ok:true});
  });
  await publishTrack(item,"","");
+});
+
+
+test("per-track Flow artist and genre override shared release defaults",async t=>{
+ const {publishTrack}=await import("../apps/web/flow-upload.js");
+ const item={file:{name:"02 - Guest Artist - Song.mp3"},saved:{id:randomUUID(),version_id:randomUUID()},artist:"Guest Artist",genre:"Jazz"};
+ let body;
+ t.mock.method(globalThis,"fetch",async (_,options)=>{body=JSON.parse(options.body);return Response.json({ok:true});});
+ await publishTrack(item,"Various Artists","Compilation");
+ assert.equal(body.artist,"Guest Artist");
+ assert.equal(body.album,"Compilation");
+ assert.equal(body.genre,"Jazz");
 });
