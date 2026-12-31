@@ -1176,13 +1176,13 @@ function mmEdit(){
  const hint=document.createElement("p");hint.textContent="Select one track to edit its title, or multiple tracks to update shared fields.";
  const fieldsWrap=document.createElement("div");let fields={},chosen=[];
  const save=mmButton("Save metadata",async()=>{
-  chosen=tracks.filter(file=>selection.has(file.id));if(!chosen.length)return;save.disabled=picker.disabled=true;let done=0;
+  chosen=tracks.filter(file=>selection.has(file.id));if(!chosen.length)return;if(!Object.values(fields).some(input=>input.value.trim())){status.textContent="Enter at least one metadata value before saving.";return;}save.disabled=picker.disabled=true;let done=0;
   try{const items=chosen.map(file=>{const tags={};for(const [key,input] of Object.entries(fields))if(input.value.trim())tags[key]=input.value.trim();return {id:file.id,version:file.version_id,tags};});
    if(items.length>1){done=await mmBatch("tags",items);}
    else{const file=chosen[0];await request("music-library",{kind:"tags",...items[0],tags:{...musicTags(file),...items[0].tags}});done=1;}
    for(const [i,file] of chosen.entries())musicPrefs.tags[file.id+":"+file.version_id]={...musicTags(file),...items[i].tags};
    status.textContent=done+" tracks saved.";
-  }catch(error){status.textContent=done+" saved; "+error.message;}
+  }catch(error){done=Number(error?.completed)||done;status.textContent=done+" saved; "+error.message;}
   finally{saveMusicPrefs();picker.disabled=false;try{await loadFiles();}catch(error){status.textContent+=" Library refresh failed: "+error.message;}renderFields();}
  });
  const renderFields=()=>{
