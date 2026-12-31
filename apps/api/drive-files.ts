@@ -739,7 +739,7 @@ export async function inspectSong(pool:Pool,storage:FileStorage,owner:string,id:
 export async function updateFlow(pool:Pool,storage:FileStorage,body:Record<string,unknown>) {
   const version=folderId(body.version,"version");
   const {rows:[row]}=await pool.query(`SELECT ${flowColumns},p.manual_fields,
-    f.name AS filename,f.folder_id AS folder_id,o.object_key,p.media_type ${flowRows} AND p.version_id=$1`,[version]);
+    f.name AS filename,f.folder_id AS folder_id,f.owner_id AS owner_id,o.object_key,p.media_type ${flowRows} AND p.version_id=$1`,[version]);
   if(!row) throw new DriveError(404,"Track unavailable.");
   if(row.revision!==body.revision) throw new DriveError(409,"This song changed. Refresh before editing.");
   const current={...row,title:row.name};
@@ -762,9 +762,9 @@ export async function updateFlow(pool:Pool,storage:FileStorage,body:Record<strin
     const proposed=repairMusic(row.filename,current,embedded,[...locked]);
     if(!locked.has("genre")&&!proposed.genre&&row.folder_id){
       const {rows:folders}=await pool.query(`WITH RECURSIVE trail AS (
-        SELECT id,name,parent_id,1 AS depth FROM folders WHERE id=$1
-        UNION ALL SELECT f.id,f.name,f.parent_id,t.depth+1 FROM folders f JOIN trail t ON f.id=t.parent_id
-      ) SELECT name FROM trail ORDER BY depth DESC`,[row.folder_id]);
+        SELECT id,name,parent_id,1 AS depth FROM folders WHERE owner_id=$2 AND id=$1
+        UNION ALL SELECT f.id,f.name,f.parent_id,t.depth+1 FROM folders f JOIN trail t ON f.id=t.parent_id WHERE f.owner_id=$2 AND t.depth<30
+      ) SELECT name FROM trail ORDER BY depth DESC`,[row.folder_id,row.owner_id]);
       const parts=folders.map(folder=>cleanTag(folder.name)).filter(Boolean);
       const generic=["music","downloads","albums","songs","audio","flow"];
       const start=generic.includes((parts[0]||"").toLowerCase())?1:0;
