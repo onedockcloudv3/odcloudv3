@@ -10,60 +10,6 @@
   
   <link rel="stylesheet" href="/home.css?v=logo-blend-20261224">
 <link rel="icon" href="/onedock-icon.svg"><link rel="stylesheet" href="/brand.css"><link rel="stylesheet" href="/onedock-why.css?v=2">
-  <style>
-    /* Force public landing header and account actions visible */
-    .zunko-site-header.is-public-landing {
-      display: block !important;
-      background: #000f2f !important;
-      border-bottom: 1px solid #294b7c !important;
-      position: relative;
-      z-index: 100;
-      width: 100%;
-    }
-    .zunko-site-header-inner {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 10px 28px;
-      display: flex !important;
-      align-items: center;
-      justify-content: space-between;
-      min-height: 68px;
-      gap: 22px;
-    }
-    .od-landing-nav, .zunko-header-account-actions {
-      display: flex !important;
-      align-items: center;
-      gap: 12px;
-      margin-left: auto;
-    }
-    .od-top-auth, .zunko-header-signin, .zunko-header-signup {
-      display: inline-flex !important;
-      align-items: center;
-      justify-content: center;
-      min-height: 40px;
-      padding: 0 18px;
-      border-radius: 10px;
-      text-decoration: none;
-      font-weight: 800;
-      font-size: 14px;
-      white-space: nowrap;
-    }
-    .od-top-auth, .zunko-header-signin {
-      color: #e5efff !important;
-      border: 1px solid #6683aa;
-      background: #10294a;
-    }
-    .od-top-auth-primary, .zunko-header-signup {
-      color: #10213b !important;
-      background: linear-gradient(110deg, #ffe76b, #ffc400) !important;
-      border: 1px solid #ffe58a;
-    }
-    @media (max-width: 760px) {
-      .zunko-site-header-inner { flex-wrap: wrap; padding: 10px 16px; }
-      .od-landing-nav { margin-left: auto; }
-    }
-  </style>
-
 </head>
 <body>
   <aside class="desktop-join-banner" aria-label="Join OneDock free">
@@ -93,17 +39,6 @@
   </aside>
 
 
-  <header class="zunko-site-header is-public-landing">
-    <div class="zunko-site-header-inner">
-      <a class="zunko-brand" href="/" aria-label="OneDock home">
-        <img class="onedock-header-logo" src="/onedock-icon.svg" alt="OneDock" width="145" height="40">
-      </a>
-      <nav class="od-top-nav od-landing-nav zunko-header-account-actions" aria-label="Main navigation">
-        <a class="od-top-auth zunko-header-signin" href="/account">Sign in</a>
-        <a class="od-top-auth od-top-auth-primary zunko-header-signup" href="/account?mode=register">Sign up</a>
-      </nav>
-    </div>
-  </header>
   <!-- zunko-navigation -->
   <main id="main">
     <section class="hero wrap" aria-labelledby="headline">
