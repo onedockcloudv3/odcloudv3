@@ -134,7 +134,7 @@ function siteNavigation(pathname: string, search: string, accounts: boolean, sto
     <a href="/" target="_self" class="zunko-brand" aria-label="OneDock home" data-onedock-default-brand>${headerLogo}</a>
     <nav class="zunko-primary-navigation" aria-label="Primary navigation">${renderToggle()}</nav>
     <button type="button" class="zunko-theme-toggle" data-theme-toggle="true" aria-label="Switch to light mode" title="Switch to light mode"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m12 12 2 2M5 19l2-2m12-12 2-2"/></svg></button>
-    ${landingPage && accounts ? '<div class="zunko-header-account-actions"><a class="zunko-header-signin" href="/account">Sign in</a><a class="zunko-header-signup" href="/account?mode=register">Sign up</a></div>' : ""}
+    ${landingPage ? "" : (accounts ? '<div class="zunko-header-account-actions"><a class="zunko-header-signin" href="/account">Sign in</a><a class="zunko-header-signup" href="/account?mode=register">Sign up</a></div>' : "")}
     ${desktop}${mobile}
   </div></div>${appDock}${officeSidebar}${rail}${appWorkspace?"":bottom}<script src="/shared-access.js?v=batchE222" defer></script><script src="/zunko-icons.js?v=nav4" defer></script><script src="/site-nav.js?v=navbar-clean-20261224-1" defer></script><script src="/menu-controller.js?v=music-click-close-20261221" defer></script><script src="/zunko-ui.js?v=theme-toggle-20261224-1" defer></script><script src="/currency.js?v=currency-same-origin1" defer></script>`;
 
@@ -144,7 +144,7 @@ function renderSitePage(html: string, pathname: string, search: string, accounts
   const publicBooking = pathname === "/book" || pathname.startsWith("/book/");
   const isMediaPage = ["/drive","/music","/photos","/videos","/radio"].includes(pathname);
   const pageHtml = isMediaPage ? html.replace(/<body\b([^>]*)>/, (_match, attrs) => { const existing = attrs.match(/\sclass=(["'])(.*?)\1/); if (existing) { const classes = existing[2].split(/\s+/); if (!classes.includes("onedock-media-page")) classes.push("onedock-media-page"); return '<body' + attrs.replace(existing[0], ' class="' + classes.join(" ") + '"') + '>'; } return '<body' + attrs + ' class="onedock-media-page">'; }) : html;
-  const drawerShown = pathname !== "/" && !publicBooking && !(pathname === "/account" && !authenticated);
+  const drawerShown = !publicBooking && !(pathname === "/account" && !authenticated);
   const publicRoute = publicBooking || ["/","/roadmap","/terms","/privacy","/help","/contact","/about","/student"].includes(pathname) || (!accounts && ["/convert","/tools"].includes(pathname));
   // Set the layout classes on first paint so legacy menus never render before the drawer takes over.
   const bodyClasses = drawerShown ? "od-has-drawer" + (accounts && !publicRoute ? " zunko-workspace" : "") : "";
