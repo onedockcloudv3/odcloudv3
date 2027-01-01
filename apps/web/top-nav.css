@@ -271,3 +271,15 @@
 .currency-preference select{min-height:40px;min-width:190px;padding:0 12px;border:1px solid var(--line,#cbd5e1);border-radius:9px;background:var(--surface,#fff);color:var(--text,#172033);font:650 13px/1.2 system-ui,sans-serif;cursor:pointer}
 .currency-preference select:focus-visible{outline:3px solid #345df0;outline-offset:2px}
 @media(max-width:520px){.currency-preference{width:100%}.currency-preference select{width:100%}}
+
+
+/* OneDock public landing: force the real shared header to remain visible below the promo strip. */
+body:has(.landing-footer) .zunko-site-header{display:block!important;visibility:visible!important;position:relative!important;z-index:30!important;width:100%!important;opacity:1!important}
+body:has(.landing-footer) .zunko-site-header .zunko-site-header-inner{display:flex!important;align-items:center!important;justify-content:space-between!important;position:relative!important;min-height:76px!important;max-width:1440px!important;margin:0 auto!important;padding:8px 28px!important;gap:18px!important;box-sizing:border-box!important}
+body:has(.landing-footer) .zunko-site-header .zunko-brand{display:flex!important;visibility:visible!important;position:static!important;transform:none!important;flex:0 0 auto!important;margin:0!important}
+body:has(.landing-footer) .zunko-site-header .zunko-primary-navigation{display:none!important}
+body:has(.landing-footer) .zunko-site-header .zunko-header-account-actions{display:flex!important;visibility:visible!important;align-items:center!important;justify-content:flex-end!important;gap:10px!important;margin-left:auto!important;position:static!important;opacity:1!important}
+body:has(.landing-footer) .zunko-site-header .zunko-header-account-actions a{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:94px!important;min-height:42px!important;padding:0 18px!important;border:1px solid #438ee0!important;border-radius:11px!important;text-decoration:none!important;font-size:14px!important;font-weight:750!important;line-height:1!important;white-space:nowrap!important;visibility:visible!important}
+body:has(.landing-footer) .zunko-site-header .zunko-header-signin{background:#10294a!important;color:#fff!important}
+body:has(.landing-footer) .zunko-site-header .zunko-header-signup{background:linear-gradient(120deg,#ffe76b,#ffc400)!important;border-color:#ffda50!important;color:#10213b!important}
+@media(max-width:600px){body:has(.landing-footer) .zunko-site-header .zunko-site-header-inner{min-height:66px!important;padding:8px 12px!important;gap:8px!important}body:has(.landing-footer) .zunko-site-header .zunko-brand img{width:118px!important;height:auto!important}body:has(.landing-footer) .zunko-site-header .zunko-header-account-actions{gap:6px!important}body:has(.landing-footer) .zunko-site-header .zunko-header-account-actions a{min-width:0!important;min-height:36px!important;padding:0 11px!important;font-size:12px!important}}
