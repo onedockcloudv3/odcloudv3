@@ -46,8 +46,8 @@ function slug(href: string) {
   return href.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "home";
 }
 
-export function renderToggle() {
-  return '<a class="od-header-home" href="/" target="_self" aria-label="Go to OneDock home" title="Go Home">' +
+export function renderToggle(homeHref = "/") {
+  return '<a class="od-header-home" href="' + homeHref + '" target="_self" aria-label="Go to OneDock home" title="Go Home">' +
     '<svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor" aria-hidden="true"><path d="M3.2 10.7 12 3.4l8.8 7.3a1 1 0 0 1-1.3 1.5l-.5-.4v7.1a1.7 1.7 0 0 1-1.7 1.7h-3.1v-5.4h-4.4v5.4H6.7A1.7 1.7 0 0 1 5 18.9v-7.1l-.5.4a1 1 0 1 1-1.3-1.5Z"/></svg></a>' +
     '<button type="button" class="od-menu-toggle" aria-controls="od-drawer" aria-expanded="false" aria-label="Open menu" title="Open menu">' +
     '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>';
