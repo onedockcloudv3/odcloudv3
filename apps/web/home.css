@@ -746,3 +746,12 @@ body:has(.landing-footer) .landing-footer-brand{grid-column:auto}
   }
   body:has(.landing-footer) .landing-footer-brand{grid-column:auto}
 }
+
+/* Public landing-page account actions in the actual main navigation. */
+body:has(.landing-footer) .zunko-header-account-actions{display:flex;align-items:center;gap:9px;flex:none;margin-left:4px}
+body:has(.landing-footer) .zunko-header-account-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:39px;padding:0 16px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:800;white-space:nowrap;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+body:has(.landing-footer) .zunko-header-signin{color:#e5efff!important;border:1px solid #6683aa;background:#10294a}
+body:has(.landing-footer) .zunko-header-signin:hover{background:#1a3b66;border-color:#8bb6e8}
+body:has(.landing-footer) .zunko-header-signup{color:#10213b!important;border:1px solid #ffe58a;background:linear-gradient(110deg,#ffe76b,#ffc400);box-shadow:0 4px 14px #ffc40030}
+body:has(.landing-footer) .zunko-header-signup:hover{transform:translateY(-1px);filter:brightness(1.05)}
+@media(max-width:760px){body:has(.landing-footer) .zunko-site-header-inner{flex-wrap:wrap}body:has(.landing-footer) .zunko-header-account-actions{margin-left:auto;gap:6px}body:has(.landing-footer) .zunko-header-account-actions a{min-height:35px;padding:0 11px;font-size:12px}}
