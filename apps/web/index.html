@@ -35,11 +35,22 @@
         <span class="join-service join-convert"><i aria-hidden="true">⇄</i><small>Convert</small></span>
         <span class="join-service join-organizer"><i aria-hidden="true">▦</i><small>Organize</small></span>
       </div>
+      <div class="desktop-join-actions" aria-label="Account">
+        <a class="desktop-signin-cta" href="/account">Sign in</a>
+        <a class="desktop-join-cta" href="/account?mode=register">Sign up <span aria-hidden="true">→</span></a>
+      </div>
     </div>
   </aside>
 
-
-  <!-- zunko-navigation -->
+  <style>
+    .desktop-join-actions{display:flex;align-items:center;gap:8px;margin-left:auto;flex:none}
+    .desktop-signin-cta,.desktop-join-cta{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 14px;border-radius:10px;text-decoration:none;font-weight:800;font-size:13px;white-space:nowrap}
+    .desktop-signin-cta{color:#e5efff;border:1px solid #6683aa;background:#10294a}
+    .desktop-signin-cta:hover{background:#1b426b}
+    .desktop-join-cta{color:#10213b;background:linear-gradient(110deg,#ffe76b,#ffc400);border:1px solid #ffe58a}
+    .desktop-join-cta:hover{filter:brightness(1.05)}
+    @media(max-width:760px){.desktop-join-actions{margin-left:auto;gap:6px}.desktop-signin-cta,.desktop-join-cta{min-height:34px;padding:0 10px;font-size:12px}}
+  </style>
   <main id="main">
     <section class="hero wrap" aria-labelledby="headline">
       <div class="hero-copy">
