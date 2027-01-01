@@ -132,7 +132,7 @@ function siteNavigation(pathname: string, search: string, accounts: boolean, sto
   const bottom = "";
   return `<div class="zunko-site-header${landingPage ? " is-public-landing" : ""}" role="banner"><div class="zunko-site-header-inner">
     <a href="/" target="_self" class="zunko-brand" aria-label="OneDock home" data-onedock-default-brand>${headerLogo}</a>
-    <nav class="zunko-primary-navigation" aria-label="Primary navigation">${renderToggle()}</nav>
+    <nav class="zunko-primary-navigation" aria-label="Primary navigation">${renderToggle(homeHref)}</nav>
     <button type="button" class="zunko-theme-toggle" data-theme-toggle="true" aria-label="Switch to light mode" title="Switch to light mode"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m12 12 2 2M5 19l2-2m12-12 2-2"/></svg></button>
     ${landingPage ? "" : (accounts ? '<div class="zunko-header-account-actions"><a class="zunko-header-signin" href="/account">Sign in</a><a class="zunko-header-signup" href="/account?mode=register">Sign up</a></div>' : "")}
     ${desktop}${mobile}
