@@ -284,9 +284,8 @@ body #video-dialog #video-actions button:disabled{opacity:.45;cursor:not-allowed
   });
 
   function openFile(file, source) {
-    const position = visibleVideos.findIndex(item => item.id === file.id);
-    if (position >= 0) open(visibleVideos, source, position);
-    else open([file], source);
+    // Open as a single video by default. Playlists are a separate action.
+    open([file], source);
   }
 
   return {
