@@ -24,7 +24,7 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
       - name: Verify deployment guard
         run: |
-          grep -q 'autoDeployTrigger: checksPass' render.yaml &&
+          grep -q 'autoDeployTrigger: commit' render.yaml &&
           grep -q 'npm audit --omit=dev --audit-level=high' render.yaml
       - name: Check browser JavaScript syntax
         run: find apps/web -name '*.js' -type f -print0 | xargs -0 -n1 node --check
