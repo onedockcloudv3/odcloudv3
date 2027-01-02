@@ -417,7 +417,25 @@ run(async () => {
   await previewImport(new File([await response.blob()], name), response.headers.get("X-Zunko-Office-Converted") === "1");
 });
 
-const starterTemplates={letter:{kind:"writer",title:"Business letter",content:{html:"<h1>Business letter</h1><p>Date:</p><p>Dear recipient,</p><p>Write your message here.</p><p>Kind regards,</p>"}},budget:{kind:"sheets",title:"Monthly budget",content:{sheets:[{name:"Budget",rows:30,cols:12,cells:{A1:"Category",B1:"Planned",C1:"Actual",A2:"Income",A3:"Housing",A4:"Food",A5:"Transport",A6:"Other",A7:"Balance",B7:"=B2-SUM(B3:B6)",C7:"=C2-SUM(C3:C6)"}}]}},pitch:{kind:"slides",title:"Presentation outline",content:{slides:[{title:"Presentation title",body:"Your name and date"},{title:"Overview",body:"Key points"},{title:"Next steps",body:"Actions and discussion"}]}}};
+const starterTemplates={
+letter:{kind:"writer",title:"Business letter",content:{html:"<h1>Business letter</h1><p>Date:</p><p>Dear recipient,</p><p>Write your message here.</p><p>Kind regards,</p>"}},
+meeting:{kind:"writer",title:"Meeting notes",content:{html:"<h1>Meeting notes</h1><p><strong>Date:</strong> </p><p><strong>Attendees:</strong> </p><h2>Agenda</h2><ul><li></li></ul><h2>Discussion</h2><p></p><h2>Decisions</h2><ul><li></li></ul><h2>Action items</h2><ul><li></li></ul>"}},
+proposal:{kind:"writer",title:"Project proposal",content:{html:"<h1>Project proposal</h1><h2>Overview</h2><p></p><h2>Objectives</h2><ul><li></li></ul><h2>Timeline</h2><p></p><h2>Budget</h2><p></p><h2>Next steps</h2><p></p>"}},
+invoice:{kind:"writer",title:"Invoice",content:{html:"<h1>Invoice</h1><p><strong>Invoice #:</strong> </p><p><strong>Date:</strong> </p><p><strong>From:</strong> </p><p><strong>To:</strong> </p><table><tr><th>Description</th><th>Qty</th><th>Price</th><th>Total</th></tr><tr><td></td><td></td><td></td><td></td></tr></table><p><strong>Grand total:</strong> </p>"}},
+resume:{kind:"writer",title:"Resume / CV",content:{html:"<h1>Your Name</h1><p>Email · Phone · Location</p><h2>Summary</h2><p></p><h2>Experience</h2><p><strong>Role</strong> · Company · Dates</p><ul><li></li></ul><h2>Education</h2><p></p><h2>Skills</h2><p></p>"}},
+report:{kind:"writer",title:"Report",content:{html:"<h1>Report title</h1><h2>Executive summary</h2><p></p><h2>Findings</h2><p></p><h2>Recommendations</h2><ul><li></li></ul><h2>Appendix</h2><p></p>"}},
+memo:{kind:"writer",title:"Memo",content:{html:"<h1>Memo</h1><p><strong>To:</strong> </p><p><strong>From:</strong> </p><p><strong>Date:</strong> </p><p><strong>Subject:</strong> </p><h2>Message</h2><p></p>"}},
+budget:{kind:"sheets",title:"Monthly budget",content:{sheets:[{name:"Budget",rows:30,cols:12,cells:{A1:"Category",B1:"Planned",C1:"Actual",A2:"Income",A3:"Housing",A4:"Food",A5:"Transport",A6:"Other",A7:"Balance",B7:"=B2-SUM(B3:B6)",C7:"=C2-SUM(C3:C6)"}}]}},
+expenses:{kind:"sheets",title:"Expense tracker",content:{sheets:[{name:"Expenses",rows:50,cols:6,cells:{A1:"Date",B1:"Category",C1:"Description",D1:"Amount",E1:"Paid"}}]}},
+timeline:{kind:"sheets",title:"Project timeline",content:{sheets:[{name:"Timeline",rows:30,cols:6,cells:{A1:"Task",B1:"Owner",C1:"Start",D1:"End",E1:"Status",E2:"Not started"}}]}},
+inventory:{kind:"sheets",title:"Inventory list",content:{sheets:[{name:"Inventory",rows:40,cols:5,cells:{A1:"Item",B1:"SKU",C1:"Qty",D1:"Reorder at",E1:"Notes"}}]}},
+sales:{kind:"sheets",title:"Sales tracker",content:{sheets:[{name:"Sales",rows:40,cols:5,cells:{A1:"Date",B1:"Product",C1:"Units",D1:"Price",E1:"Total",E2:"=C2*D2"}}]}},
+pitch:{kind:"slides",title:"Presentation outline",content:{slides:[{title:"Presentation title",body:"Your name and date"},{title:"Overview",body:"Key points"},{title:"Next steps",body:"Actions and discussion"}]}},
+pitchdeck:{kind:"slides",title:"Pitch deck",content:{slides:[{title:"Company / Product",body:"Tagline"},{title:"The problem",body:"What hurts today"},{title:"Our solution",body:"How we fix it"},{title:"Market",body:"Who and how big"},{title:"The ask",body:"What we need"}]}},
+training:{kind:"slides",title:"Training slides",content:{slides:[{title:"Training title",body:"Facilitator and date"},{title:"Objectives",body:"What you will learn"},{title:"Content",body:"Key concepts"},{title:"Practice",body:"Try it yourself"},{title:"Summary",body:"Key takeaways"}]}},
+teamupdate:{kind:"slides",title:"Team update",content:{slides:[{title:"Team update",body:"Week of …"},{title:"Wins",body:"What went well"},{title:"Challenges",body:"Blockers and risks"},{title:"Priorities",body:"Focus for next week"}]}},
+launch:{kind:"slides",title:"Product launch",content:{slides:[{title:"Product name",body:"Launch date"},{title:"What it is",body:"One-line description"},{title:"Why it matters",body:"Value for customers"},{title:"How to get it",body:"Availability and next steps"}]}}
+};
 for(const b of document.querySelectorAll("[data-template]"))b.onclick=()=>openTab(editorURL(starterTemplates[b.dataset.template].kind,{template:b.dataset.template}));
 
 function mountCollaboration(doc){
