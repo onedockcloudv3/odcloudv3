@@ -790,7 +790,7 @@ async function initialiseAccountPage(){
       }else notice("Could not check your account session. Try again.",true);
     }
   }finally{
-    document.body.classList.remove("account-loading");
+    document.body.classList.add("account-settings");requestAnimationFrame(()=>document.body.classList.remove("account-loading"));
   }
 }
 void initialiseAccountPage();
