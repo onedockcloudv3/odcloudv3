@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="OneDock Student Money Manager"><link rel="stylesheet" href="/brand.css"><title>Student Money Manager — OneDock</title>
+<style>
+:root{color-scheme:light dark}*{box-sizing:border-box}
+body{margin:0;background:var(--z-bg,#f3f8ff);color:var(--z-text,#142e52);font:15px/1.5 Inter,system-ui,sans-serif}
+.wrap{width:min(1100px,calc(100% - 32px));margin:28px auto 70px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.top a{color:var(--z-accent,#075bb4);font-weight:800;text-decoration:none}
+.hero{padding:clamp(24px,4vw,40px);border:1px solid var(--z-border);border-radius:22px;background:var(--z-surface);color:var(--z-text)}
+.eyebrow{margin:0 0 7px;color:var(--z-accent);font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
+h1{margin:0;color:var(--z-text);font-size:clamp(2rem,5vw,3rem);line-height:1.08}
+.hero p{max-width:720px;color:var(--z-muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.stat{background:var(--z-surface);border:1px solid var(--z-border);border-radius:14px;padding:14px}
+.stat strong{display:block;font-size:1.4rem;color:var(--z-text)}
+.stat span{color:var(--z-muted);font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--z-surface);border:1px solid var(--z-border);border-radius:16px;padding:18px;color:var(--z-text)}
+.card h2{margin:0 0 12px;font-size:18px;color:var(--z-text)}
+.field{display:grid;gap:5px;margin:10px 0;font-size:13px;font-weight:700;color:var(--z-text)}
+.field input,.field select{width:100%;padding:10px;border:1px solid var(--z-border);border-radius:9px;background:var(--z-bg);color:var(--z-text);font:inherit}
+.btn{padding:10px 14px;border:1px solid var(--z-border);border-radius:9px;background:var(--z-soft);color:var(--z-accent);font:inherit;font-weight:800;cursor:pointer}
+.btn.primary{background:var(--z-accent);color:var(--z-on-accent,#fff);border-color:var(--z-accent)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--z-border)}
+.row small{color:var(--z-muted)}
+.row button{background:none;border:0;color:var(--z-danger,#b91c1c);cursor:pointer;font-weight:700}
+.empty{color:var(--z-muted);font-size:14px}
+.notice{margin-top:16px;padding:12px;border-radius:10px;background:var(--z-soft);color:var(--z-text);font-size:13px}
+@media(max-width:760px){.stats,.grid{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}}
+</style></head><body>
+<main class="wrap">
+<div class="top"><strong>✦ OneDock Student Hub / Money Manager</strong><a href="/student/portal">← Back to Student Hub</a></div>
+<section class="hero"><p class="eyebrow">Stay in control</p><h1>Student Money Manager.</h1><p>Plan your budget, track income and spending, and see what you have left. Data stays in this browser only.</p></section>
+<section class="stats" id="stats"></section>
+<div class="grid">
+<section class="card">
+<h2>Add entry</h2>
+<form id="money-form">
+<label class="field">Type<select name="type"><option value="income">Income</option><option value="expense">Expense</option></select></label>
+<label class="field">Category<select name="category" id="category"></select></label>
+<label class="field">Amount (£)<input name="amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></label>
+<label class="field">Note<input name="note" maxlength="80" placeholder="Optional"></label>
+<button class="btn primary" type="submit">Add</button>
+</form>
+</section>
+<section class="card">
+<h2>Recent entries</h2>
+<div id="entries"></div>
+</section>
+</div>
+<section class="card" style="margin-top:16px">
+<h2>Monthly budget</h2>
+<form id="budget-form" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+<label class="field" style="flex:1;min-width:160px">Budget for this month (£)<input id="budget-input" type="number" min="0" step="0.01" placeholder="e.g. 800"></label>
+<button class="btn" type="submit">Save budget</button>
+</form>
+<p id="budget-status" class="empty"></p>
+</section>
+<p class="notice">Your budget and entries are stored in this browser only. They are not uploaded to OneDock or synced across devices.</p>
+</main>
+<script src="/student-money.js" defer></script>
+</body></html>
