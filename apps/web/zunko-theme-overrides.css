@@ -824,3 +824,24 @@ html[data-theme=dark] body :is(hr,.divider,.border-separator){border-color:#3446
 
 /* Main logo plate is #000f2f. Dark page and header match it so the mark blends. */
 html[data-theme=dark] .zunko-site-header{background:#000f2f!important;background-color:#000f2f!important}
+
+/* Study Assistant and Student Deals: force contrast on page-specific cards */
+html[data-theme] body :is(.panel,.workspace,.hero,.market,.category,.notice,.result,.drop){
+  background-color:var(--z-surface)!important;
+  color:var(--z-text)!important;
+  border-color:var(--z-border)!important;
+}
+html[data-theme] body :is(.panel,.workspace,.hero,.market,.category,.notice,.result) :is(h1,h2,h3,strong,label,p,small){
+  color:var(--z-text)!important;
+}
+html[data-theme] body :is(.panel,.workspace,.hero) :is(p,.placeholder,.status){
+  color:var(--z-muted)!important;
+}
+html[data-theme] body .action:not(.primary){
+  background:var(--z-soft)!important;
+  color:var(--z-accent)!important;
+}
+html[data-theme] body .action.primary,.tab[aria-pressed=true],.filters button[aria-pressed=true]{
+  background:var(--z-accent)!important;
+  color:var(--z-on-accent)!important;
+}
