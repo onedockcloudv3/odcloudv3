@@ -56,11 +56,19 @@
 
     // Close the global drawer before page-level click handlers can prevent navigation.
     // Music uses client-side routing, so waiting for an unprevented anchor click left it open.
-    drawer.addEventListener("click",event=>{
+    // Listen at document level in capture so we close even if a later handler stops propagation.
+    document.addEventListener("click",event=>{
+      if(!open)return;
       const target=event.target instanceof Element?event.target:null;
       if(!target)return;
+      // Only care about clicks inside the drawer or on nav links that leave the page.
+      const inDrawer=drawer.contains(target);
       const link=target.closest("a[href],.od-proxy");
-      if(!link||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+      if(!link)return;
+      if(!inDrawer && !link.closest(".od-drawer,.zunko-site-header,.od-mobile-workspace-nav"))return;
+      if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+      // Don't close if the link is the current page (no navigation).
+      try{const dest=new URL(link.href,location.href);if(dest.pathname===location.pathname&&dest.search===location.search)return;}catch{}
       setOpen(false,{restoreFocus:false});
     },true);
     toggle.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();setOpen(!open);});
