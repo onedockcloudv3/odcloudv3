@@ -201,7 +201,10 @@ if (pages && scripts) {
   pages.set("/student/deals",webFile("student-deals.html"));
   pages.set("/student/study",webFile("student-study.html"));
   pages.set("/student/career",webFile("student-career.html"));
+  pages.set("/student/money",webFile("student-money.html"));
+  pages.set("/student/organiser",webFile("student-organiser.html"));
   scripts.set("/student-deals.js",webFile("student-deals.js"));
+  scripts.set("/student-money.js",webFile("student-money.js"));
   scripts.set("/student-study.js",webFile("student-study.js"));
   scripts.set("/student-career.js",webFile("student-career.js"));
   scripts.set("/student-offers.js",webFile("student-offers.js"));
