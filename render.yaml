@@ -5,7 +5,7 @@ services:
     buildCommand: npm ci && npm audit --omit=dev --audit-level=high && npm run typecheck
     startCommand: npm start
     healthCheckPath: /ready
-    autoDeployTrigger: checksPass
+    autoDeployTrigger: commit
     envVars:
       # Enter these in the Render dashboard. Do not commit the secret.
       # Coturn: TURN_URLS plus TURN_SHARED_SECRET (static-auth-secret).
