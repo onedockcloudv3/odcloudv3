@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="OneDock Student Organiser"><link rel="stylesheet" href="/brand.css"><title>Student Organiser — OneDock</title>
+<style>
+:root{color-scheme:light dark}*{box-sizing:border-box}
+body{margin:0;background:var(--z-bg,#f3f8ff);color:var(--z-text,#142e52);font:15px/1.5 Inter,system-ui,sans-serif}
+.wrap{width:min(1100px,calc(100% - 32px));margin:28px auto 70px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.top a{color:var(--z-accent,#075bb4);font-weight:800;text-decoration:none}
+.hero{padding:clamp(24px,4vw,40px);border:1px solid var(--z-border);border-radius:22px;background:var(--z-surface);color:var(--z-text);margin-bottom:16px}
+.eyebrow{margin:0 0 7px;color:var(--z-accent);font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
+h1{margin:0;color:var(--z-text);font-size:clamp(2rem,5vw,3rem);line-height:1.08}
+.hero p{max-width:720px;color:var(--z-muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--z-surface);border:1px solid var(--z-border);border-radius:14px;padding:14px}
+.stat strong{display:block;font-size:1.3rem;color:var(--z-text)}
+.stat span{color:var(--z-muted);font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--z-surface);border:1px solid var(--z-border);border-radius:16px;padding:16px;color:var(--z-text)}
+.card h2{margin:0 0 10px;font-size:17px;color:var(--z-text);display:flex;justify-content:space-between;align-items:center}
+.card h2 button,.btn{padding:7px 12px;border:1px solid var(--z-border);border-radius:8px;background:var(--z-soft);color:var(--z-accent);font:inherit;font-weight:800;cursor:pointer;font-size:13px}
+.planner-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--z-border)}
+.planner-item.done{opacity:.55;text-decoration:line-through}
+.planner-item-main{flex:1;min-width:0}
+.planner-item-main small{display:block;color:var(--z-muted);font-size:12px}
+.planner-item-actions button{background:none;border:0;color:var(--z-accent);cursor:pointer;font-weight:700;margin-left:6px}
+.planner-empty{color:var(--z-muted);font-size:14px}
+.planner-pill{font-size:11px;font-weight:800;padding:3px 8px;border-radius:10px;background:var(--z-soft);color:var(--z-text)}
+.planner-countdown.today{color:var(--z-danger,#b91c1c);font-weight:800}
+.planner-countdown.soon{color:var(--z-accent);font-weight:800}
+.planner-progress{height:6px;background:var(--z-soft);border-radius:4px;margin-top:6px;overflow:hidden}
+.planner-progress span{display:block;height:100%;background:var(--z-accent)}
+#planner-form-wrap{position:fixed;inset:0;background:#0006;display:grid;place-items:center;z-index:50}
+#planner-form-wrap[hidden]{display:none}
+#planner-form{background:var(--z-surface);color:var(--z-text);border-radius:16px;padding:20px;width:min(420px,92vw);display:grid;gap:10px}
+#planner-form h3{margin:0;color:var(--z-text)}
+#planner-form label{display:grid;gap:4px;font-size:13px;font-weight:700}
+#planner-form input,#planner-form select,#planner-form textarea{padding:9px;border:1px solid var(--z-border);border-radius:8px;background:var(--z-bg);color:var(--z-text);font:inherit}
+#planner-form-error{color:var(--z-danger,#b91c1c);margin:0}
+.notice{margin-top:16px;padding:12px;border-radius:10px;background:var(--z-soft);color:var(--z-text);font-size:13px}
+@media(max-width:760px){.stats,.grid{grid-template-columns:1fr}}
+</style></head><body>
+<main class="wrap" id="student-planner">
+<div class="top"><strong>✦ OneDock Student Hub / Organiser</strong><a href="/student/portal">← Back to Student Hub</a></div>
+<section class="hero"><p class="eyebrow">Stay organised</p><h1>Student Organiser.</h1><p>Track assignments, exams, revision sessions and weekly study goals. Everything stays in this browser.</p></section>
+<section class="stats">
+<article class="stat"><strong id="planner-open-count">0</strong><span>Open tasks</span></article>
+<article class="stat"><strong id="planner-upcoming-count">0</strong><span>Upcoming exams</span></article>
+<article class="stat"><strong id="planner-hours">0h</strong><span>Revision scheduled</span></article>
+<article class="stat"><strong id="planner-week-progress">0 / 0</strong><span>Goals this week</span></article>
+</section>
+<div class="grid">
+<section class="card"><h2>Assignments <button type="button" data-open-form="task">Add</button></h2><div id="planner-task-list"></div></section>
+<section class="card"><h2>Exams <button type="button" data-open-form="exam">Add</button></h2><div id="planner-exam-list"></div></section>
+<section class="card"><h2>Revision sessions <button type="button" data-open-form="session">Add</button></h2><div id="planner-session-list"></div></section>
+<section class="card"><h2>Weekly goals <button type="button" data-open-form="goal">Add</button></h2><div id="planner-goal-list"></div></section>
+</div>
+<section class="card" style="margin-top:16px"><h2>Coming up <button type="button" id="planner-notifications">Enable reminders</button></h2><div id="planner-reminders"></div></section>
+<p class="notice">Your organiser data is stored in this browser only. It is not uploaded to OneDock or synced across devices.</p>
+<div id="planner-form-wrap" hidden>
+<form id="planner-form">
+<h3 id="planner-form-title">Add</h3>
+<input type="hidden" name="kind">
+<label>Title<input name="title" required maxlength="120"></label>
+<label id="planner-subject-label">Subject<input name="subject" maxlength="80"></label>
+<label id="planner-date-label">Date<input name="date" type="date"></label>
+<label id="planner-time-label">Time<input name="time" type="time"></label>
+<label id="planner-duration-label">Duration (minutes)<input name="duration" type="number" min="5" step="5" value="60"></label>
+<label id="planner-target-label">Target hours<input name="target" type="number" min="1" value="5"></label>
+<label id="planner-reminder-label">Reminder<select name="reminder"><option value="none">None</option><option value="day">Day before</option><option value="week">Week before</option></select></label>
+<label id="planner-notes-label">Notes<textarea name="notes" rows="2" maxlength="300"></textarea></label>
+<p id="planner-form-error" hidden></p>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" id="planner-cancel">Cancel</button><button type="submit" class="btn primary">Save</button></div>
+<button type="button" id="planner-form-close" hidden>Close</button>
+</form>
+</div>
+</main>
+<script src="/student-planner.js" defer></script>
+</body></html>
