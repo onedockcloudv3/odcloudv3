@@ -4,7 +4,7 @@ import {renderAudius} from "./audius.js?v=flow-actions-readable-20261221";
 import {folderTree} from "./drive-folder-tree.js";
 import {filePreview} from "./drive-preview.js?v=pdfrender95";
 import {playlistManager} from "./drive-playlists.js";
-import {videoPlayer} from "./drive-video.js?v=fullscreen261";
+import {videoPlayer} from "./drive-video.js?v=single-share-20270102";
 import {musicPlayer} from "./drive-audio.js?v=sonaar-player-1";
 import {bindUploadQueue} from "./drive-uploads.js?v=taskbar108";
 import {uploadBinary, uploadResumable} from "./upload-transfer.js?v=uploadfix1";
