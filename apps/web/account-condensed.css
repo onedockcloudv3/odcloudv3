@@ -1,0 +1,187 @@
+/* OneDock Account Settings — Condensed Layout (locked)
+   High-specificity overrides to prevent flicker and enforce dense layout.
+   Loaded last so these rules win the cascade. */
+
+/* Stable base — no flash between loading and settings */
+body.account-loading,
+body.account-settings,
+body.storage-settings {
+  background: #0a1628 !important;
+  color: #e8eef7 !important;
+}
+
+/* Main container — tighter, centered */
+body.account-settings main,
+body.storage-settings main {
+  width: min(1120px, calc(100% - 32px)) !important;
+  margin: 16px auto 32px !important;
+  display: block !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+body.account-settings .welcome,
+body.storage-settings .welcome {
+  display: none !important;
+}
+
+body.account-settings .account-panel,
+body.storage-settings .account-panel {
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+/* Tabs — denser */
+body.account-settings .settings-nav,
+body.storage-settings .settings-nav {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+  padding: 6px !important;
+  margin: 0 0 14px !important;
+  background: #111c33 !important;
+  border: 1px solid #1e2d4a !important;
+  border-radius: 10px !important;
+}
+
+body.account-settings .settings-nav a,
+body.storage-settings .settings-nav a {
+  padding: 7px 12px !important;
+  font-size: 13px !important;
+  border-radius: 6px !important;
+  text-decoration: none !important;
+  color: #8b9bb4 !important;
+}
+
+body.account-settings .settings-nav a[aria-current],
+body.account-settings .settings-nav a:hover,
+body.storage-settings .settings-nav a[aria-current],
+body.storage-settings .settings-nav a:hover {
+  background: #1a2744 !important;
+  color: #3b82f6 !important;
+}
+
+/* Content grid — condensed 2-col where it makes sense, full-width for services */
+body.account-settings #content {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 14px !important;
+  align-items: start !important;
+}
+
+body.account-settings #content > .settings-nav,
+body.account-settings #content > .settings-footer,
+body.account-settings #content > section:has(#service-catalog),
+body.account-settings #content > #services-status,
+body.account-settings #content > section:has(#billing-panel) {
+  grid-column: 1 / -1 !important;
+}
+
+/* Cards — tighter padding, consistent surface */
+body.account-settings .settings-card,
+body.storage-settings .settings-card {
+  margin: 0 !important;
+  padding: 14px 16px !important;
+  background: #111c33 !important;
+  border: 1px solid #1e2d4a !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  color: #e8eef7 !important;
+}
+
+body.account-settings .settings-card h2,
+body.storage-settings .settings-card h2 {
+  font-size: 15px !important;
+  margin: 0 0 10px !important;
+}
+
+body.account-settings .settings-card p,
+body.storage-settings .settings-card p {
+  font-size: 13px !important;
+  margin: 0 0 8px !important;
+  color: #8b9bb4 !important;
+}
+
+/* Setting rows — denser */
+body.account-settings .setting-row,
+body.storage-settings .setting-row {
+  padding: 8px 0 !important;
+  gap: 10px !important;
+  border-top-color: #1e2d4a !important;
+}
+
+/* Profile fields */
+body.account-settings .profile-fields {
+  gap: 8px !important;
+}
+
+/* Inputs / buttons */
+body.account-settings #content :is(input, select, textarea),
+body.storage-settings #content :is(input, select, textarea) {
+  background: #0d1a2e !important;
+  border: 1px solid #1e2d4a !important;
+  color: #e8eef7 !important;
+  border-radius: 6px !important;
+  padding: 7px 10px !important;
+  font-size: 14px !important;
+}
+
+body.account-settings #content button,
+body.storage-settings #content button,
+body.account-settings .data-export-download {
+  border-radius: 6px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+/* Services grid — dense tiles */
+body.account-settings .service-cards,
+body.storage-settings .service-cards {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)) !important;
+  gap: 8px !important;
+}
+
+body.account-settings .service-cards li,
+body.storage-settings .service-cards li {
+  padding: 10px !important;
+  border-radius: 8px !important;
+  background: #16213a !important;
+  border: 1px solid #1e2d4a !important;
+}
+
+/* Membership / billing cards */
+body.account-settings .membership-experience,
+body.storage-settings .membership-experience {
+  gap: 12px !important;
+  margin: 12px 0 !important;
+}
+
+body.account-settings .membership-record,
+body.storage-settings .membership-record,
+body.account-settings .membership-section form,
+body.storage-settings .membership-section form {
+  padding: 12px !important;
+  border-radius: 10px !important;
+  background: #111c33 !important;
+  border: 1px solid #1e2d4a !important;
+}
+
+/* Prevent layout jump on class change */
+body.account-loading #content {
+  min-height: 200px;
+}
+
+/* Responsive — stack on narrow */
+@media (max-width: 760px) {
+  body.account-settings #content {
+    display: block !important;
+  }
+  body.account-settings #content > * {
+    margin-bottom: 12px !important;
+  }
+  body.account-settings .service-cards,
+  body.storage-settings .service-cards {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
