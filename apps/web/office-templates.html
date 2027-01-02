@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Templates · OneDock Office</title>
+<link rel="stylesheet" href="/docs.css?v=office-templates-20270102">
+<link rel="stylesheet" href="/brand.css">
+<link rel="icon" href="/onedock-icon.svg">
+<style>
+.templates-page { max-width: 1200px; margin: 0 auto; padding: 24px 20px 48px; }
+.templates-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+.templates-header h1 { font-size: 28px; margin: 0; }
+.templates-header p { color: #8b9bb4; margin: 4px 0 0; font-size: 14px; }
+.templates-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.templates-filters button { padding: 8px 14px; border-radius: 8px; border: 1px solid #1e2d4a; background: #111c33; color: #e8eef7; cursor: pointer; font-size: 13px; }
+.templates-filters button[aria-pressed="true"] { background: #3b82f6; border-color: #3b82f6; color: white; }
+.templates-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.template-card { background: #111c33; border: 1px solid #1e2d4a; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px; transition: border-color .15s; }
+.template-card:hover { border-color: #3b82f6; }
+.template-card .kind { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #8b9bb4; }
+.template-card h3 { margin: 0; font-size: 16px; }
+.template-card p { margin: 0; font-size: 13px; color: #8b9bb4; flex: 1; }
+.template-card button { margin-top: 8px; padding: 8px 12px; border-radius: 6px; border: none; background: #3b82f6; color: white; font-weight: 600; cursor: pointer; font-size: 13px; }
+.template-card button:hover { filter: brightness(1.1); }
+.back-link { color: #3b82f6; text-decoration: none; font-size: 14px; }
+.back-link:hover { text-decoration: underline; }
+</style>
+<script type="module">
+const templates = {
+  letter: { kind: "writer", title: "Business letter", desc: "Formal letter with date, greeting, and closing.", content: { html: "<h1>Business letter</h1><p>Date:</p><p>Dear recipient,</p><p>Write your message here.</p><p>Kind regards,</p>" } },
+  meeting: { kind: "writer", title: "Meeting notes", desc: "Agenda, attendees, decisions, and action items.", content: { html: "<h1>Meeting notes</h1><p><strong>Date:</strong> </p><p><strong>Attendees:</strong> </p><h2>Agenda</h2><ul><li></li></ul><h2>Discussion</h2><p></p><h2>Decisions</h2><ul><li></li></ul><h2>Action items</h2><ul><li></li></ul>" } },
+  proposal: { kind: "writer", title: "Project proposal", desc: "Overview, objectives, timeline, and budget.", content: { html: "<h1>Project proposal</h1><h2>Overview</h2><p></p><h2>Objectives</h2><ul><li></li></ul><h2>Timeline</h2><p></p><h2>Budget</h2><p></p><h2>Next steps</h2><p></p>" } },
+  invoice: { kind: "writer", title: "Invoice", desc: "Simple invoice with line items and totals.", content: { html: "<h1>Invoice</h1><p><strong>Invoice #:</strong> </p><p><strong>Date:</strong> </p><p><strong>From:</strong> </p><p><strong>To:</strong> </p><table><tr><th>Description</th><th>Qty</th><th>Price</th><th>Total</th></tr><tr><td></td><td></td><td></td><td></td></tr></table><p><strong>Grand total:</strong> </p>" } },
+  resume: { kind: "writer", title: "Resume / CV", desc: "Clean layout for experience, skills, and education.", content: { html: "<h1>Your Name</h1><p>Email · Phone · Location</p><h2>Summary</h2><p></p><h2>Experience</h2><p><strong>Role</strong> · Company · Dates</p><ul><li></li></ul><h2>Education</h2><p></p><h2>Skills</h2><p></p>" } },
+  report: { kind: "writer", title: "Report", desc: "Structured report with summary, findings, and recommendations.", content: { html: "<h1>Report title</h1><h2>Executive summary</h2><p></p><h2>Findings</h2><p></p><h2>Recommendations</h2><ul><li></li></ul><h2>Appendix</h2><p></p>" } },
+  memo: { kind: "writer", title: "Memo", desc: "Internal memo with to, from, and subject.", content: { html: "<h1>Memo</h1><p><strong>To:</strong> </p><p><strong>From:</strong> </p><p><strong>Date:</strong> </p><p><strong>Subject:</strong> </p><h2>Message</h2><p></p>" } },
+  budget: { kind: "sheets", title: "Monthly budget", desc: "Planned vs actual with balance formulas.", content: { sheets: [{ name: "Budget", rows: 30, cols: 12, cells: { A1: "Category", B1: "Planned", C1: "Actual", A2: "Income", A3: "Housing", A4: "Food", A5: "Transport", A6: "Other", A7: "Balance", B7: "=B2-SUM(B3:B6)", C7: "=C2-SUM(C3:C6)" } }] } },
+  expenses: { kind: "sheets", title: "Expense tracker", desc: "Date, category, amount, and notes.", content: { sheets: [{ name: "Expenses", rows: 50, cols: 6, cells: { A1: "Date", B1: "Category", C1: "Description", D1: "Amount", E1: "Paid", A2: "", B2: "", C2: "", D2: "", E2: "" } }] } },
+  timeline: { kind: "sheets", title: "Project timeline", desc: "Tasks, owners, start/end dates, and status.", content: { sheets: [{ name: "Timeline", rows: 30, cols: 6, cells: { A1: "Task", B1: "Owner", C1: "Start", D1: "End", E1: "Status", A2: "", B2: "", C2: "", D2: "", E2: "Not started" } }] } },
+  inventory: { kind: "sheets", title: "Inventory list", desc: "Item, SKU, quantity, and reorder level.", content: { sheets: [{ name: "Inventory", rows: 40, cols: 5, cells: { A1: "Item", B1: "SKU", C1: "Qty", D1: "Reorder at", E1: "Notes" } }] } },
+  sales: { kind: "sheets", title: "Sales tracker", desc: "Date, product, units, and revenue.", content: { sheets: [{ name: "Sales", rows: 40, cols: 5, cells: { A1: "Date", B1: "Product", C1: "Units", D1: "Price", E1: "Total", E2: "=C2*D2" } }] } },
+  pitch: { kind: "slides", title: "Presentation outline", desc: "Title, overview, and next steps.", content: { slides: [{ title: "Presentation title", body: "Your name and date" }, { title: "Overview", body: "Key points" }, { title: "Next steps", body: "Actions and discussion" }] } },
+  pitchdeck: { kind: "slides", title: "Pitch deck", desc: "Problem, solution, market, and ask.", content: { slides: [{ title: "Company / Product", body: "Tagline" }, { title: "The problem", body: "What hurts today" }, { title: "Our solution", body: "How we fix it" }, { title: "Market", body: "Who and how big" }, { title: "The ask", body: "What we need" }] } },
+  training: { kind: "slides", title: "Training slides", desc: "Objectives, content, practice, and summary.", content: { slides: [{ title: "Training title", body: "Facilitator and date" }, { title: "Objectives", body: "What you will learn" }, { title: "Content", body: "Key concepts" }, { title: "Practice", body: "Try it yourself" }, { title: "Summary", body: "Key takeaways" }] } },
+  teamupdate: { kind: "slides", title: "Team update", desc: "Wins, challenges, and priorities.", content: { slides: [{ title: "Team update", body: "Week of …" }, { title: "Wins", body: "What went well" }, { title: "Challenges", body: "Blockers and risks" }, { title: "Priorities", body: "Focus for next week" }] } },
+  launch: { kind: "slides", title: "Product launch", desc: "What, why, when, and how.", content: { slides: [{ title: "Product name", body: "Launch date" }, { title: "What it is", body: "One-line description" }, { title: "Why it matters", body: "Value for customers" }, { title: "How to get it", body: "Availability and next steps" }] } },
+};
+const grid = document.getElementById("grid");
+const filters = document.getElementById("filters");
+let current = "all";
+function render() {
+  grid.replaceChildren();
+  for (const [id, t] of Object.entries(templates)) {
+    if (current !== "all" && t.kind !== current) continue;
+    const card = document.createElement("article");
+    card.className = "template-card";
+    const kind = document.createElement("div");
+    kind.className = "kind";
+    kind.textContent = t.kind === "writer" ? "Writer" : t.kind === "sheets" ? "Sheets" : "Slides";
+    const h = document.createElement("h3");
+    h.textContent = t.title;
+    const p = document.createElement("p");
+    p.textContent = t.desc;
+    const btn = document.createElement("button");
+    btn.textContent = "Use template";
+    btn.onclick = () => {
+      const url = "/office/" + t.kind + "?template=" + id;
+      const tab = window.open(url, "_blank");
+      if (!tab) location.assign(url);
+    };
+    card.append(kind, h, p, btn);
+    grid.append(card);
+  }
+}
+filters.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  current = b.dataset.filter;
+  for (const btn of filters.querySelectorAll("button")) btn.setAttribute("aria-pressed", String(btn === b));
+  render();
+});
+render();
+</script>
+</head>
+<body>
+<div class="templates-page">
+  <div class="templates-header">
+    <div>
+      <a class="back-link" href="/office">← Back to Office</a>
+      <h1>Templates</h1>
+      <p>Start with a ready-made layout. Choose one and it opens in a new tab.</p>
+    </div>
+  </div>
+  <div class="templates-filters" id="filters">
+    <button type="button" data-filter="all" aria-pressed="true">All</button>
+    <button type="button" data-filter="writer">Writer</button>
+    <button type="button" data-filter="sheets">Sheets</button>
+    <button type="button" data-filter="slides">Slides</button>
+  </div>
+  <div class="templates-grid" id="grid"></div>
+</div>
+</body>
+</html>
